@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
+*{
+    margin: 0;
+    padding: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-optical-sizing: auto;
+}
+.navBar{
+    width: 70vw;
+    margin: auto;
+    padding-top: 15px;
+}
+.topNavBar, .supportingBar{
+    display: flex;
+    justify-content:space-between;
+    align-items: center;
+}
+.topNavBar{
+    border-bottom: 1px solid rgb(230, 226, 226);
+    padding-bottom: 12px;
+    padding-top: 0;
+}
+.topNavBar img{
+    width: 140px;
+    height: 30px;
+}
+/* sreachbox */
+.searchBox{
+    display: flex;
+    align-items: center;
+    height: 45px;
+}
+.searchBox input{
+    width: 400px;
+    height: 100%;
+    padding: 8px 0px 8px 15px;
+    border-radius: 10px;
+    border: solid 1px rgb(230, 226, 226);
+    background-color: rgb(242, 244, 245);
+}
+.searchBox i{
+    background-color: #2caf70;
+    height: 100%;
+    color:#FFFFFF;
+    font-size: 27px;
+    padding:  13px 5px;
+    overflow: hidden;
+    transform: translateX(-35px);
+    border-radius: 0 10px 10px 0px;
+    
+}
+/* infoCard */
+.info{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.contactCard, .dateAndTimeCard, .shortCutButton{
+    display: flex;
+    justify-content: center;
+    align-items: center;    
+}
+.info i{
+    color: #2caf70;
+    font-size: 35px;
+}
+.info small{
+    color: #2caf70;
+    font-size: 13px;
+    font-weight: 700;
+}
+.info p{
+    font-size: 16px;
+    color: rgb(122, 123, 124);
+}
+
+/* Supporting Bar */
+.supportingBar{
+    padding-top: 15px;
+    align-items: center;
+}
+.shortCutButton, .menuBar{
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.like, .cart{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+
+}
+.supportingBar{
+    font-size: 22px;
+}
+.menuBar a{
+    text-decoration: none;
+    color: black;
+    gap: 20px;
+}
+.shippingCard span{
+    color: #2caf70;
+    text-decoration: none;
+    font-weight: 600;
+}
+.shippingCard{
+    border-right: solid 1px rgb(230, 226, 226);
+    padding-right: 15px;
+}
+/* hoover */
+.menuBar a:hover, .account:hover, .like:hover, .cart:hover, .contactCard p:hover, .menuBar .active{
+    color: #2caf70;
+    cursor: pointer;
+
+}
+.searchBox i:hover{
+    background-color: #333333;
+    cursor: pointer;
+}
