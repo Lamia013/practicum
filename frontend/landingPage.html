@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <title>Main Page</title>
+</head>
+
+<body>
+    <!-- part1: navbar -->
+    <div class="flex justify-between items-center w-8/12 mx-auto py-7 lg:w-8/12 w-10/12 ">
+        <div class="text-3xl font-bold flex items-center">
+            <p>Logo</p>
+        </div>
+        <div class="flex items-center gap-5 text-xl lg:gap-10">
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-black hover:after:w-full after:transition-all after:duration-500 hover:text-red-500">
+                Home</p>
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-black hover:after:w-full after:transition-all after:duration-500 hover:text-red-500">
+                About</p>
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-black hover:after:w-full after:transition-all after:duration-500 hover:text-red-500">
+                Contact</p>
+        </div>
+        <div class="flex items-center gap-6 text-xl">
+            <div class="flex items-center gap-2">
+                <p class="hidden lg:block">Cart</p>
+                <i class="fa-solid fa-cart-shopping"></i>
+            </div>
+            <div class="flex items-center gap-2">
+                <p class="hidden lg:block">Profile</p>
+                <i class="fa-solid fa-user"></i>
+            </div>
+
+        </div>
+    </div>
+    <!-- part2: hero section -->
+    <div class="bg-[#F5F7FA]">
+        <div class="flex justify-between items-center w-8/12 h-[65vh] mx-auto">
+            <!-- text section -->
+            <div class="flex flex-col items-start gap-[32px]">
+                <h1 class="text-[64px] leading-19 font-semibold text-[#4D4D4D]">Lessons and insights <span
+                        class="text-[#4CAF4F]">from 8 years</span></h1>
+                <p class="text-[16px] leading-6 text-[#717171]">Where to grow your business as a photographer: site or
+                    social media?</p>
+                <button class="bg-[#4CAF4F] px-[32px] py-[16px] text-white">Register</button>
+            </div>
+            <!-- img section -->
+            <div class="">
+                <img src="./img/Illustration.png" alt="Illustrated image">
+            </div>
+        </div>
+    </div>
+    <!-- 3rd part -->
+    <div class="flex flex-col justify-center items-center mt-[40px] text-center w-8/12 mx-auto">
+        <!-- upper -->
+        <div class="">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">Our Clients</h2>
+            <p class="text-[#717171] text-[16px] leading-6">We have been working with some Fortune 500+ clients</p>
+        </div>
+        <!-- lower -->
+        <div class="flex justify-between w-full mt-8">
+            <img src="./img/Logo.png" alt="client logo">
+            <img src="./img/Logo.png" alt="client logo">
+            <img src="./img/Logo.png" alt="client logo">
+            <img src="./img/Logo.png" alt="client logo">
+            <img src="./img/Logo.png" alt="client logo">
+            <img src="./img/Logo.png" alt="client logo">
+            <img src="./img/Logo.png" alt="client logo">
+        </div>
+    </div>
+    <!-- 4th part -->
+    <div class="flex flex-col justify-center items-center mt-[40px] text-center w-8/12 mx-auto overflow-hidden">
+        <!-- upper -->
+        <div class="">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">Manage your entire community <br>in a single system
+            </h2>
+            <p class="text-[#717171] text-[16px] leading-6">Who is Nextcent suitable for?</p>
+        </div>
+        <!-- lower -->
+        <div class="grid grid-cols-3 mt-8 gap-25">
+            <!-- card -->
+            <div
+                class="flex flex-col justify-center items-center gap-5 w-78 shadow-md shadow-gray-200 px-8 py-6 rounded-xl">
+                <!-- image -->
+                <img src="./img/Logo.png" alt="">
+                <!-- text -->
+                <div class="">
+                    <h3 class="text-[#4D4D4D] text-[30px] font-semibold leading-10">Membership Organisations</h3>
+                    <p class="text-[#717171] text-[14px] leading-6  text-justify mt-4">Our membership management
+                        software provides full automation of membership renewals and payments</p>
+                </div>
+            </div>
+            <div
+                class="flex flex-col justify-center items-center gap-5 w-78 shadow-md shadow-gray-200 px-8 py-6 rounded-xl">
+                <!-- image -->
+                <img src="./img/Logo.png" alt="">
+                <!-- text -->
+                <div class="">
+                    <h3 class="text-[#4D4D4D] text-[30px] font-semibold leading-10">Membership Organisations</h3>
+                    <p class="text-[#717171] text-[14px] leading-6  text-justify mt-4">Our membership management
+                        software provides full automation of membership renewals and payments</p>
+                </div>
+            </div>
+            <div
+                class="flex flex-col justify-center items-center gap-5 w-78 shadow-md shadow-gray-200 px-8 py-6 rounded-xl">
+                <!-- image -->
+                <img src="./img/Logo.png" alt="">
+                <!-- text -->
+                <div class="">
+                    <h3 class="text-[#4D4D4D] text-[30px] font-semibold leading-10">Membership Organisations</h3>
+                    <p class="text-[#717171] text-[14px] leading-6  text-justify mt-4">Our membership management
+                        software provides full automation of membership renewals and payments</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 5th section -->
+    <div class="flex justify-between items-center w-8/12 mx-auto mt-[40px] overflow-hidden">
+        <div class="min-w-6/16">
+            <img src="./img/Illustration.png" alt="">
+        </div>
+        <div class="min-w-8/12 flex flex-col items-start  gap-5">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">The unseen of spending three years at Pixelgrade
+            </h2>
+            <p class="text-[#717171] text-[16px] leading-6">Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                Sed sit amet justo ipsum. Sed accumsan quam vitae est varius fringilla. Pellentesque placerat
+                vestibulum lorem sed porta. Nullam mattis tristique iaculis. Nullam pulvinar sit amet risus pretium
+                auctor. Etiam quis massa pulvinar, aliquam quam vitae, tempus sem. Donec elementum pulvinar odio.
+            </p>
+            <button class="bg-[#4CAF4F] px-[32px] py-[16px] text-white">Learn More</button>
+
+        </div>
+    </div>
+    <!-- 6th section -->
+    <div class="bg-[#F5F7FA]">
+        <div class="mx-auto w-8/12 flex  justify-between gap-25">
+            <!-- left section -->
+            <div class="py-[64px] m-w-5/12">
+                <h2 class="text-[#4D4D4D] text-[36px] font-semibold">Helping a local <br><span
+                        class="text-[#4CAF4F]">business reinvent itself</span></h2>
+                <p class="text-[#717171] text-[16px] leading-11">We reached here with our hard work and dedication</p>
+            </div>
+            <!-- right section -->
+            <div class="m-w-6/12 grid grid-cols-2 gap-25">
+                <div class="flex items-center gap-3">
+                    <img src="./img/Icon-1.png" alt="">
+                    <p class="text-2xl font-bold text-[#4D4D4D]">2,245,341 <br><span
+                            class="text-sm font-medium text-[#717171]">Members</span></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <img src="./img/Icon-1.png" alt="">
+                    <p class="text-2xl font-bold text-[#4D4D4D]">2,245,341 <br><span
+                            class="text-sm font-medium text-[#717171]">Members</span></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <img src="./img/Icon-1.png" alt="">
+                    <p class="text-2xl font-bold text-[#4D4D4D]">2,245,341 <br><span
+                            class="text-sm font-medium text-[#717171]">Members</span></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <img src="./img/Icon-1.png" alt="">
+                    <p class="text-2xl font-bold text-[#4D4D4D]">2,245,341 <br><span
+                            class="text-sm font-medium text-[#717171]">Members</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 7th section -->
+    <div class="flex justify-between items-center w-8/12 mx-auto mt-[40px] overflow-hidden">
+        <div class="min-w-6/16">
+            <img src="./img/Illustration.png" alt="">
+        </div>
+        <div class="min-w-8/12 flex flex-col items-start  gap-5">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">The unseen of spending three years at Pixelgrade
+            </h2>
+            <p class="text-[#717171] text-[16px] leading-6">Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                Sed sit amet justo ipsum. Sed accumsan quam vitae est varius fringilla. Pellentesque placerat
+                vestibulum lorem sed porta. Nullam mattis tristique iaculis. Nullam pulvinar sit amet risus pretium
+                auctor. Etiam quis massa pulvinar, aliquam quam vitae, tempus sem. Donec elementum pulvinar odio.
+            </p>
+            <button class="bg-[#4CAF4F] px-[32px] py-[16px] text-white">Learn More</button>
+
+        </div>
+    </div>
+    <!-- 8th section  -->
+    <div class="bg-[#F5F7FA]">
+        <div class="flex justify-between items-center w-8/12 mx-auto mt-[40px] overflow-hidden py-10">
+            <!-- left part -->
+            <div class="min-w-6/16">
+                <img src="./img/image 9.png" alt="">
+            </div>
+            <!-- right part -->
+            <div>
+                <!-- upper -->
+                <div class="min-w-8/12 flex flex-col items-start  gap-5">
+
+                    <p class="text-[#717171] text-[16px] leading-6">Maecenas dignissim justo eget nulla rutrum molestie.
+                        Maecenas lobortis sem dui, vel rutrum risus tincidunt ullamcorper. Proin eu enim metus. Vivamus
+                        sed libero ornare, tristique quam in, gravida enim. Nullam ut molestie arcu, at hendrerit elit.
+                        Morbi laoreet elit at ligula molestie, nec molestie mi blandit. Suspendisse cursus tellus sed
+                        augue ultrices, quis tristique nulla sodales. Suspendisse eget lorem eu turpis vestibulum
+                        pretium. Suspendisse potenti. Quisque malesuada enim sapien, vitae placerat ante feugiat eget.
+                        Quisque vulputate odio neque, eget efficitur libero condimentum id. Curabitur id nibh id sem
+                        dignissim finibus ac sit amet magna.</p>
+                    <div>
+                        <p class="text-[#4CAF4F] text-[20px] font-semibold leading-6">Tim Smith</p>
+                        <p class="text-[#89939E] text-[16px] leading-6">British Dragon Boat Racing Association</p>
+                    </div>
+                </div>
+                <!-- lower -->
+                <div class="flex justify-between w-full items-center mt-[40px]">
+                    <img src="./img/Logo.png" alt="icons">
+                    <img src="./img/Logo.png" alt="icons">
+                    <img src="./img/Logo.png" alt="icons">
+                    <img src="./img/Logo.png" alt="icons">
+                    <img src="./img/Logo.png" alt="icons">
+                    <img src="./img/Logo.png" alt="icons">
+                    <div class="flex items-center gap-2 text-xl text-[#4CAF4F] font-semibold">
+                        <p>Meet all organizers</p>
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 9th section -->
+    <div class="w-8/12 mx-auto mt-[40px]">
+        <!-- upper -->
+        <div class="w-full flex flex-col jjustify-center items-center">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">Caring is the new marketing</h2>
+            <p class="text-[#717171] text-[16px] leading-6 max-w-2xl">The Nexcent blog is the best place to read about
+                the latest
+                membership insights, trends and more. See who's joining the community, read about how our community are
+                increasing their membership income and lot's more.​</p>
+        </div>
+        <!-- lower -->
+        <div class="grid grid-cols-3 items-center mt-10">
+            <!-- cards -->
+            <div class="flex flex-col justify-center items-center text-center">
+                <img src="./img/image 20.png" alt="">
+                <div
+                    class="bg-[#F5F7FA] w-9/12 px-5 py-8  flex flex-col justify-center -translate-y-10 rounded-xl gap-3">
+                    <p class="text-[18px] font-semibold">Creating Streamlined Safeguarding Processes with OneRen</p>
+                    <div
+                        class="flex justify-center items-center gap-2 text-xl text-[#4CAF4F] font-semibold items-center">
+                        <p>Read more</p>
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                </div>
+
+            </div>
+            <div class="flex flex-col items-center text-center justify-center ">
+                <img src="./img/image 20.png" alt="">
+                <div
+                    class="bg-[#F5F7FA] w-9/12 px-5 py-8  flex flex-col justify-center -translate-y-10 rounded-xl gap-3">
+                    <p class="text-[18px] font-semibold">Creating Streamlined Safeguarding Processes with OneRen</p>
+                    <div class="flex justify-center items-center gap-2 text-xl text-[#4CAF4F] font-semibold">
+                        <p>Read more</p>
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                </div>
+
+            </div>
+            <div class="flex flex-col items-center text-center justify-center ">
+                <img src="./img/image 20.png" alt="">
+                <div
+                    class="bg-[#F5F7FA] w-9/12 px-5 py-8  flex flex-col justify-center -translate-y-10 rounded-xl gap-3">
+                    <p class="text-[18px] font-semibold">Creating Streamlined Safeguarding Processes with OneRen</p>
+                    <div class="flex justify-center items-center gap-2 text-xl text-[#4CAF4F] font-semibold">
+                        <p>Read more</p>
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- 10th section:footer -->
+    <div class="bg-[#263238] text-white">
+        <div class="flex justify-between  items-center w-8/12 mx-auto py-15">
+            <!-- left side -->
+            <div class="w-4/12  flex flex-col items-start  gap-7 ">
+                <!-- texts -->
+                <div class="flex items-center gap-3">
+                    <img src="./img/Icon-11.png" alt="logo">
+                    <h1>ShiGuang</h1>
+                </div>
+                <div class="">
+                    <p>Copyright &copy; 2026 Lamia.</p>
+                    <p>All rights reserved.</p>
+                </div>
+
+                <!-- logos -->
+                <div class="flex text-2xl gap-3">
+                    <i class="fa-brands fa-facebook"></i>
+                    <i class="fa-brands fa-twitter"></i>
+                    <i class="fa-brands fa-instagram"></i>
+                    <i class="fa-brands fa-youtube"></i>
+                </div>
+            </div>
+            <!-- right side -->
+            <div class="w-7/12 flex justify-between items-start">
+
+                <div class="flex flex-col text-center gap-4">
+                    <h5 class="text-xl font-bold">Company</h5>
+                    <div class="text-sm font-semibold flex flex-col gap-2">
+                        <p>About Us</p>
+                        <p>Blog</p>
+                        <p>Contact</p>
+                        <p>Pricing</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col text-center gap-4">
+                    <h5 class="text-xl font-bold">Support</h5>
+                    <div class="text-sm font-semibold flex flex-col gap-2">
+                        <p>Help Center</p>
+                        <p>Terms of Service</p>
+                        <p>Legal Policy</p>
+                        <p>Privacy Policy</p>
+                    </div>
+                </div>
+
+                <div class="w-5/12">
+                    <h5 class="text-xl font-bold">Stay up to Date</h5>
+                    <div class="mt-5 flex items-center">
+                        <input type="text" placeholder="Your Email Address"
+                            class="border border-gray-500 rounded-lg text-lg px-5 py-2">
+                        <i class="fa-solid fa-paper-plane -translate-x-10"></i>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>
