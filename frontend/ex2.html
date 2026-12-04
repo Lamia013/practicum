@@ -1,0 +1,569 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+
+    <title>Eventra | Discover Events</title>
+</head>
+
+<body class="bg-white text-[#263238]">
+
+    <!-- PART 1: NAVBAR -->
+    <nav class="bg-white shadow-sm">
+
+        <div class="max-w-7xl mx-auto px-5 lg:px-8">
+
+            <div class="flex items-center justify-between py-4 gap-5">
+
+                <!-- Logo -->
+                <div class="text-2xl md:text-3xl font-bold shrink-0">
+                    <a href="#">
+                        Event<span class="text-[#E9A23B]">ra.</span>
+                    </a>
+                </div>
+
+                <!-- Location -->
+                <div class="hidden lg:flex items-center gap-2 text-sm cursor-pointer">
+                    <i class="fa-solid fa-location-dot text-[#E9A23B]"></i>
+                    <span>Dhaka</span>
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center gap-7 text-sm font-medium">
+
+                    <a href="#" class="text-[#D69A36]">Home</a>
+
+                    <a href="#events" class="hover:text-[#D69A36] transition">
+                        Explore Events
+                    </a>
+
+                    <a href="#categories" class="hover:text-[#D69A36] transition">
+                        Categories
+                    </a>
+
+                    <a href="#about" class="hover:text-[#D69A36] transition">
+                        About
+                    </a>
+
+                </div>
+
+                <!-- Search -->
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2 flex-1 max-w-sm">
+
+                    <i class="fa-solid fa-magnifying-glass text-gray-500"></i>
+
+                    <input type="text"
+                        placeholder="Search events, artists..."
+                        class="bg-transparent outline-none px-3 w-full text-sm">
+
+                </div>
+
+                <!-- User Actions -->
+                <div class="hidden md:flex items-center gap-5 text-sm">
+
+                    <a href="#" class="flex items-center gap-2 hover:text-[#D69A36]">
+                        <i class="fa-solid fa-ticket text-lg"></i>
+                        <span class="hidden xl:block">My Tickets</span>
+                    </a>
+
+                    <a href="./login.html"
+                        class="flex items-center gap-2 hover:text-[#D69A36]">
+                        <i class="fa-regular fa-user text-lg"></i>
+                        <span class="hidden xl:block">Login</span>
+                    </a>
+
+                </div>
+
+                <!-- Mobile Menu -->
+                <div class="flex md:hidden items-center gap-5">
+
+                    <a href="./login.html" aria-label="Login">
+                        <i class="fa-regular fa-user text-xl"></i>
+                    </a>
+
+                    <button type="button" aria-label="Open menu">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Medium Screen Navigation -->
+            <div class="hidden md:flex lg:hidden justify-center gap-8 pb-4 text-sm font-medium">
+
+                <a href="#" class="text-[#D69A36]">Home</a>
+                <a href="#events">Explore Events</a>
+                <a href="#categories">Categories</a>
+                <a href="#about">About</a>
+                <a href="#">My Tickets</a>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- PART 2: HERO BANNER -->
+    <section class="max-w-7xl mx-auto px-3 sm:px-5 mt-4">
+
+        <div class="relative h-[300px] sm:h-[370px] lg:h-[430px] rounded-xl overflow-hidden
+                    bg-cover bg-center flex items-center"
+            style="background-image: linear-gradient(90deg, rgba(15,25,40,0.85), rgba(15,25,40,0.15)), url('./src/assets/img/event-banner.jpg');">
+
+            <!-- Hero Text -->
+            <div class="relative z-10 px-7 sm:px-12 lg:px-16 max-w-2xl">
+
+                <p class="text-[#F3C36A] uppercase tracking-[3px] text-xs sm:text-sm font-semibold">
+                    Discover. Experience. Remember.
+                </p>
+
+                <h1 class="text-white text-3xl sm:text-5xl lg:text-6xl font-bold mt-4 leading-tight">
+                    Make Every
+                    <span class="text-[#F3C36A]">Moment</span>
+                    Memorable.
+                </h1>
+
+                <p class="text-white/80 mt-4 text-sm sm:text-base max-w-lg">
+                    Discover exciting events, explore new experiences
+                    and book your tickets with ease.
+                </p>
+
+                <a href="#events"
+                    class="inline-block mt-6 bg-[#E9A23B] hover:bg-[#D68C25]
+                    text-white font-semibold px-6 py-3 rounded-md transition">
+
+                    Explore Events
+                    <i class="fa-solid fa-arrow-right ml-2"></i>
+
+                </a>
+
+            </div>
+
+            <!-- Previous Button -->
+            <button type="button" aria-label="Previous banner"
+                class="absolute left-0 top-1/2 -translate-y-1/2
+                bg-black/30 hover:bg-black/60 text-white
+                w-10 h-14 rounded-r-md hidden sm:block">
+
+                <i class="fa-solid fa-chevron-left"></i>
+
+            </button>
+
+            <!-- Next Button -->
+            <button type="button" aria-label="Next banner"
+                class="absolute right-0 top-1/2 -translate-y-1/2
+                bg-black/30 hover:bg-black/60 text-white
+                w-10 h-14 rounded-l-md hidden sm:block">
+
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+            <!-- Banner Indicators -->
+            <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-2">
+
+                <span class="w-6 h-2 rounded-full bg-[#E9A23B]"></span>
+                <span class="w-2 h-2 rounded-full bg-white/70"></span>
+                <span class="w-2 h-2 rounded-full bg-white/70"></span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PART 3: EVENT CATEGORIES -->
+    <section id="categories" class="max-w-7xl mx-auto px-5 mt-5">
+
+        <div class="border border-gray-200 rounded-lg px-4 py-6">
+
+            <div class="flex items-center justify-between gap-5 overflow-x-auto">
+
+                <!-- Category 1 -->
+                <a href="#" class="flex flex-col items-center gap-3 min-w-20
+                    hover:text-[#D69A36] transition">
+
+                    <i class="fa-solid fa-music text-2xl"></i>
+                    <span class="text-sm whitespace-nowrap">Concerts</span>
+
+                </a>
+
+                <!-- Category 2 -->
+                <a href="#" class="flex flex-col items-center gap-3 min-w-20
+                    hover:text-[#D69A36] transition">
+
+                    <i class="fa-solid fa-masks-theater text-2xl"></i>
+                    <span class="text-sm whitespace-nowrap">Theatre</span>
+
+                </a>
+
+                <!-- Category 3 -->
+                <a href="#" class="flex flex-col items-center gap-3 min-w-20
+                    hover:text-[#D69A36] transition">
+
+                    <i class="fa-solid fa-trophy text-2xl"></i>
+                    <span class="text-sm whitespace-nowrap">Sports</span>
+
+                </a>
+
+                <!-- Category 4 -->
+                <a href="#" class="flex flex-col items-center gap-3 min-w-20
+                    hover:text-[#D69A36] transition">
+
+                    <i class="fa-solid fa-masks-theater text-2xl"></i>
+                    <span class="text-sm whitespace-nowrap">Comedy</span>
+
+                </a>
+
+                <!-- Category 5 -->
+                <a href="#" class="flex flex-col items-center gap-3 min-w-20
+                    hover:text-[#D69A36] transition">
+
+                    <i class="fa-solid fa-palette text-2xl"></i>
+                    <span class="text-sm whitespace-nowrap">Exhibitions</span>
+
+                </a>
+
+                <!-- Category 6 -->
+                <a href="#" class="flex flex-col items-center gap-3 min-w-20
+                    hover:text-[#D69A36] transition">
+
+                    <i class="fa-solid fa-film text-2xl"></i>
+                    <span class="text-sm whitespace-nowrap">Film</span>
+
+                </a>
+
+                <!-- Category 7 -->
+                <a href="#" class="flex flex-col items-center gap-3 min-w-20
+                    hover:text-[#D69A36] transition">
+
+                    <i class="fa-solid fa-gamepad text-2xl"></i>
+                    <span class="text-sm whitespace-nowrap">Gaming</span>
+
+                </a>
+
+                <!-- Category 8 -->
+                <a href="#" class="flex flex-col items-center gap-3 min-w-20
+                    hover:text-[#D69A36] transition">
+
+                    <i class="fa-solid fa-calendar-days text-2xl"></i>
+                    <span class="text-sm whitespace-nowrap">Festivals</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PART 4: UPCOMING EVENTS -->
+    <section id="events" class="max-w-7xl mx-auto px-5 mt-14 mb-16">
+
+        <!-- Section Heading -->
+        <div class="flex justify-between items-center mb-7">
+
+            <div>
+                <p class="text-[#D69A36] text-sm font-semibold uppercase tracking-wider">
+                    Don't Miss Out
+                </p>
+
+                <h2 class="text-2xl sm:text-3xl font-bold mt-2">
+                    Upcoming Events
+                </h2>
+
+                <p class="text-gray-500 text-sm mt-2">
+                    Find your next unforgettable experience.
+                </p>
+            </div>
+
+            <a href="#"
+                class="hidden sm:flex items-center gap-2 text-[#D69A36] font-semibold text-sm">
+
+                View All
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+
+        <!-- Event Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+
+            <!-- Card 1 -->
+            <div class="rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition">
+
+                <img src="./src/assets/img/event1.jpg"
+                    alt="Music concert"
+                    class="w-full h-52 object-cover">
+
+                <div class="p-5">
+
+                    <div class="flex justify-between items-center text-sm">
+
+                        <span class="text-[#D69A36] font-semibold">
+                            CONCERT
+                        </span>
+
+                        <span class="text-gray-500">
+                            <i class="fa-solid fa-location-dot mr-1"></i>
+                            Dhaka
+                        </span>
+
+                    </div>
+
+                    <h3 class="font-bold text-lg mt-3">
+                        Live Music Festival 2026
+                    </h3>
+
+                    <p class="text-gray-500 text-sm mt-2">
+                        <i class="fa-regular fa-calendar mr-2"></i>
+                        20 December 2026
+                    </p>
+
+                    <div class="flex justify-between items-center mt-5">
+
+                        <p class="font-bold text-lg">
+                            ৳ 1,500
+                        </p>
+
+                        <a href="#"
+                            class="bg-[#26364B] text-white px-4 py-2 rounded-md
+                            text-sm hover:bg-[#D69A36] transition">
+                            Book Now
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Card 2 -->
+            <div class="rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition">
+
+                <img src="./src/assets/img/event2.jpg"
+                    alt="Sports event"
+                    class="w-full h-52 object-cover">
+
+                <div class="p-5">
+
+                    <div class="flex justify-between items-center text-sm">
+
+                        <span class="text-[#D69A36] font-semibold">
+                            SPORTS
+                        </span>
+
+                        <span class="text-gray-500">
+                            <i class="fa-solid fa-location-dot mr-1"></i>
+                            Dhaka
+                        </span>
+
+                    </div>
+
+                    <h3 class="font-bold text-lg mt-3">
+                        Championship Night
+                    </h3>
+
+                    <p class="text-gray-500 text-sm mt-2">
+                        <i class="fa-regular fa-calendar mr-2"></i>
+                        25 December 2026
+                    </p>
+
+                    <div class="flex justify-between items-center mt-5">
+
+                        <p class="font-bold text-lg">
+                            ৳ 800
+                        </p>
+
+                        <a href="#"
+                            class="bg-[#26364B] text-white px-4 py-2 rounded-md
+                            text-sm hover:bg-[#D69A36] transition">
+                            Book Now
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Card 3 -->
+            <div class="rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition">
+
+                <img src="./src/assets/img/event3.jpg"
+                    alt="Art exhibition"
+                    class="w-full h-52 object-cover">
+
+                <div class="p-5">
+
+                    <div class="flex justify-between items-center text-sm">
+
+                        <span class="text-[#D69A36] font-semibold">
+                            EXHIBITION
+                        </span>
+
+                        <span class="text-gray-500">
+                            <i class="fa-solid fa-location-dot mr-1"></i>
+                            Dhaka
+                        </span>
+
+                    </div>
+
+                    <h3 class="font-bold text-lg mt-3">
+                        Creative Arts Exhibition
+                    </h3>
+
+                    <p class="text-gray-500 text-sm mt-2">
+                        <i class="fa-regular fa-calendar mr-2"></i>
+                        28 December 2026
+                    </p>
+
+                    <div class="flex justify-between items-center mt-5">
+
+                        <p class="font-bold text-lg">
+                            ৳ 500
+                        </p>
+
+                        <a href="#"
+                            class="bg-[#26364B] text-white px-4 py-2 rounded-md
+                            text-sm hover:bg-[#D69A36] transition">
+                            Book Now
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PART 5: FOOTER -->
+    <footer id="about" class="bg-[#26364B] text-white">
+
+        <div class="max-w-7xl mx-auto px-5 py-12">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+                <!-- Logo and Description -->
+                <div>
+
+                    <h2 class="text-2xl font-bold">
+                        Event<span class="text-[#E9A23B]">ra.</span>
+                    </h2>
+
+                    <p class="text-gray-300 text-sm mt-4 leading-6">
+                        Discover exciting events and create
+                        unforgettable memories with us.
+                    </p>
+
+                    <div class="flex gap-5 mt-6 text-xl">
+
+                        <i class="fa-brands fa-facebook hover:text-[#E9A23B]"></i>
+                        <i class="fa-brands fa-instagram hover:text-[#E9A23B]"></i>
+                        <i class="fa-brands fa-youtube hover:text-[#E9A23B]"></i>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Explore -->
+                <div>
+
+                    <h3 class="font-bold text-lg mb-5">Explore</h3>
+
+                    <div class="flex flex-col gap-3 text-sm text-gray-300">
+
+                        <a href="#events" class="hover:text-[#E9A23B]">Upcoming Events</a>
+                        <a href="#categories" class="hover:text-[#E9A23B]">Categories</a>
+                        <a href="#" class="hover:text-[#E9A23B]">Popular Events</a>
+                        <a href="#" class="hover:text-[#E9A23B]">My Tickets</a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Support -->
+                <div>
+
+                    <h3 class="font-bold text-lg mb-5">Support</h3>
+
+                    <div class="flex flex-col gap-3 text-sm text-gray-300">
+
+                        <a href="#" class="hover:text-[#E9A23B]">Help Centre</a>
+                        <a href="#" class="hover:text-[#E9A23B]">Contact Us</a>
+                        <a href="#" class="hover:text-[#E9A23B]">Privacy Policy</a>
+                        <a href="#" class="hover:text-[#E9A23B]">Terms & Conditions</a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Newsletter -->
+                <div>
+
+                    <h3 class="font-bold text-lg mb-5">Stay Updated</h3>
+
+                    <p class="text-gray-300 text-sm mb-4">
+                        Get updates about upcoming events.
+                    </p>
+
+                    <div class="flex bg-white rounded-md overflow-hidden">
+
+                        <input type="email"
+                            placeholder="Your email address"
+                            class="min-w-0 w-full px-3 py-3 text-gray-800
+                            outline-none text-sm">
+
+                        <button type="button"
+                            class="bg-[#E9A23B] px-4 text-white">
+
+                            <i class="fa-solid fa-paper-plane"></i>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="border-t border-white/20 mt-10 pt-6 text-center
+                text-gray-400 text-sm">
+
+                © 2026 Eventra. All rights reserved.
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>

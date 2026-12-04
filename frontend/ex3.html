@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+
+    <title>Eventra | Discover Events</title>
+</head>
+
+<body class="bg-white text-[#263238]">
+
+    <!-- PART 1: NAVBAR -->
+    <div class="w-full bg-white shadow-sm relative z-20">
+
+        <!-- Main Navbar Row -->
+        <div class="max-w-7xl mx-auto px-5 lg:px-8">
+
+            <div class="flex justify-between items-center gap-5 py-5">
+
+                <!-- Logo -->
+                <div class="flex items-center shrink-0">
+                    <a href="#" class="text-3xl font-bold tracking-tight">
+                        Event<span class="text-[#D6A75C]">ra.</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-medium">
+
+                    <a href="#home"
+                        class="text-[#D6A75C] border-b-2 border-[#D6A75C] pb-1">
+                        Home
+                    </a>
+
+                    <a href="#events"
+                        class="hover:text-[#D6A75C] transition">
+                        Explore Events
+                    </a>
+
+                    <a href="#categories"
+                        class="hover:text-[#D6A75C] transition">
+                        Categories
+                    </a>
+
+                    <a href="#upcoming"
+                        class="hover:text-[#D6A75C] transition">
+                        Upcoming
+                    </a>
+
+                    <a href="#about"
+                        class="hover:text-[#D6A75C] transition">
+                        About
+                    </a>
+
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden sm:flex items-center flex-1 max-w-[300px] lg:max-w-[270px]
+                    border border-gray-200 rounded-full px-4 py-2
+                    focus-within:border-[#D6A75C] transition">
+
+                    <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
+
+                    <input type="text"
+                        placeholder="Search events..."
+                        class="outline-none bg-transparent px-3 w-full min-w-0 text-sm
+                        placeholder:text-gray-400">
+
+                </div>
+
+                <!-- Right Side Icons -->
+                <div class="hidden md:flex items-center gap-5 text-lg shrink-0">
+
+                    <!-- My Tickets -->
+                    <a href="#tickets"
+                        class="flex items-center gap-2 hover:text-[#D6A75C] transition"
+                        title="My Tickets">
+
+                        <i class="fa-solid fa-ticket"></i>
+
+                        <span class="hidden xl:block text-sm font-medium">
+                            My Tickets
+                        </span>
+
+                    </a>
+
+                    <!-- Wishlist -->
+                    <a href="#wishlist"
+                        class="hover:text-[#D6A75C] transition"
+                        title="Wishlist">
+
+                        <i class="fa-regular fa-heart"></i>
+
+                    </a>
+
+                    <!-- Account -->
+                    <a href="./login.html"
+                        class="flex items-center gap-2 hover:text-[#D6A75C] transition">
+
+                        <i class="fa-regular fa-user"></i>
+
+                        <span class="hidden xl:block text-sm font-medium">
+                            Sign In
+                        </span>
+
+                    </a>
+
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center gap-5">
+
+                    <a href="./login.html" class="text-lg"
+                        title="Sign In">
+                        <i class="fa-regular fa-user"></i>
+                    </a>
+
+                    <button onclick="toggleMenu()"
+                        class="text-xl"
+                        aria-label="Toggle navigation menu">
+
+                        <i id="menuIcon" class="fa-solid fa-bars"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Medium Screen Navigation -->
+            <div class="hidden md:flex lg:hidden justify-center items-center
+                gap-8 border-t border-gray-100 py-4 text-sm font-medium">
+
+                <a href="#home" class="text-[#D6A75C]">
+                    Home
+                </a>
+
+                <a href="#events" class="hover:text-[#D6A75C]">
+                    Explore Events
+                </a>
+
+                <a href="#categories" class="hover:text-[#D6A75C]">
+                    Categories
+                </a>
+
+                <a href="#upcoming" class="hover:text-[#D6A75C]">
+                    Upcoming
+                </a>
+
+                <a href="#about" class="hover:text-[#D6A75C]">
+                    About
+                </a>
+
+                <a href="#contact" class="hover:text-[#D6A75C]">
+                    Contact
+                </a>
+
+            </div>
+
+            <!-- Small Screen Search Bar -->
+            <div class="sm:hidden pb-4">
+
+                <div class="flex items-center gap-3 border border-gray-200
+                    rounded-full px-4 py-3">
+
+                    <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+
+                    <input type="text"
+                        placeholder="Search events, artists, venues..."
+                        class="outline-none bg-transparent w-full text-sm">
+
+                </div>
+
+            </div>
+
+            <!-- Mobile Search Actions -->
+            <!-- Search stays visible in the navbar -->
+
+            <!-- Mobile Expanded Menu -->
+            <div id="mobileMenu"
+                class="hidden md:hidden border-t border-gray-100 py-4">
+
+                <div class="flex flex-col gap-4 text-sm font-medium">
+
+                    <a href="#home" class="text-[#D6A75C]">
+                        Home
+                    </a>
+
+                    <a href="#events" class="hover:text-[#D6A75C]">
+                        Explore Events
+                    </a>
+
+                    <a href="#categories" class="hover:text-[#D6A75C]">
+                        Categories
+                    </a>
+
+                    <a href="#upcoming" class="hover:text-[#D6A75C]">
+                        Upcoming Events
+                    </a>
+
+                    <a href="#about" class="hover:text-[#D6A75C]">
+                        About Us
+                    </a>
+
+                    <a href="#contact" class="hover:text-[#D6A75C]">
+                        Contact Us
+                    </a>
+
+                    <hr class="border-gray-200">
+
+                    <a href="#tickets" class="flex items-center gap-3">
+                        <i class="fa-solid fa-ticket"></i>
+                        My Tickets
+                    </a>
+
+                    <a href="#wishlist" class="flex items-center gap-3">
+                        <i class="fa-regular fa-heart"></i>
+                        Wishlist
+                    </a>
+
+                    <a href="./login.html" class="flex items-center gap-3">
+                        <i class="fa-regular fa-user"></i>
+                        Sign In / Register
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PART 2: HERO SECTION -->
+
+    <div id="home"
+        class="relative bg-cover bg-center bg-no-repeat
+        min-h-[480px] md:min-h-[530px] lg:min-h-[570px]"
+        style="background-image: linear-gradient(to right, rgba(15,23,42,0.82), rgba(15,23,42,0.20)), url('./src/assets/img/event-banner.jpg');">
+
+        <div class="max-w-7xl mx-auto px-5 lg:px-8
+            flex items-center min-h-[480px] md:min-h-[530px] lg:min-h-[570px]">
+
+            <!-- Hero Text -->
+            <div class="max-w-2xl py-12">
+
+                <p class="text-[#D6A75C] uppercase tracking-[3px]
+                    text-xs sm:text-sm font-semibold mb-5">
+
+                    Discover. Experience. Remember.
+
+                </p>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl
+                    font-bold text-white leading-tight">
+
+                    Find Your Next
+
+                    <span class="text-[#E9BD78]">
+                        Unforgettable
+                    </span>
+
+                    Experience.
+
+                </h1>
+
+                <p class="text-gray-200 text-sm sm:text-base
+                    leading-7 mt-6 max-w-xl">
+
+                    Explore exciting events, discover new experiences
+                    and book your tickets all in one place.
+
+                </p>
+
+                <!-- Buttons -->
+                <div class="flex flex-wrap gap-4 mt-8">
+
+                    <a href="#events"
+                        class="bg-[#D6A75C] text-[#263238]
+                        px-7 py-3 rounded-lg font-semibold
+                        hover:bg-[#E9BD78] transition">
+
+                        Explore Events
+
+                    </a>
+
+                    <a href="#about"
+                        class="border border-white text-white
+                        px-7 py-3 rounded-lg font-semibold
+                        hover:bg-white hover:text-[#263238] transition">
+
+                        Learn More
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PART 3: EVENT CATEGORIES -->
+
+    <div id="categories"
+        class="max-w-7xl mx-auto px-5 lg:px-8 mt-10">
+
+        <!-- Heading -->
+        <div class="text-center mb-8">
+
+            <h2 class="text-2xl sm:text-3xl font-bold text-[#263238]">
+                Explore Categories
+            </h2>
+
+            <p class="text-gray-500 text-sm mt-2">
+                Find events that match your interests.
+            </p>
+
+        </div>
+
+        <!-- Category Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3
+            lg:grid-cols-5 gap-4 md:gap-6">
+
+            <!-- Concerts -->
+            <a href="#events"
+                class="flex flex-col items-center justify-center
+                gap-3 p-5 rounded-xl border border-gray-100
+                hover:shadow-lg hover:border-[#D6A75C]
+                transition">
+
+                <i class="fa-solid fa-music text-3xl text-[#D6A75C]"></i>
+
+                <p class="font-semibold text-sm">
+                    Concerts
+                </p>
+
+            </a>
+
+            <!-- Sports -->
+            <a href="#events"
+                class="flex flex-col items-center justify-center
+                gap-3 p-5 rounded-xl border border-gray-100
+                hover:shadow-lg hover:border-[#D6A75C]
+                transition">
+
+                <i class="fa-solid fa-trophy text-3xl text-[#D6A75C]"></i>
+
+                <p class="font-semibold text-sm">
+                    Sports
+                </p>
+
+            </a>
+
+            <!-- Theatre -->
+            <a href="#events"
+                class="flex flex-col items-center justify-center
+                gap-3 p-5 rounded-xl border border-gray-100
+                hover:shadow-lg hover:border-[#D6A75C]
+                transition">
+
+                <i class="fa-solid fa-masks-theater text-3xl text-[#D6A75C]"></i>
+
+                <p class="font-semibold text-sm">
+                    Theatre
+                </p>
+
+            </a>
+
+            <!-- Comedy -->
+            <a href="#events"
+                class="flex flex-col items-center justify-center
+                gap-3 p-5 rounded-xl border border-gray-100
+                hover:shadow-lg hover:border-[#D6A75C]
+                transition">
+
+                <i class="fa-solid fa-microphone text-3xl text-[#D6A75C]"></i>
+
+                <p class="font-semibold text-sm">
+                    Comedy
+                </p>
+
+            </a>
+
+            <!-- Festivals -->
+            <a href="#events"
+                class="flex flex-col items-center justify-center
+                gap-3 p-5 rounded-xl border border-gray-100
+                hover:shadow-lg hover:border-[#D6A75C]
+                transition">
+
+                <i class="fa-solid fa-champagne-glasses text-3xl text-[#D6A75C]"></i>
+
+                <p class="font-semibold text-sm">
+                    Festivals
+                </p>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- PART 4: UPCOMING EVENTS PLACEHOLDER -->
+
+    <div id="events" class="max-w-7xl mx-auto px-5 lg:px-8 mt-16 mb-16">
+
+        <div class="flex justify-between items-center mb-8">
+
+            <div>
+
+                <h2 class="text-2xl sm:text-3xl font-bold">
+                    Upcoming Events
+                </h2>
+
+                <p class="text-gray-500 text-sm mt-2">
+                    Don't miss out on what's happening next.
+                </p>
+
+            </div>
+
+            <a href="#events"
+                class="hidden sm:flex items-center gap-2
+                text-[#B48A45] font-semibold text-sm">
+
+                View All
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+        <!-- Event Cards will go here -->
+
+        <div class="bg-gray-50 rounded-xl p-10 text-center">
+
+            <i class="fa-solid fa-calendar-days text-4xl text-gray-300"></i>
+
+            <p class="text-gray-500 mt-4">
+                Upcoming event listings will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- PART 5: SIMPLE FOOTER PLACEHOLDER -->
+
+    <div id="about" class="bg-[#263238] text-white py-10">
+
+        <div class="max-w-7xl mx-auto px-5 lg:px-8
+            flex flex-col sm:flex-row justify-between gap-6">
+
+            <div>
+
+                <h2 class="text-2xl font-bold">
+                    Event<span class="text-[#D6A75C]">ra.</span>
+                </h2>
+
+                <p class="text-gray-400 text-sm mt-3">
+                    Discover events. Create memories.
+                </p>
+
+            </div>
+
+            <div class="flex flex-wrap gap-6 text-sm text-gray-300">
+
+                <a href="#home" class="hover:text-[#D6A75C]">
+                    Home
+                </a>
+
+                <a href="#events" class="hover:text-[#D6A75C]">
+                    Events
+                </a>
+
+                <a href="#categories" class="hover:text-[#D6A75C]">
+                    Categories
+                </a>
+
+                <a href="#contact" class="hover:text-[#D6A75C]">
+                    Contact
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="max-w-7xl mx-auto px-5 lg:px-8
+            border-t border-gray-600 mt-8 pt-5">
+
+            <p class="text-gray-400 text-xs text-center">
+                Copyright &copy; 2026 Eventra. All rights reserved.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT: MOBILE MENU -->
+
+    <script>
+
+        function toggleMenu() {
+
+            const menu = document.getElementById("mobileMenu");
+            const icon = document.getElementById("menuIcon");
+
+            menu.classList.toggle("hidden");
+
+            if (menu.classList.contains("hidden")) {
+
+                icon.classList.remove("fa-xmark");
+                icon.classList.add("fa-bars");
+
+            } else {
+
+                icon.classList.remove("fa-bars");
+                icon.classList.add("fa-xmark");
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
