@@ -7,6 +7,11 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <title>Main Page</title>
+    <style>
+        .me {
+            color: #fffdfd;
+        }
+    </style>
 </head>
 
 <body>
@@ -19,11 +24,25 @@
         </div>
         <!-- menu -->
         <div class="flex items-center justify-center gap-7 text-sm font-medium">
-            <p>Home</p>
-            <p>Events</p>
-            <p>Venue</p>
-            <p>Contact Us</p>
-            <p>About Us</p>
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                Home</p>
+
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                Events</p>
+
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                Venue</p>
+
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                Contact Us</p>
+
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                About Us</p>
         </div>
         <!-- search & icons -->
         <div class="flex justify-center items-center gap-3">
@@ -64,13 +83,13 @@
     </div>
 
     <!-- image slider -->
-    <div class="w-11/12 mx-auto overflow-x-hidden border">
+    <div class="w-11/12 mx-auto overflow-hidden">
 
         <!-- Slideshow -->
-        <div class="border relative w-full max-w-11/12 mx-auto h-[50vh] flex items-center justify-center -mt-7">
+        <div class="relative w-full max-w-11/12 mx-auto h-[50vh] flex items-center justify-center -mt-7">
 
             <!-- Images -->
-            <div id="slider" class="border relative w-11/12 h-full flex items-center justify-center">
+            <div id="slider" class="relative w-11/12 h-full flex items-center justify-center">
             </div>
 
             <!-- Left Arrow -->
@@ -88,11 +107,836 @@
         </div>
 
         <!-- Dots -->
-        <div id="dots" class="flex justify-center gap-3 -mt-7">
+        <div id="dots" class="flex justify-center gap-3 -mt-7 relative z-50">
         </div>
 
     </div>
 
+    <!-- categories -->
+    <div
+        class="bg-[#fffdfd] border border-gray-200 rounded-lg flex mx-auto w-11/12 mt-8 justify-between font-semibold text-sm overflow-hidden ">
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+        <div class=" group flex flex-col items-center py-6 px-6 gap-2">
+            <i class="fa-solid fa-music text-xl"></i>
+            <p class="group-hover:text-[#B18D58]">Concert</p>
+        </div>
+    </div>
+
+    <!-- sample 4 categories -->
+    <div>
+        <!-- category-A -->
+        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd]">
+            <!-- upper -->
+            <div class="flex justify-between items-center py-2">
+                <!-- left -->
+                <div class="">
+                    <h2 class="text-[#4D4D4D] text-2xl font-bold">Concert</h2>
+                    </p>
+                </div>
+                <!-- right -->
+                <div class="justify-center items-center text-sm text-[#9b9b9b] font-semibold cursor-pointer ">
+                    <p>View all</p>
+                </div>
+            </div>
+            <!-- lower -->
+            <div class="grid grid-cols-[0.6fr_2.5fr] px-2 py-2 gap-2">
+                <!-- featured/popular -->
+                <div class="w-full relative">
+                    <!-- img -->
+                    <img src="./src/assets/img/image 20.png" alt="" class="w-full h-full">
+                    <!-- text -->
+                    <!-- Image Overlay -->
+                    <div class="absolute bottom-0 left-0 w-full bg-black/60 text-white p-4">
+                        <h3 class="text-base font-medium leading-5">
+                            Huang Xiaoqi 2026 "Universe Invincible 2.0" Concert
+                        </h3>
+
+                        <p class="text-sm mt-3">
+                            <span class="font-semibold text-lg">৳380</span> onwards
+                        </p>
+                    </div>
+                </div>
+                <div class="ml-2 grid grid-cols-3 px-2 gap-2 ">
+                    <!-- left -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- middle -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- right -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- category-B -->
+        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd]">
+            <!-- upper -->
+            <div class="flex justify-between items-center py-2">
+                <!-- left -->
+                <div class="">
+                    <h2 class="text-[#4D4D4D] text-2xl font-bold">Concert</h2>
+                    </p>
+                </div>
+                <!-- right -->
+                <div class="justify-center items-center text-sm text-[#9b9b9b] font-semibold cursor-pointer ">
+                    <p>View all</p>
+                </div>
+            </div>
+            <!-- lower -->
+            <div class="grid grid-cols-[0.6fr_2.5fr] px-2 py-2 gap-2">
+                <!-- featured/popular -->
+                <div class="w-full relative">
+                    <!-- img -->
+                    <img src="./src/assets/img/image 20.png" alt="" class="w-full h-full">
+                    <!-- text -->
+                    <!-- Image Overlay -->
+                    <div class="absolute bottom-0 left-0 w-full bg-black/60 text-white p-4">
+                        <h3 class="text-base font-medium leading-5">
+                            Huang Xiaoqi 2026 "Universe Invincible 2.0" Concert
+                        </h3>
+
+                        <p class="text-sm mt-3">
+                            <span class="font-semibold text-lg">৳380</span> onwards
+                        </p>
+                    </div>
+                </div>
+                <div class="ml-2 grid grid-cols-3 px-2 gap-2 ">
+                    <!-- left -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- middle -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- right -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- category-C -->
+        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd]">
+            <!-- upper -->
+            <div class="flex justify-between items-center py-2">
+                <!-- left -->
+                <div class="">
+                    <h2 class="text-[#4D4D4D] text-2xl font-bold">Concert</h2>
+                    </p>
+                </div>
+                <!-- right -->
+                <div class="justify-center items-center text-sm text-[#9b9b9b] font-semibold cursor-pointer ">
+                    <p>View all</p>
+                </div>
+            </div>
+            <!-- lower -->
+            <div class="grid grid-cols-[0.6fr_2.5fr] px-2 py-2 gap-2">
+                <!-- featured/popular -->
+                <div class="w-full relative">
+                    <!-- img -->
+                    <img src="./src/assets/img/image 20.png" alt="" class="w-full h-full">
+                    <!-- text -->
+                    <!-- Image Overlay -->
+                    <div class="absolute bottom-0 left-0 w-full bg-black/60 text-white p-4">
+                        <h3 class="text-base font-medium leading-5">
+                            Huang Xiaoqi 2026 "Universe Invincible 2.0" Concert
+                        </h3>
+
+                        <p class="text-sm mt-3">
+                            <span class="font-semibold text-lg">৳380</span> onwards
+                        </p>
+                    </div>
+                </div>
+                <div class="ml-2 grid grid-cols-3 px-2 gap-2 ">
+                    <!-- left -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- middle -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- right -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- category-D -->
+        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd]">
+            <!-- upper -->
+            <div class="flex justify-between items-center py-2">
+                <!-- left -->
+                <div class="">
+                    <h2 class="text-[#4D4D4D] text-2xl font-bold">Concert</h2>
+                    </p>
+                </div>
+                <!-- right -->
+                <div class="justify-center items-center text-sm text-[#9b9b9b] font-semibold cursor-pointer ">
+                    <p>View all</p>
+                </div>
+            </div>
+            <!-- lower -->
+            <div class="grid grid-cols-[0.6fr_2.5fr] px-2 py-2 gap-2">
+                <!-- featured/popular -->
+                <div class="w-full relative">
+                    <!-- img -->
+                    <img src="./src/assets/img/image 20.png" alt="" class="w-full h-full">
+                    <!-- text -->
+                    <!-- Image Overlay -->
+                    <div class="absolute bottom-0 left-0 w-full bg-black/60 text-white p-4">
+                        <h3 class="text-base font-medium leading-5">
+                            Huang Xiaoqi 2026 "Universe Invincible 2.0" Concert
+                        </h3>
+
+                        <p class="text-sm mt-3">
+                            <span class="font-semibold text-lg">৳380</span> onwards
+                        </p>
+                    </div>
+                </div>
+                <div class="ml-2 grid grid-cols-3 px-2 gap-2 ">
+                    <!-- left -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- middle -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- right -->
+                    <div class="text-sm flex flex-col justify-between gap-2">
+                        <!-- card 1 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                        <!-- card 2 -->
+                        <div class="flex">
+                            <div class="w-[12vw] h-[26vh] overflow-hidden">
+
+                                <img src="./src/assets/img/image 20.png" alt=""
+                                    class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
+                            </div>
+                            <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
+
+                                <h5 class="text-[12px] leading-4">New Year's Eve Concert</h5>
+
+                                <p class="leading-4 text-[#9b9b9b] font-light">Music Arena</p>
+
+                                <div class="leading-4 text-[#9b9b9b] font-light">
+                                    <p>December 12, 2026</p>
+                                    <p>Dhaka, Bangladesh</p>
+                                </div>
+
+                                <p class="text-[12px]">৳1,200 onwards</p>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- footer -->
+    <div class="bg-[#263238] text-white mx-auto mt-8">
+        <div class="flex justify-between  items-center w-11/12 mx-auto py-15">
+            <!-- left side -->
+            <div class="w-4/12  flex flex-col items-start  gap-7 ">
+                <!-- texts -->
+                <div class="flex items-center gap-3">
+                    <img src="./src/assets/img/Icon-11.png" alt="logo">
+                    <h1>ShiGuang</h1>
+                </div>
+                <div class="">
+                    <p>Copyright &copy; 2026 Lamia.</p>
+                    <p>All rights reserved.</p>
+                </div>
+
+                <!-- logos -->
+                <div class="flex text-2xl gap-3">
+                    <i class="fa-brands fa-facebook"></i>
+                    <i class="fa-brands fa-twitter"></i>
+                    <i class="fa-brands fa-instagram"></i>
+                    <i class="fa-brands fa-youtube"></i>
+                </div>
+            </div>
+            <!-- right side -->
+            <div class="w-7/12 flex justify-between items-start">
+
+                <div class="flex flex-col text-center gap-4">
+                    <h5 class="text-xl font-bold">Company</h5>
+                    <div class="text-sm font-semibold flex flex-col gap-2">
+                        <p>About Us</p>
+                        <p>Blog</p>
+                        <p>Contact</p>
+                        <p>Pricing</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col text-center gap-4">
+                    <h5 class="text-xl font-bold">Support</h5>
+                    <div class="text-sm font-semibold flex flex-col gap-2">
+                        <p>Help Center</p>
+                        <p>Terms of Service</p>
+                        <p>Legal Policy</p>
+                        <p>Privacy Policy</p>
+                    </div>
+                </div>
+
+                <div class="w-5/12">
+                    <h5 class="text-xl font-bold">Stay up to Date</h5>
+                    <div class="mt-5 flex items-center">
+                        <input type="text" placeholder="Your Email Address"
+                            class="border border-gray-500 rounded-lg text-lg px-5 py-2">
+                        <i class="fa-solid fa-paper-plane -translate-x-10"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
 

@@ -4,1015 +4,341 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-
-    <title>EventHub | Discover Events</title>
-    <style>
-        .slider-image {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 88%;
-            height: 88%;
-            border-radius: 10px;
-            overflow: hidden;
-            transition: all 0.6s ease;
-            transform: translate(calc(-50% + var(--offset) * 82%),
-                    -50%) scale(var(--scale));
-            z-index: var(--z);
-            opacity: var(--opacity);
-        }
-
-        .slider-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .slider-dot {
-            width: 17px;
-            height: 4px;
-            border-radius: 10px;
-            background-color: #e5e7eb;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .slider-dot.active {
-            width: 25px;
-            background-color: #ed4264;
-        }
-    </style>
+    <title>Main Page</title>
 </head>
 
-<body class="bg-white text-[#292929]">
+<body>
+    <!-- part1: navbar -->
 
-    <!-- Part 1: Navbar -->
-    <div class="flex flex-wrap justify-between items-center w-11/12 mx-auto py-5 gap-4">
-
-        <!-- Logo -->
-        <div class="text-3xl font-bold text-[#ed4264]">
-            <i class="fa-solid fa-ticket"></i>
-            EventHub
+    <div class="flex justify-between items-center w-8/12 mx-auto py-7 lg:w-8/12 w-10/12 ">
+        <div class="text-3xl font-bold flex items-center">
+            <p>Logo</p>
         </div>
-
-        <!-- Navigation -->
-        <div class="hidden lg:flex items-center gap-6 text-[16px]">
-            <p class="text-[#ed4264] font-semibold cursor-pointer">Home</p>
-            <p class="hover:text-[#ed4264] cursor-pointer">Events</p>
-            <p class="hover:text-[#ed4264] cursor-pointer">Categories</p>
-            <p class="hover:text-[#ed4264] cursor-pointer">About</p>
-        </div>
-
-        <!-- Search Bar -->
-        <div class="flex items-center border border-gray-200 rounded-full
-            px-4 py-2 gap-3 flex-1 max-w-[350px] order-3 lg:order-none
-            mx-auto lg:mx-0">
-
-            <i class="fa-solid fa-magnifying-glass text-gray-500"></i>
-
-            <input type="text" placeholder="Search events..." class="outline-none w-full text-sm">
-        </div>
-
-        <!-- Right Side -->
-        <div class="flex items-center gap-5">
-
-            <p class="cursor-pointer text-sm sm:text-base">
-                <i class="fa-regular fa-user mr-1"></i>
-                Sign in
+        <div class="flex items-center gap-5 text-xl lg:gap-10">
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-black hover:after:w-full after:transition-all after:duration-500 hover:text-red-500">
+                <a href="./login.html">Home</a>
             </p>
-
-            <i class="fa-solid fa-bars text-2xl lg:hidden cursor-pointer"></i>
-
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-black hover:after:w-full after:transition-all after:duration-500 hover:text-red-500">
+                About</p>
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-black hover:after:w-full after:transition-all after:duration-500 hover:text-red-500">
+                Contact</p>
         </div>
-    </div>
-
-
-    <!-- Part 2: Event Image Slider -->
-    <div class="w-11/12 mx-auto mt-8">
-
-        <!-- Slider -->
-        <div class="relative h-[180px] sm:h-[210px] md:h-[260px] overflow-hidden" id="eventSlider">
-
-            <!-- Slides -->
-            <div class="absolute inset-0">
-
-                <div class="slider-image" style="--position: 0">
-                    <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1400" alt="Music concert">
-                </div>
-
-                <div class="slider-image" style="--position: 1">
-                    <img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1400" alt="Concert crowd">
-                </div>
-
-                <div class="slider-image" style="--position: 2">
-                    <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1400" alt="Live music">
-                </div>
-
-                <div class="slider-image" style="--position: 3">
-                    <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1400" alt="Music festival">
-                </div>
-
-                <div class="slider-image" style="--position: 4">
-                    <img src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=1400"
-                        alt="Stage performance">
-                </div>
-
+        <div class="flex items-center gap-6 text-xl">
+            <div class="flex items-center gap-2">
+                <p class="hidden lg:block">Cart</p>
+                <i class="fa-solid fa-cart-shopping"></i>
             </div>
-
-        </div>
-
-        <!-- Slider Dots -->
-        <div class="flex justify-center items-center gap-3 mt-4" id="sliderDots">
-
-            <div class="slider-dot" data-index="0"></div>
-            <div class="slider-dot" data-index="1"></div>
-            <div class="slider-dot" data-index="2"></div>
-            <div class="slider-dot" data-index="3"></div>
-            <div class="slider-dot" data-index="4"></div>
-
-        </div>
-        <!-- Left Arrow -->
-        <button onclick="prevSlide()" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2
-    z-20 bg-white/80 hover:bg-[#ed4264] hover:text-white
-    text-gray-800 w-9 h-9 sm:w-11 sm:h-11 rounded-full
-    shadow-md transition duration-300 cursor-pointer">
-
-            <i class="fa-solid fa-chevron-left"></i>
-
-        </button>
-
-        <!-- Right Arrow -->
-        <button onclick="nextSlide()" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2
-    z-20 bg-white/80 hover:bg-[#ed4264] hover:text-white
-    text-gray-800 w-9 h-9 sm:w-11 sm:h-11 rounded-full
-    shadow-md transition duration-300 cursor-pointer">
-
-            <i class="fa-solid fa-chevron-right"></i>
-
-        </button>
-
-    </div>
-
-
-    <!-- Part 3: Categories -->
-    <div class="w-11/12 mx-auto mt-8 border border-gray-200 rounded-lg
-        px-3 md:px-5 py-6">
-
-        <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 gap-5">
-
-            <!-- Category 1 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                text-[#ed4264]">
-
-                <i class="fa-solid fa-microphone text-2xl"></i>
-                <p class="text-sm text-center">Concert</p>
-
-            </div>
-
-
-            <!-- Category 2 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-solid fa-masks-theater text-2xl"></i>
-                <p class="text-sm text-center">Drama & Theatre</p>
-
-            </div>
-
-
-            <!-- Category 3 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-solid fa-baseball text-2xl"></i>
-                <p class="text-sm text-center">Sports</p>
-
-            </div>
-
-
-            <!-- Category 4 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-solid fa-children text-2xl"></i>
-                <p class="text-sm text-center">Kids & Family</p>
-
-            </div>
-
-
-            <!-- Category 5 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-regular fa-image text-2xl"></i>
-                <p class="text-sm text-center">Exhibitions</p>
-
-            </div>
-
-
-            <!-- Category 6 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-solid fa-music text-2xl"></i>
-                <p class="text-sm text-center">Music</p>
-
-            </div>
-
-
-            <!-- Category 7 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-solid fa-masks-theater text-2xl"></i>
-                <p class="text-sm text-center">Cultural</p>
-
-            </div>
-
-
-            <!-- Category 8 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-solid fa-person-dancing text-2xl"></i>
-                <p class="text-sm text-center">Dance</p>
-
-            </div>
-
-
-            <!-- Category 9 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-solid fa-gamepad text-2xl"></i>
-                <p class="text-sm text-center">Gaming</p>
-
-            </div>
-
-
-            <!-- Category 10 -->
-            <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                <i class="fa-solid fa-plane text-2xl"></i>
-                <p class="text-sm text-center">Travel</p>
-
+            <div class="flex items-center gap-2">
+                <p class="hidden lg:block">Profile</p>
+                <i class="fa-solid fa-user"></i>
             </div>
 
         </div>
     </div>
-
-
-    <!-- Part 4: Concert Events -->
-    <div class="w-11/12 mx-auto mt-8">
-
-        <!-- Heading -->
-        <div class="flex justify-between items-center mb-5">
-
-            <div>
-                <h2 class="text-2xl md:text-3xl font-semibold">
-                    Concerts
-                </h2>
-
-                <p class="text-sm text-gray-500 mt-1">
-                    Experience live music and unforgettable performances.
-                </p>
+    <!-- part2: hero section -->
+    <div class="bg-[#F5F7FA]">
+        <div class="flex justify-between items-center w-8/12 h-[65vh] mx-auto">
+            <!-- text section -->
+            <div class="flex flex-col items-start gap-[32px]">
+                <h1 class="text-[64px] leading-19 font-semibold text-[#4D4D4D]">Lessons and insights <span
+                        class="text-[#4CAF4F]">from 8 years</span></h1>
+                <p class="text-[16px] leading-6 text-[#717171]">Where to grow your business as a photographer: site or
+                    social media?</p>
+                <button class="bg-[#4CAF4F] px-[32px] py-[16px] text-white">Register</button>
             </div>
-
-            <p class="text-sm text-[#ed4264] cursor-pointer">
-                View all
-                <i class="fa-solid fa-arrow-right ml-1"></i>
+            <!-- img section -->
+            <div class="">
+                <img src="./src/assets/img/Illustration.png" alt="Illustrated image">
+            </div>
+        </div>
+    </div>
+    <!-- 3rd part -->
+    <div class="flex flex-col justify-center items-center mt-[40px] text-center w-8/12 mx-auto">
+        <!-- upper -->
+        <div class="">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">Our Clients</h2>
+            <p class="text-[#717171] text-[16px] leading-6">We have been working with some Fortune 500+ clients</p>
+        </div>
+        <!-- lower -->
+        <div class="flex justify-between w-full mt-8">
+            <img src="./src/assets/img/Logo.png" alt="client logo">
+            <img src="./src/assets/img/Logo.png" alt="client logo">
+            <img src="./src/assets/img/Logo.png" alt="client logo">
+            <img src="./src/assets/img/Logo.png" alt="client logo">
+            <img src="./src/assets/img/Logo.png" alt="client logo">
+            <img src="./src/assets/img/Logo.png" alt="client logo">
+            <img src="./src/assets/img/Logo.png" alt="client logo">
+        </div>
+    </div>
+    <!-- 4th part -->
+    <div class="flex flex-col justify-center items-center mt-[40px] text-center w-8/12 mx-auto overflow-hidden">
+        <!-- upper -->
+        <div class="">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">Manage your entire community <br>in a single system
+            </h2>
+            <p class="text-[#717171] text-[16px] leading-6">Who is Nextcent suitable for?</p>
+        </div>
+        <!-- lower -->
+        <div class="grid grid-cols-3 mt-8 gap-25">
+            <!-- card -->
+            <div
+                class="flex flex-col justify-center items-center gap-5 w-78 shadow-md shadow-gray-200 px-8 py-6 rounded-xl">
+                <!-- image -->
+                <img src="./src/assets/img/Logo.png" alt="">
+                <!-- text -->
+                <div class="">
+                    <h3 class="text-[#4D4D4D] text-[30px] font-semibold leading-10">Membership Organisations</h3>
+                    <p class="text-[#717171] text-[14px] leading-6  text-justify mt-4">Our membership management
+                        software provides full automation of membership renewals and payments</p>
+                </div>
+            </div>
+            <div
+                class="flex flex-col justify-center items-center gap-5 w-78 shadow-md shadow-gray-200 px-8 py-6 rounded-xl">
+                <!-- image -->
+                <img src="./src/assets/img/Logo.png" alt="">
+                <!-- text -->
+                <div class="">
+                    <h3 class="text-[#4D4D4D] text-[30px] font-semibold leading-10">Membership Organisations</h3>
+                    <p class="text-[#717171] text-[14px] leading-6  text-justify mt-4">Our membership management
+                        software provides full automation of membership renewals and payments</p>
+                </div>
+            </div>
+            <div
+                class="flex flex-col justify-center items-center gap-5 w-78 shadow-md shadow-gray-200 px-8 py-6 rounded-xl">
+                <!-- image -->
+                <img src="./src/assets/img/Logo.png" alt="">
+                <!-- text -->
+                <div class="">
+                    <h3 class="text-[#4D4D4D] text-[30px] font-semibold leading-10">Membership Organisations</h3>
+                    <p class="text-[#717171] text-[14px] leading-6  text-justify mt-4">Our membership management
+                        software provides full automation of membership renewals and payments</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 5th section -->
+    <div class="flex justify-between items-center w-8/12 mx-auto mt-[40px] overflow-hidden">
+        <div class="min-w-6/16">
+            <img src="./src/assets/img/Illustration.png" alt="">
+        </div>
+        <div class="min-w-8/12 flex flex-col items-start  gap-5">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">The unseen of spending three years at Pixelgrade
+            </h2>
+            <p class="text-[#717171] text-[16px] leading-6">Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                Sed sit amet justo ipsum. Sed accumsan quam vitae est varius fringilla. Pellentesque placerat
+                vestibulum lorem sed porta. Nullam mattis tristique iaculis. Nullam pulvinar sit amet risus pretium
+                auctor. Etiam quis massa pulvinar, aliquam quam vitae, tempus sem. Donec elementum pulvinar odio.
             </p>
+            <button class="bg-[#4CAF4F] px-[32px] py-[16px] text-white">Learn More</button>
 
         </div>
-
-
-        <!-- Events Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-            <!-- Featured Event -->
-            <div class="relative h-[430px] rounded-lg overflow-hidden
-                group cursor-pointer">
-
-                <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=800" alt="Featured concert"
-                    class="w-full h-full object-cover group-hover:scale-105
-                    transition duration-500">
-
-                <div class="absolute inset-0 bg-gradient-to-t
-                    from-black/90 via-transparent to-transparent">
-                </div>
-
-                <div class="absolute bottom-0 left-0 p-5 text-white">
-
-                    <p class="text-xs bg-[#ed4264] px-3 py-1 rounded-full
-                        w-fit mb-3">
-                        FEATURED EVENT
-                    </p>
-
-                    <h3 class="text-2xl font-bold">
-                        Echoes of Music Festival
-                    </h3>
-
-                    <p class="text-sm text-gray-200 mt-2">
-                        <i class="fa-regular fa-calendar mr-1"></i>
-                        December 12, 2026
-                    </p>
-
-                    <p class="text-sm text-gray-200 mt-1">
-                        <i class="fa-solid fa-location-dot mr-1"></i>
-                        Dhaka, Bangladesh
-                    </p>
-
-                    <p class="text-xl font-semibold text-pink-400 mt-4">
-                        ৳1,200 onwards
-                    </p>
-
-                </div>
+    </div>
+    <!-- 6th section -->
+    <div class="bg-[#F5F7FA]">
+        <div class="mx-auto w-8/12 flex  justify-between gap-25">
+            <!-- left section -->
+            <div class="py-[64px] m-w-5/12">
+                <h2 class="text-[#4D4D4D] text-[36px] font-semibold">Helping a local <br><span
+                        class="text-[#4CAF4F]">business reinvent itself</span></h2>
+                <p class="text-[#717171] text-[16px] leading-11">We reached here with our hard work and dedication</p>
             </div>
-
-
-            <!-- Other Events -->
-            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5">
-
-                <!-- Event 1 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=400" alt="Music concert"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                New Year's Eve Concert
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Music Arena
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                December 31, 2026
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳850 onwards
-                        </p>
-
-                    </div>
+            <!-- right section -->
+            <div class="m-w-6/12 grid grid-cols-2 gap-25">
+                <div class="flex items-center gap-3">
+                    <img src="./src/assets/img/Icon-1.png" alt="">
+                    <p class="text-2xl font-bold text-[#4D4D4D]">2,245,341 <br><span
+                            class="text-sm font-medium text-[#717171]">Members</span></p>
                 </div>
-
-
-                <!-- Event 2 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=400" alt="Live performance"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                Summer Music Night
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                National Stadium
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                January 15, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳1,500 onwards
-                        </p>
-
-                    </div>
+                <div class="flex items-center gap-3">
+                    <img src="./src/assets/img/Icon-1.png" alt="">
+                    <p class="text-2xl font-bold text-[#4D4D4D]">2,245,341 <br><span
+                            class="text-sm font-medium text-[#717171]">Members</span></p>
                 </div>
-
-
-                <!-- Event 3 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400" alt="Music festival"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                Rhythm & Beats Festival
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Open Air Venue
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                January 20, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳950 onwards
-                        </p>
-
-                    </div>
+                <div class="flex items-center gap-3">
+                    <img src="./src/assets/img/Icon-1.png" alt="">
+                    <p class="text-2xl font-bold text-[#4D4D4D]">2,245,341 <br><span
+                            class="text-sm font-medium text-[#717171]">Members</span></p>
                 </div>
-
-
-                <!-- Event 4 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1501612780327-45045538702b?w=400" alt="Live music"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                Acoustic Evening
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Live Lounge
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                February 5, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳600 onwards
-                        </p>
-
-                    </div>
+                <div class="flex items-center gap-3">
+                    <img src="./src/assets/img/Icon-1.png" alt="">
+                    <p class="text-2xl font-bold text-[#4D4D4D]">2,245,341 <br><span
+                            class="text-sm font-medium text-[#717171]">Members</span></p>
                 </div>
-
-
-                <!-- Event 5 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=400" alt="Concert crowd"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                The Grand Live Show
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                City Convention Hall
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                February 12, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳1,000 onwards
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <!-- Event 6 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=400"
-                        alt="Stage performance" class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                Midnight Memories
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Music Hall
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                February 20, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳750 onwards
-                        </p>
-
-                    </div>
-                </div>
-
             </div>
         </div>
     </div>
-
-
-    <!-- Part 5: Sports Events -->
-    <div class="w-11/12 mx-auto mt-8">
-
-        <!-- Heading -->
-        <div class="flex justify-between items-center mb-5">
-
-            <div>
-                <h2 class="text-2xl md:text-3xl font-semibold">
-                    Sports
-                </h2>
-
-                <p class="text-sm text-gray-500 mt-1">
-                    Experience live music and unforgettable performances.
-                </p>
-            </div>
-
-            <p class="text-sm text-[#ed4264] cursor-pointer">
-                View all
-                <i class="fa-solid fa-arrow-right ml-1"></i>
+    <!-- 7th section -->
+    <div class="flex justify-between items-center w-8/12 mx-auto mt-[40px] overflow-hidden">
+        <div class="min-w-6/16">
+            <img src="./src/assets/img/Illustration.png" alt="">
+        </div>
+        <div class="min-w-8/12 flex flex-col items-start  gap-5">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">The unseen of spending three years at Pixelgrade
+            </h2>
+            <p class="text-[#717171] text-[16px] leading-6">Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                Sed sit amet justo ipsum. Sed accumsan quam vitae est varius fringilla. Pellentesque placerat
+                vestibulum lorem sed porta. Nullam mattis tristique iaculis. Nullam pulvinar sit amet risus pretium
+                auctor. Etiam quis massa pulvinar, aliquam quam vitae, tempus sem. Donec elementum pulvinar odio.
             </p>
+            <button class="bg-[#4CAF4F] px-[32px] py-[16px] text-white">Learn More</button>
 
         </div>
+    </div>
+    <!-- 8th section  -->
+    <div class="bg-[#F5F7FA]">
+        <div class="flex justify-between items-center w-8/12 mx-auto mt-[40px] overflow-hidden py-10">
+            <!-- left part -->
+            <div class="min-w-6/16">
+                <img src="./src/assets/img/image 9.png" alt="">
+            </div>
+            <!-- right part -->
+            <div>
+                <!-- upper -->
+                <div class="min-w-8/12 flex flex-col items-start  gap-5">
 
-
-        <!-- Events Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-            <!-- Featured Event -->
-            <div class="relative h-[430px] rounded-lg overflow-hidden
-                group cursor-pointer">
-
-                <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=800" alt="Featured concert"
-                    class="w-full h-full object-cover group-hover:scale-105
-                    transition duration-500">
-
-                <div class="absolute inset-0 bg-gradient-to-t
-                    from-black/90 via-transparent to-transparent">
+                    <p class="text-[#717171] text-[16px] leading-6">Maecenas dignissim justo eget nulla rutrum molestie.
+                        Maecenas lobortis sem dui, vel rutrum risus tincidunt ullamcorper. Proin eu enim metus. Vivamus
+                        sed libero ornare, tristique quam in, gravida enim. Nullam ut molestie arcu, at hendrerit elit.
+                        Morbi laoreet elit at ligula molestie, nec molestie mi blandit. Suspendisse cursus tellus sed
+                        augue ultrices, quis tristique nulla sodales. Suspendisse eget lorem eu turpis vestibulum
+                        pretium. Suspendisse potenti. Quisque malesuada enim sapien, vitae placerat ante feugiat eget.
+                        Quisque vulputate odio neque, eget efficitur libero condimentum id. Curabitur id nibh id sem
+                        dignissim finibus ac sit amet magna.</p>
+                    <div>
+                        <p class="text-[#4CAF4F] text-[20px] font-semibold leading-6">Tim Smith</p>
+                        <p class="text-[#89939E] text-[16px] leading-6">British Dragon Boat Racing Association</p>
+                    </div>
                 </div>
-
-                <div class="absolute bottom-0 left-0 p-5 text-white">
-
-                    <p class="text-xs bg-[#ed4264] px-3 py-1 rounded-full
-                        w-fit mb-3">
-                        FEATURED EVENT
-                    </p>
-
-                    <h3 class="text-2xl font-bold">
-                        Echoes of Music Festival
-                    </h3>
-
-                    <p class="text-sm text-gray-200 mt-2">
-                        <i class="fa-regular fa-calendar mr-1"></i>
-                        December 12, 2026
-                    </p>
-
-                    <p class="text-sm text-gray-200 mt-1">
-                        <i class="fa-solid fa-location-dot mr-1"></i>
-                        Dhaka, Bangladesh
-                    </p>
-
-                    <p class="text-xl font-semibold text-pink-400 mt-4">
-                        ৳1,200 onwards
-                    </p>
-
+                <!-- lower -->
+                <div class="flex justify-between w-full items-center mt-[40px]">
+                    <img src="./src/assets/img/Logo.png" alt="icons">
+                    <img src="./src/assets/img/Logo.png" alt="icons">
+                    <img src="./src/assets/img/Logo.png" alt="icons">
+                    <img src="./src/assets/img/Logo.png" alt="icons">
+                    <img src="./src/assets/img/Logo.png" alt="icons">
+                    <img src="./src/assets/img/Logo.png" alt="icons">
+                    <div class="flex items-center gap-2 text-xl text-[#4CAF4F] font-semibold">
+                        <p>Meet all organizers</p>
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
                 </div>
             </div>
-
-
-            <!-- Other Events -->
-            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5">
-
-                <!-- Event 1 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=400" alt="Music concert"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                New Year's Eve Concert
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Music Arena
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                December 31, 2026
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳850 onwards
-                        </p>
-
+        </div>
+    </div>
+    <!-- 9th section -->
+    <div class="w-8/12 mx-auto mt-[40px]">
+        <!-- upper -->
+        <div class="w-full flex flex-col jjustify-center items-center">
+            <h2 class="text-[#4D4D4D] text-[36px] font-semibold">Caring is the new marketing</h2>
+            <p class="text-[#717171] text-[16px] leading-6 max-w-2xl">The Nexcent blog is the best place to read about
+                the latest
+                membership insights, trends and more. See who's joining the community, read about how our community are
+                increasing their membership income and lot's more.​</p>
+        </div>
+        <!-- lower -->
+        <div class="grid grid-cols-3 items-center mt-10">
+            <!-- cards -->
+            <div class="flex flex-col justify-center items-center text-center">
+                <img src="./src/assets/img/image 20.png" alt="">
+                <div
+                    class="bg-[#F5F7FA] w-9/12 px-5 py-8  flex flex-col justify-center -translate-y-10 rounded-xl gap-3">
+                    <p class="text-[18px] font-semibold">Creating Streamlined Safeguarding Processes with OneRen</p>
+                    <div
+                        class="flex justify-center items-center gap-2 text-xl text-[#4CAF4F] font-semibold items-center">
+                        <p>Read more</p>
+                        <i class="fa-solid fa-arrow-right-long"></i>
                     </div>
                 </div>
 
-
-                <!-- Event 2 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=400" alt="Live performance"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                Summer Music Night
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                National Stadium
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                January 15, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳1,500 onwards
-                        </p>
-
+            </div>
+            <div class="flex flex-col items-center text-center justify-center ">
+                <img src="./src/assets/img/image 20.png" alt="">
+                <div
+                    class="bg-[#F5F7FA] w-9/12 px-5 py-8  flex flex-col justify-center -translate-y-10 rounded-xl gap-3">
+                    <p class="text-[18px] font-semibold">Creating Streamlined Safeguarding Processes with OneRen</p>
+                    <div class="flex justify-center items-center gap-2 text-xl text-[#4CAF4F] font-semibold">
+                        <p>Read more</p>
+                        <i class="fa-solid fa-arrow-right-long"></i>
                     </div>
                 </div>
 
-
-                <!-- Event 3 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400" alt="Music festival"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                Rhythm & Beats Festival
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Open Air Venue
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                January 20, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳950 onwards
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <!-- Event 4 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1501612780327-45045538702b?w=400" alt="Live music"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                Acoustic Evening
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Live Lounge
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                February 5, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳600 onwards
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <!-- Event 5 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=400" alt="Concert crowd"
-                        class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                The Grand Live Show
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                City Convention Hall
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                February 12, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳1,000 onwards
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <!-- Event 6 -->
-                <div class="flex gap-3 cursor-pointer group">
-
-                    <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=400"
-                        alt="Stage performance" class="w-28 h-40 sm:w-32 object-cover rounded-md
-                        group-hover:opacity-80">
-
-                    <div class="flex flex-col justify-between py-1">
-
-                        <div>
-                            <h3 class="font-semibold text-[15px]
-                                group-hover:text-[#ed4264]">
-                                Midnight Memories
-                            </h3>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Music Hall
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-2">
-                                <i class="fa-regular fa-calendar mr-1"></i>
-                                February 20, 2027
-                            </p>
-
-                            <p class="text-xs text-gray-400 mt-1">
-                                <i class="fa-solid fa-location-dot mr-1"></i>
-                                Dhaka
-                            </p>
-                        </div>
-
-                        <p class="text-[#ed4264] font-semibold text-sm">
-                            ৳750 onwards
-                        </p>
-
+            </div>
+            <div class="flex flex-col items-center text-center justify-center ">
+                <img src="./src/assets/img/image 20.png" alt="">
+                <div
+                    class="bg-[#F5F7FA] w-9/12 px-5 py-8  flex flex-col justify-center -translate-y-10 rounded-xl gap-3">
+                    <p class="text-[18px] font-semibold">Creating Streamlined Safeguarding Processes with OneRen</p>
+                    <div class="flex justify-center items-center gap-2 text-xl text-[#4CAF4F] font-semibold">
+                        <p>Read more</p>
+                        <i class="fa-solid fa-arrow-right-long"></i>
                     </div>
                 </div>
 
             </div>
         </div>
     </div>
+    <!-- 10th section:footer -->
+    <div class="bg-[#263238] text-white">
+        <div class="flex justify-between  items-center w-8/12 mx-auto py-15">
+            <!-- left side -->
+            <div class="w-4/12  flex flex-col items-start  gap-7 ">
+                <!-- texts -->
+                <div class="flex items-center gap-3">
+                    <img src="./src/assets/img/Icon-11.png" alt="logo">
+                    <h1>ShiGuang</h1>
+                </div>
+                <div class="">
+                    <p>Copyright &copy; 2026 Lamia.</p>
+                    <p>All rights reserved.</p>
+                </div>
 
-
-    <!-- Part 6: Bottom Information -->
-    <div class="bg-[#29243b] text-white mt-16">
-
-        <div class="w-11/12 mx-auto py-10 grid grid-cols-1
-            sm:grid-cols-2 lg:grid-cols-4 gap-8">
-
-            <!-- Logo and Description -->
-            <div>
-                <h2 class="text-2xl font-bold text-[#ff6682]">
-                    <i class="fa-solid fa-ticket"></i>
-                    EventHub
-                </h2>
-
-                <p class="text-sm text-gray-400 mt-4 leading-6">
-                    Discover events, book tickets and create unforgettable
-                    memories with us.
-                </p>
-            </div>
-
-
-            <!-- Explore -->
-            <div>
-                <h3 class="font-semibold text-lg mb-4">Explore</h3>
-
-                <div class="flex flex-col gap-3 text-sm text-gray-400">
-                    <p>Concerts</p>
-                    <p>Sports</p>
-                    <p>Theatre</p>
-                    <p>Exhibitions</p>
+                <!-- logos -->
+                <div class="flex text-2xl gap-3">
+                    <i class="fa-brands fa-facebook"></i>
+                    <i class="fa-brands fa-twitter"></i>
+                    <i class="fa-brands fa-instagram"></i>
+                    <i class="fa-brands fa-youtube"></i>
                 </div>
             </div>
+            <!-- right side -->
+            <div class="w-7/12 flex justify-between items-start">
 
+                <div class="flex flex-col text-center gap-4">
+                    <h5 class="text-xl font-bold">Company</h5>
+                    <div class="text-sm font-semibold flex flex-col gap-2">
+                        <p>About Us</p>
+                        <p>Blog</p>
+                        <p>Contact</p>
+                        <p>Pricing</p>
+                    </div>
+                </div>
 
-            <!-- Support -->
-            <div>
-                <h3 class="font-semibold text-lg mb-4">Support</h3>
+                <div class="flex flex-col text-center gap-4">
+                    <h5 class="text-xl font-bold">Support</h5>
+                    <div class="text-sm font-semibold flex flex-col gap-2">
+                        <p>Help Center</p>
+                        <p>Terms of Service</p>
+                        <p>Legal Policy</p>
+                        <p>Privacy Policy</p>
+                    </div>
+                </div>
 
-                <div class="flex flex-col gap-3 text-sm text-gray-400">
-                    <p>Help Center</p>
-                    <p>Contact Us</p>
-                    <p>Privacy Policy</p>
-                    <p>Terms & Conditions</p>
+                <div class="w-5/12">
+                    <h5 class="text-xl font-bold">Stay up to Date</h5>
+                    <div class="mt-5 flex items-center">
+                        <input type="text" placeholder="Your Email Address"
+                            class="border border-gray-500 rounded-lg text-lg px-5 py-2">
+                        <i class="fa-solid fa-paper-plane -translate-x-10"></i>
+                    </div>
                 </div>
             </div>
-
-
-            <!-- Social Media -->
-            <div>
-                <h3 class="font-semibold text-lg mb-4">Follow Us</h3>
-
-                <div class="flex gap-5 text-2xl text-gray-400">
-                    <i class="fa-brands fa-facebook cursor-pointer"></i>
-                    <i class="fa-brands fa-instagram cursor-pointer"></i>
-                    <i class="fa-brands fa-x-twitter cursor-pointer"></i>
-                </div>
-            </div>
-
         </div>
-
-
-        <!-- Copyright -->
-        <div class="border-t border-gray-600 text-center py-5
-            text-sm text-gray-400">
-
-            Copyright &copy; 2026 EventHub. All rights reserved.
-
-        </div>
-
     </div>
-
-
-    <!-- Part 7: Slider JavaScript -->
-    <!-- Slider JavaScript -->
-    <script>
-
-        const slides = document.querySelectorAll(".slider-image");
-        const dots = document.querySelectorAll(".slider-dot");
-
-        let currentSlide = 0;
-
-        function showSlide(index) {
-
-            currentSlide = index;
-
-            slides.forEach((slide, i) => {
-
-                let position = (i - currentSlide + slides.length) % slides.length;
-
-                if (position > slides.length / 2) {
-                    position -= slides.length;
-                }
-
-                slide.style.setProperty("--offset", position);
-                slide.style.setProperty("--scale",
-                    position === 0 ? "1" : "0.82");
-
-                slide.style.setProperty("--opacity",
-                    Math.abs(position) > 1 ? "0" : "1");
-
-                slide.style.setProperty("--z",
-                    position === 0 ? "10" : "5");
-
-            });
-
-            dots.forEach((dot, i) => {
-                dot.classList.toggle("active", i === currentSlide);
-            });
-
-        }
-
-        // Hover over dots to change image
-        dots.forEach((dot, index) => {
-
-            dot.addEventListener("mouseenter", () => {
-                showSlide(index);
-            });
-
-            // Also works on click/touch
-            dot.addEventListener("click", () => {
-                showSlide(index);
-            });
-
-        });
-
-        // Initial slide
-        showSlide(0);
-
-
-        // Previous image
-        function prevSlide() {
-            showSlide((currentSlide - 1 + slides.length) % slides.length);
-        }
-
-        // Next image
-        function nextSlide() {
-            showSlide((currentSlide + 1) % slides.length);
-        }
-
-    </script>
-
 </body>
 
 </html>

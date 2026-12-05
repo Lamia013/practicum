@@ -50,223 +50,223 @@
 
 <body class="bg-white text-[#292929]">
 
-    <!-- Part 1: Navbar -->
-    <div class="flex flex-wrap justify-between items-center w-11/12 mx-auto py-5 gap-4">
+    <!-- done -->
+     <div class="">
+         <!-- Part 1: Navbar -->
+         <div class="flex flex-wrap justify-between items-center w-11/12 mx-auto py-5 gap-4">
+     
+             <!-- Logo -->
+             <div class="text-3xl font-bold text-[#ed4264]">
+                 <i class="fa-solid fa-ticket"></i>
+                 EventHub
+             </div>
+     
+             <!-- Navigation -->
+             <div class="hidden lg:flex items-center gap-6 text-[16px]">
+                 <p class="text-[#ed4264] font-semibold cursor-pointer">Home</p>
+                 <p class="hover:text-[#ed4264] cursor-pointer">Events</p>
+                 <p class="hover:text-[#ed4264] cursor-pointer">Categories</p>
+                 <p class="hover:text-[#ed4264] cursor-pointer">About</p>
+             </div>
+     
+             <!-- Search Bar -->
+             <div class="flex items-center border border-gray-200 rounded-full
+                 px-4 py-2 gap-3 flex-1 max-w-[350px] order-3 lg:order-none
+                 mx-auto lg:mx-0">
+     
+                 <i class="fa-solid fa-magnifying-glass text-gray-500"></i>
+     
+                 <input type="text" placeholder="Search events..." class="outline-none w-full text-sm">
+             </div>
+     
+             <!-- Right Side -->
+             <div class="flex items-center gap-5">
+     
+                 <p class="cursor-pointer text-sm sm:text-base">
+                     <i class="fa-regular fa-user mr-1"></i>
+                     Sign in
+                 </p>
+     
+                 <i class="fa-solid fa-bars text-2xl lg:hidden cursor-pointer"></i>
+     
+             </div>
+         </div>
+     
+     
+         <!-- Part 2: Event Image Slider -->
+         <!-- Part 2: Event Image Slider -->
+         <div class="w-11/12 mx-auto mt-8">
+     
+             <!-- Slider -->
+             <div class="relative h-[180px] sm:h-[210px] md:h-[260px] overflow-hidden" id="eventSlider">
+     
+                 <!-- Images -->
+                 <div class="absolute inset-0 flex items-center justify-center">
+     
+                     <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
+                         <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1400"
+                             class="w-full h-full object-cover" alt="Music concert">
+                     </div>
+     
+                     <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
+                         <img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1400"
+                             class="w-full h-full object-cover" alt="Concert crowd">
+                     </div>
+     
+                     <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
+                         <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1400"
+                             class="w-full h-full object-cover" alt="Live music">
+                     </div>
+     
+                     <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
+                         <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1400"
+                             class="w-full h-full object-cover" alt="Music festival">
+                     </div>
+     
+                     <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
+                         <img src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=1400"
+                             class="w-full h-full object-cover" alt="Stage performance">
+                     </div>
+     
+                 </div>
+     
+                 <!-- Left Arrow -->
+                 <button onclick="changeSlide(-1)"
+                     class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 bg-white/10 hover:bg-white/20 hover:text-white text-gray-800 w-9 h-9 sm:w-11 sm:h-11 rounded-full shadow-md transition cursor-pointer">
+                     <i class="fa-solid fa-chevron-left"></i>
+                 </button>
+     
+                 <!-- Right Arrow -->
+                 <button onclick="changeSlide(1)"
+                     class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 bg-white/10 hover:bg-white/20 hover:text-white text-gray-900  w-9 h-9 sm:w-11 sm:h-11 rounded-full shadow-md transition cursor-pointer">
+                     <i class="fa-solid fa-chevron-right"></i>
+                 </button>
+     
+             </div>
+     
+             <!-- Slider Dots -->
+             <div class="flex justify-center gap-3 mt-4" id="sliderDots">
+     
+                 <span onclick="showSlide(0)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
+                 <span onclick="showSlide(1)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
+                 <span onclick="showSlide(2)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
+                 <span onclick="showSlide(3)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
+                 <span onclick="showSlide(4)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
+     
+             </div>
+     
+         </div>
 
-        <!-- Logo -->
-        <div class="text-3xl font-bold text-[#ed4264]">
-            <i class="fa-solid fa-ticket"></i>
-            EventHub
-        </div>
+     </div>
 
-        <!-- Navigation -->
-        <div class="hidden lg:flex items-center gap-6 text-[16px]">
-            <p class="text-[#ed4264] font-semibold cursor-pointer">Home</p>
-            <p class="hover:text-[#ed4264] cursor-pointer">Events</p>
-            <p class="hover:text-[#ed4264] cursor-pointer">Categories</p>
-            <p class="hover:text-[#ed4264] cursor-pointer">About</p>
-        </div>
+    <!-- Part 3: Categories -->
+    <div class="w-11/12 mx-auto mt-8 border border-gray-200 rounded-lg
+    px-3 md:px-5 py-6">
 
-        <!-- Search Bar -->
-        <div class="flex items-center border border-gray-200 rounded-full
-            px-4 py-2 gap-3 flex-1 max-w-[350px] order-3 lg:order-none
-            mx-auto lg:mx-0">
+        <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 gap-5">
 
-            <i class="fa-solid fa-magnifying-glass text-gray-500"></i>
+            <!-- Category 1 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            text-[#ed4264]">
 
-            <input type="text" placeholder="Search events..." class="outline-none w-full text-sm">
-        </div>
-
-        <!-- Right Side -->
-        <div class="flex items-center gap-5">
-
-            <p class="cursor-pointer text-sm sm:text-base">
-                <i class="fa-regular fa-user mr-1"></i>
-                Sign in
-            </p>
-
-            <i class="fa-solid fa-bars text-2xl lg:hidden cursor-pointer"></i>
-
-        </div>
-    </div>
-
-
-    <!-- Part 2: Event Image Slider -->
-    <!-- Part 2: Event Image Slider -->
-    <div class="w-11/12 mx-auto mt-8">
-
-        <!-- Slider -->
-        <div class="relative h-[180px] sm:h-[210px] md:h-[260px] overflow-hidden" id="eventSlider">
-
-            <!-- Images -->
-            <div class="absolute inset-0 flex items-center justify-center">
-
-                <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
-                    <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1400"
-                        class="w-full h-full object-cover" alt="Music concert">
-                </div>
-
-                <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
-                    <img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1400"
-                        class="w-full h-full object-cover" alt="Concert crowd">
-                </div>
-
-                <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
-                    <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1400"
-                        class="w-full h-full object-cover" alt="Live music">
-                </div>
-
-                <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
-                    <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1400"
-                        class="w-full h-full object-cover" alt="Music festival">
-                </div>
-
-                <div class="slide absolute w-3/4 h-full rounded-xl overflow-hidden transition-all duration-500">
-                    <img src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=1400"
-                        class="w-full h-full object-cover" alt="Stage performance">
-                </div>
+                <i class="fa-solid fa-microphone text-2xl"></i>
+                <p class="text-sm text-center">Concert</p>
 
             </div>
 
-            <!-- Left Arrow -->
-            <button onclick="changeSlide(-1)"
-                class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 bg-white/10 hover:bg-white/20 hover:text-white text-gray-800 w-9 h-9 sm:w-11 sm:h-11 rounded-full shadow-md transition cursor-pointer">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
 
-            <!-- Right Arrow -->
-            <button onclick="changeSlide(1)"
-                class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 bg-white/10 hover:bg-white/20 hover:text-white text-gray-900  w-9 h-9 sm:w-11 sm:h-11 rounded-full shadow-md transition cursor-pointer">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
+            <!-- Category 2 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-solid fa-masks-theater text-2xl"></i>
+                <p class="text-sm text-center">Drama & Theatre</p>
+
+            </div>
+
+
+            <!-- Category 3 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-solid fa-baseball text-2xl"></i>
+                <p class="text-sm text-center">Sports</p>
+
+            </div>
+
+
+            <!-- Category 4 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-solid fa-children text-2xl"></i>
+                <p class="text-sm text-center">Kids & Family</p>
+
+            </div>
+
+
+            <!-- Category 5 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-regular fa-image text-2xl"></i>
+                <p class="text-sm text-center">Exhibitions</p>
+
+            </div>
+
+
+            <!-- Category 6 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-solid fa-music text-2xl"></i>
+                <p class="text-sm text-center">Music</p>
+
+            </div>
+
+
+            <!-- Category 7 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-solid fa-masks-theater text-2xl"></i>
+                <p class="text-sm text-center">Cultural</p>
+
+            </div>
+
+
+            <!-- Category 8 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-solid fa-person-dancing text-2xl"></i>
+                <p class="text-sm text-center">Dance</p>
+
+            </div>
+
+
+            <!-- Category 9 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-solid fa-gamepad text-2xl"></i>
+                <p class="text-sm text-center">Gaming</p>
+
+            </div>
+
+
+            <!-- Category 10 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer
+            hover:text-[#ed4264]">
+
+                <i class="fa-solid fa-plane text-2xl"></i>
+                <p class="text-sm text-center">Travel</p>
+
+            </div>
 
         </div>
-
-        <!-- Slider Dots -->
-        <div class="flex justify-center gap-3 mt-4" id="sliderDots">
-
-            <span onclick="showSlide(0)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
-            <span onclick="showSlide(1)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
-            <span onclick="showSlide(2)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
-            <span onclick="showSlide(3)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
-            <span onclick="showSlide(4)" class="dot w-6 h-1 rounded-full bg-[#82909C] cursor-pointer"></span>
-
-        </div>
-
     </div>
-
-
-
-
-
     <div class="">
-        <!-- Part 3: Categories -->
-        <div class="w-11/12 mx-auto mt-8 border border-gray-200 rounded-lg
-        px-3 md:px-5 py-6">
-
-            <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 gap-5">
-
-                <!-- Category 1 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                text-[#ed4264]">
-
-                    <i class="fa-solid fa-microphone text-2xl"></i>
-                    <p class="text-sm text-center">Concert</p>
-
-                </div>
-
-
-                <!-- Category 2 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-solid fa-masks-theater text-2xl"></i>
-                    <p class="text-sm text-center">Drama & Theatre</p>
-
-                </div>
-
-
-                <!-- Category 3 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-solid fa-baseball text-2xl"></i>
-                    <p class="text-sm text-center">Sports</p>
-
-                </div>
-
-
-                <!-- Category 4 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-solid fa-children text-2xl"></i>
-                    <p class="text-sm text-center">Kids & Family</p>
-
-                </div>
-
-
-                <!-- Category 5 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-regular fa-image text-2xl"></i>
-                    <p class="text-sm text-center">Exhibitions</p>
-
-                </div>
-
-
-                <!-- Category 6 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-solid fa-music text-2xl"></i>
-                    <p class="text-sm text-center">Music</p>
-
-                </div>
-
-
-                <!-- Category 7 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-solid fa-masks-theater text-2xl"></i>
-                    <p class="text-sm text-center">Cultural</p>
-
-                </div>
-
-
-                <!-- Category 8 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-solid fa-person-dancing text-2xl"></i>
-                    <p class="text-sm text-center">Dance</p>
-
-                </div>
-
-
-                <!-- Category 9 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-solid fa-gamepad text-2xl"></i>
-                    <p class="text-sm text-center">Gaming</p>
-
-                </div>
-
-
-                <!-- Category 10 -->
-                <div class="flex flex-col items-center gap-2 cursor-pointer
-                hover:text-[#ed4264]">
-
-                    <i class="fa-solid fa-plane text-2xl"></i>
-                    <p class="text-sm text-center">Travel</p>
-
-                </div>
-
-            </div>
-        </div>
 
 
         <!-- Part 4: Concert Events -->
