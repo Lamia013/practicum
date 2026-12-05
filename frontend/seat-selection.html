@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+
+    <title>Select Seats | ShiGuang</title>
+
+    <style>
+        body {
+            background: #FAF9F6;
+            color: #424B56;
+        }
+
+        .seat {
+            width: 43px;
+            height: 34px;
+            border: 1px solid #BDBDBD;
+            border-radius: 6px;
+            background: #E8E8E5;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .seat:hover:not(:disabled) {
+            border-color: #587795;
+            background: #DCE6EE;
+        }
+
+        .seat.selected {
+            background: #87459A;
+            border-color: #87459A;
+            color: white;
+        }
+
+        .seat.sold {
+            background: #777777;
+            color: white;
+            border-color: #777777;
+            cursor: not-allowed;
+        }
+
+        .seat.premium {
+            border-color: #B18D58;
+        }
+
+        .seat:disabled {
+            cursor: not-allowed;
+        }
+
+        .seat-map {
+            transform-origin: top center;
+            transition: transform 0.25s ease;
+        }
+
+        .row-label {
+            width: 22px;
+            font-size: 11px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        @media(max-width: 640px) {
+            .seat {
+                width: 34px;
+                height: 31px;
+                font-size: 9px;
+            }
+
+            .seat-row {
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="w-11/12 mx-auto py-5 border-b border-[#E8E7E3]">
+
+        <a href="event-details.html"
+            class="text-sm text-[#777777] hover:text-[#587795]">
+            <i class="fa-solid fa-arrow-left mr-1"></i>
+            Showtimes
+        </a>
+
+        <!-- EVENT INFORMATION -->
+        <div class="flex items-center gap-4 mt-5">
+
+            <img src="./src/assets/event pics/e2.webp"
+                class="w-14 h-20 object-cover rounded-md"
+                alt="Event poster">
+
+            <div class="flex flex-col gap-1 min-w-0">
+
+                <div class="flex items-center gap-2 flex-wrap">
+
+                    <h1 class="text-xl font-semibold text-[#302447]">
+                        Qng Pata
+                    </h1>
+
+                    <span class="border border-[#E8E7E3] rounded px-2 py-0.5 text-[10px]">
+                        <i class="fa-solid fa-ticket"></i> 2D
+                    </span>
+
+                </div>
+
+                <p class="text-xs text-[#777777]">
+                    <i class="fa-solid fa-location-dot mr-1"></i>
+                    Bali Arcade, Chattogram
+                </p>
+
+                <p class="text-xs text-[#777777]">
+                    <i class="fa-regular fa-calendar mr-1"></i>
+                    Mon, 7 Dec 2026 12:30 PM
+                </p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- SEAT SELECTION SECTION -->
+    <main class="w-11/12 mx-auto mt-6 mb-32">
+
+        <!-- TOP CONTROLS -->
+        <div class="flex justify-between items-center flex-wrap gap-3">
+
+            <h2 class="text-sm font-semibold text-[#302447]">
+                Choose your seats
+            </h2>
+
+            <div class="flex items-center gap-2">
+
+                <span class="text-[10px] text-[#777777]">Row</span>
+
+                <select id="rowSelect"
+                    onchange="goToRow(this.value)"
+                    class="border border-[#E8E7E3] bg-transparent rounded-md px-2 py-2 text-xs outline-none">
+                    <option value="">Go to</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                    <option value="G">G</option>
+                </select>
+
+                <button onclick="zoomSeats(0.1)"
+                    class="border border-[#E8E7E3] rounded-md w-9 h-9 hover:bg-[#F0EFEB]">
+                    <i class="fa-solid fa-expand text-xs"></i>
+                </button>
+
+                <button onclick="zoomSeats(0.1)"
+                    class="border border-[#E8E7E3] rounded-md w-9 h-9 hover:bg-[#F0EFEB]">
+                    <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                </button>
+
+                <button onclick="zoomSeats(-0.1)"
+                    class="border border-[#E8E7E3] rounded-md w-9 h-9 hover:bg-[#F0EFEB]">
+                    <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- LEGEND -->
+        <div class="flex flex-wrap items-center gap-4 py-4 mt-3 border-b border-[#E8E7E3] text-[10px]">
+
+            <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 border border-gray-400 rounded-sm bg-[#E8E8E5]"></span>
+                Available
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-[#87459A]"></span>
+                Selected
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-[#777777]"></span>
+                Sold
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm border border-[#B18D58] bg-[#E8E8E5]"></span>
+                Premium ৳400
+            </div>
+
+        </div>
+
+
+        <!-- SCREEN -->
+        <div class="flex justify-center mt-8 mb-12">
+
+            <div class="w-[85%] max-w-[550px] text-center">
+
+                <svg viewBox="0 0 500 65"
+                    class="w-full h-auto">
+
+                    <path d="M 15 10 Q 250 0 485 10 L 455 52 Q 250 60 45 52 Z"
+                        fill="none"
+                        stroke="#424B56"
+                        stroke-width="2"/>
+
+                    <text x="250" y="29"
+                        text-anchor="middle"
+                        font-size="15"
+                        font-weight="600"
+                        letter-spacing="4"
+                        fill="#424B56">
+                        SCREEN
+                    </text>
+
+                    <text x="250" y="43"
+                        text-anchor="middle"
+                        font-size="10"
+                        fill="#777777">
+                        স্ক্রিন
+                    </text>
+
+                </svg>
+
+            </div>
+
+        </div>
+
+
+        <!-- SEAT MAP -->
+        <div class="overflow-x-auto pb-6">
+
+            <div id="seatMap"
+                class="seat-map min-w-[370px] flex flex-col items-center gap-5">
+
+                <!-- PREMIUM SECTION -->
+                <div class="w-full">
+
+                    <div class="border-l-[3px] border-[#B18D58] pl-2 mb-3">
+                        <p class="text-xs font-medium text-[#302447]">
+                            Premium ৳400
+                        </p>
+                    </div>
+
+                    <div id="premiumSeats"
+                        class="flex flex-col gap-3">
+                    </div>
+
+                </div>
+
+
+                <!-- STANDARD SECTION -->
+                <div class="w-full mt-4">
+
+                    <div class="border-l-[3px] border-[#587795] pl-2 mb-3">
+                        <p class="text-xs font-medium text-[#302447]">
+                            Regular ৳300
+                        </p>
+                    </div>
+
+                    <div id="regularSeats"
+                        class="flex flex-col gap-3">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <p class="text-center text-[10px] text-[#999999] mt-5">
+            Select your preferred seats. Maximum 6 seats per order.
+        </p>
+
+    </main>
+
+
+    <!-- FIXED BOTTOM BOOKING BAR -->
+    <footer class="fixed bottom-0 left-0 w-full bg-[#FAF9F6] border-t border-[#E8E7E3] shadow-lg z-50">
+
+        <div class="w-11/12 mx-auto py-3 flex justify-between items-center gap-4">
+
+            <!-- SELECTED SEATS AND TOTAL -->
+            <div class="flex flex-col gap-1 min-w-0">
+
+                <div class="flex flex-wrap items-center gap-2">
+
+                    <span class="bg-[#87459A] text-white text-[9px] px-2 py-1 rounded">
+                        <i class="fa-solid fa-ticket mr-1"></i>
+                        2D
+                    </span>
+
+                    <p id="selectedSeats"
+                        class="text-[10px] text-[#777777]">
+                        No seats selected
+                    </p>
+
+                </div>
+
+                <div class="flex items-center gap-2">
+
+                    <p class="text-[10px] text-[#777777]">TOTAL</p>
+
+                    <p id="totalPrice"
+                        class="text-base font-bold text-[#302447]">
+                        ৳0
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- CONTINUE BUTTON -->
+            <button onclick="continueBooking()"
+                class="bg-[#87459A] hover:bg-[#713782] text-white px-6 py-3 rounded-lg text-xs font-semibold transition-all shrink-0">
+
+                Continue
+                <i class="fa-solid fa-arrow-right ml-1"></i>
+
+            </button>
+
+        </div>
+
+    </footer>
+
+
+    <script>
+
+        // Ticket information from previous page
+        const params = new URLSearchParams(window.location.search);
+
+        const ticketName = params.get("ticket") || "Premium";
+        const ticketPrice = Number(params.get("price")) || 400;
+
+        // Seat information
+        const rows = ["B", "C", "D", "E", "F", "G"];
+        const seatCount = 8;
+
+        let selectedSeats = [];
+        let zoom = 1;
+
+        // Some seats are already sold
+        const soldSeats = [
+            "B3", "B6", "C4", "D2", "E5", "F3", "G7"
+        ];
+
+        // Premium and regular seat rows
+        function createSeats() {
+
+            const premiumContainer =
+                document.getElementById("premiumSeats");
+
+            const regularContainer =
+                document.getElementById("regularSeats");
+
+            rows.forEach((row, index) => {
+
+                const container =
+                    index < 4 ? premiumContainer : regularContainer;
+
+                const rowDiv = document.createElement("div");
+
+                rowDiv.id = "row-" + row;
+
+                rowDiv.className =
+                    "seat-row flex items-center justify-center gap-2";
+
+                const label = document.createElement("span");
+
+                label.className = "row-label";
+                label.innerText = row;
+
+                rowDiv.appendChild(label);
+
+                for (let i = 1; i <= seatCount; i++) {
+
+                    const seatId = row + i;
+
+                    const seat = document.createElement("button");
+
+                    seat.className = "seat shrink-0";
+                    seat.innerText = i;
+                    seat.dataset.id = seatId;
+
+                    if (soldSeats.includes(seatId)) {
+
+                        seat.classList.add("sold");
+                        seat.disabled = true;
+                        seat.title = "Already sold";
+
+                    } else {
+
+                        if (index < 4) {
+                            seat.classList.add("premium");
+                        }
+
+                        seat.onclick = () => selectSeat(seatId, seat);
+
+                    }
+
+                    rowDiv.appendChild(seat);
+
+                }
+
+                container.appendChild(rowDiv);
+
+            });
+
+        }
+
+
+        // Select or deselect a seat
+        function selectSeat(id, button) {
+
+            const existing = selectedSeats.find(
+                seat => seat.id === id
+            );
+
+            if (existing) {
+
+                selectedSeats = selectedSeats.filter(
+                    seat => seat.id !== id
+                );
+
+                button.classList.remove("selected");
+
+            } else {
+
+                if (selectedSeats.length >= 6) {
+
+                    alert("Maximum 6 seats allowed.");
+                    return;
+
+                }
+
+                const row = id.charAt(0);
+
+                const price = rows.indexOf(row) < 4 ? 400 : 300;
+
+                selectedSeats.push({
+                    id: id,
+                    price: price
+                });
+
+                button.classList.add("selected");
+
+            }
+
+            updateBooking();
+
+        }
+
+
+        // Update total and selected seats
+        function updateBooking() {
+
+            const names = selectedSeats.map(
+                seat => seat.id
+            );
+
+            const total = selectedSeats.reduce(
+                (sum, seat) => sum + seat.price, 0
+            );
+
+            document.getElementById("selectedSeats").innerText =
+                names.length ? names.join(", ") : "No seats selected";
+
+            document.getElementById("totalPrice").innerText =
+                "৳" + total.toLocaleString("en-BD");
+
+        }
+
+
+        // Navigate to a particular row
+        function goToRow(row) {
+
+            if (!row) return;
+
+            document.getElementById("row-" + row)
+                .scrollIntoView({
+                    behavior: "smooth",
+                    block: "center",
+                    inline: "center"
+                });
+
+        }
+
+
+        // Zoom seats
+        function zoomSeats(amount) {
+
+            zoom += amount;
+
+            if (zoom < 0.7) zoom = 0.7;
+            if (zoom > 1.4) zoom = 1.4;
+
+            document.getElementById("seatMap").style.transform =
+                `scale(${zoom})`;
+
+        }
+
+
+        // Continue booking
+        function continueBooking() {
+
+            if (selectedSeats.length === 0) {
+
+                alert("Please select at least one seat.");
+                return;
+
+            }
+
+            const total = selectedSeats.reduce(
+                (sum, seat) => sum + seat.price, 0
+            );
+
+            const booking = {
+                event: "Qng Pata",
+                ticket: ticketName,
+                seats: selectedSeats,
+                total: total
+            };
+
+            sessionStorage.setItem(
+                "bookingDetails",
+                JSON.stringify(booking)
+            );
+
+            window.location.href = "payment.html";
+
+        }
+
+
+        // Initialize
+        createSeats();
+
+    </script>
+
+</body>
+</html>

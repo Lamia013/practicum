@@ -1,28 +1,816 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <title>Document</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <title>ShiGuang | Moments Worth Remembering</title>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #F7F8FA;
+            color: #303B4A;
+        }
+
+        .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .hero-slide {
+            transition: all 0.7s ease;
+        }
+
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .hero-main {
+            z-index: 3;
+            transform: translateX(0) scale(1);
+            opacity: 1;
+        }
+
+        .hero-left {
+            z-index: 2;
+            transform: translateX(-82%) scale(.84);
+            opacity: .75;
+        }
+
+        .hero-right {
+            z-index: 2;
+            transform: translateX(82%) scale(.84);
+            opacity: .75;
+        }
+
+        .hero-hidden {
+            z-index: 1;
+            transform: scale(.7);
+            opacity: 0;
+        }
+
+        .event-card {
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 15px 35px #25395715;
+        }
+
+        .gold {
+            color: #C39B50;
+        }
+
+        .gold-bg {
+            background: #C39B50;
+        }
+
+        @media(max-width: 640px) {
+            .hero-left {
+                transform: translateX(-65%) scale(.75);
+            }
+
+            .hero-right {
+                transform: translateX(65%) scale(.75);
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <div class="flex justify-center gap-10">
-        <div class="hover:translate-x-20 transition-transform duration-700">
-            <img class="w-40 h-40 border rounded-xl" src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1400" alt="">
-            <p class="">&copy;</p>
-        </div>
-        <div class="hover:translate-x-20 transition-transform duration-700">
-            <img class="w-40 h-40 border rounded-xl" src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1400" alt="">
-            <p class="">&copy;</p>
-        </div>
-        <div class="hover:translate-x-20 transition-transform duration-700">
-            <img class="w-40 h-40 border rounded-xl" src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1400" alt="">
-            <p class="">&copy;</p>
-        </div>
-    </div>
-</body>
 
+    <!-- NAVBAR -->
+    <header class="w-11/12 mx-auto">
+
+        <nav class="flex items-center justify-between py-6 border-b border-gray-200">
+
+            <a href="#" class="text-2xl font-extrabold tracking-tight">
+                <span class="text-[#587795]">Shi</span><span class="text-[#C39B50]">Guang.</span>
+            </a>
+
+            <div class="hidden lg:flex items-center gap-8 text-sm font-semibold text-[#667181]">
+                <a href="#" class="text-[#587795]">Home</a>
+                <a href="#events" class="hover:text-[#587795]">Explore Events</a>
+                <a href="#categories" class="hover:text-[#587795]">Categories</a>
+                <a href="#upcoming" class="hover:text-[#587795]">Upcoming</a>
+                <a href="#contact" class="hover:text-[#587795]">Contact</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button class="hidden sm:block text-sm font-semibold">
+                    Log in
+                </button>
+
+                <button class="bg-[#587795] text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-[#405F7B]">
+                    Get Started
+                </button>
+
+                <button id="menuBtn" class="lg:hidden text-xl">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+        </nav>
+
+        <!-- MOBILE MENU -->
+        <div id="mobileMenu" class="hidden lg:hidden py-5 space-y-4 text-sm font-semibold">
+            <a href="#" class="block">Home</a>
+            <a href="#events" class="block">Explore Events</a>
+            <a href="#categories" class="block">Categories</a>
+            <a href="#upcoming" class="block">Upcoming</a>
+            <a href="#contact" class="block">Contact</a>
+        </div>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="w-11/12 mx-auto pt-14 pb-20">
+
+        <div class="text-center mb-10">
+
+            <p class="gold text-xs font-bold tracking-[.35em] uppercase mb-4">
+                Every moment has a story
+            </p>
+
+            <h1 class="serif text-4xl sm:text-5xl lg:text-6xl text-[#26394F] leading-tight">
+                Make time for <span class="gold italic">memories.</span>
+            </h1>
+
+            <p class="text-gray-500 text-sm sm:text-base mt-5 max-w-xl mx-auto leading-7">
+                Discover experiences worth remembering.
+                Find your next event, reserve your seat and be part of the moment.
+            </p>
+
+        </div>
+
+
+        <!-- IMAGE SLIDER -->
+        <div class="relative max-w-5xl mx-auto">
+
+            <div class="relative h-[260px] sm:h-[400px] lg:h-[480px] overflow-hidden">
+
+                <div id="sliderTrack" class="relative w-full h-full">
+
+                    <!-- Images -->
+                    <div class="hero-slide hero-main absolute inset-0">
+                        <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1400"
+                            alt="Music concert">
+                    </div>
+
+                    <div class="hero-slide hero-right absolute inset-0">
+                        <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1400"
+                            alt="Live performance">
+                    </div>
+
+                    <div class="hero-slide hero-hidden absolute inset-0">
+                        <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1400"
+                            alt="Concert crowd">
+                    </div>
+
+                    <div class="hero-slide hero-left absolute inset-0">
+                        <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1400"
+                            alt="Music festival">
+                    </div>
+
+                    <div class="hero-slide hero-hidden absolute inset-0">
+                        <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1400"
+                            alt="Festival">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ARROWS -->
+            <button id="prevBtn"
+                class="absolute left-0 sm:left-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 shadow-lg w-10 h-10 sm:w-12 sm:h-12 rounded-full text-[#587795] hover:bg-[#587795] hover:text-white transition">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <button id="nextBtn"
+                class="absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 shadow-lg w-10 h-10 sm:w-12 sm:h-12 rounded-full text-[#587795] hover:bg-[#587795] hover:text-white transition">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+        </div>
+
+
+        <!-- SLIDER DOTS -->
+        <div id="sliderDots" class="flex justify-center gap-3 mt-8"></div>
+
+
+        <!-- SEARCH BAR -->
+        <div class="max-w-3xl mx-auto mt-12 bg-white rounded-2xl shadow-sm border border-gray-100 p-3 flex flex-col sm:flex-row gap-3">
+
+            <div class="flex items-center gap-3 flex-1 px-3 py-2">
+                <i class="fa-solid fa-magnifying-glass gold"></i>
+                <input type="text" placeholder="Search events..."
+                    class="outline-none w-full text-sm">
+            </div>
+
+            <div class="flex items-center gap-3 px-3 py-2 border-t sm:border-t-0 sm:border-l border-gray-200">
+                <i class="fa-solid fa-location-dot gold"></i>
+                <select class="outline-none text-sm text-gray-500 bg-transparent">
+                    <option>All locations</option>
+                    <option>Dhaka</option>
+                    <option>Gazipur</option>
+                    <option>Chittagong</option>
+                </select>
+            </div>
+
+            <button class="bg-[#587795] text-white px-7 py-3 rounded-xl text-sm font-semibold hover:bg-[#405F7B]">
+                Search
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- FEATURED EVENTS -->
+    <section id="events" class="w-11/12 mx-auto py-16">
+
+        <div class="flex justify-between items-end mb-9">
+
+            <div>
+                <p class="gold text-xs tracking-[.25em] font-bold uppercase mb-3">
+                    Handpicked for you
+                </p>
+
+                <h2 class="serif text-3xl sm:text-4xl text-[#26394F]">
+                    Featured Events
+                </h2>
+            </div>
+
+            <a href="#" class="hidden sm:block text-sm font-semibold text-[#587795]">
+                View all <i class="fa-solid fa-arrow-right ml-2"></i>
+            </a>
+
+        </div>
+
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+
+            <!-- CARD 1 -->
+            <div class="event-card bg-white rounded-2xl overflow-hidden border border-gray-100">
+
+                <div class="relative h-52">
+                    <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=700"
+                        class="w-full h-full object-cover" alt="Music festival">
+
+                    <span class="absolute top-4 left-4 bg-white px-3 py-1.5 rounded-full text-xs font-bold text-[#587795]">
+                        MUSIC
+                    </span>
+                </div>
+
+                <div class="p-5">
+
+                    <p class="text-xs gold font-bold mb-2">
+                        <i class="fa-regular fa-calendar mr-2"></i> 20 DEC 2026
+                    </p>
+
+                    <h3 class="text-lg font-bold text-[#26394F]">
+                        Echoes of December
+                    </h3>
+
+                    <p class="text-gray-400 text-sm mt-2">
+                        <i class="fa-solid fa-location-dot mr-2"></i> Dhaka, Bangladesh
+                    </p>
+
+                    <div class="flex justify-between items-center border-t border-gray-100 mt-5 pt-4">
+
+                        <div>
+                            <p class="text-xs text-gray-400">Starting from</p>
+                            <p class="font-bold text-[#587795]">৳ 800</p>
+                        </div>
+
+                        <button class="bg-[#587795] text-white px-4 py-2 rounded-full text-xs font-semibold">
+                            Book Ticket
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- CARD 2 -->
+            <div class="event-card bg-white rounded-2xl overflow-hidden border border-gray-100">
+
+                <div class="relative h-52">
+                    <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=700"
+                        class="w-full h-full object-cover" alt="Art performance">
+
+                    <span class="absolute top-4 left-4 bg-white px-3 py-1.5 rounded-full text-xs font-bold text-[#587795]">
+                        ART
+                    </span>
+                </div>
+
+                <div class="p-5">
+
+                    <p class="text-xs gold font-bold mb-2">
+                        <i class="fa-regular fa-calendar mr-2"></i> 25 DEC 2026
+                    </p>
+
+                    <h3 class="text-lg font-bold text-[#26394F]">
+                        Canvas & Conversations
+                    </h3>
+
+                    <p class="text-gray-400 text-sm mt-2">
+                        <i class="fa-solid fa-location-dot mr-2"></i> Gulshan, Dhaka
+                    </p>
+
+                    <div class="flex justify-between items-center border-t border-gray-100 mt-5 pt-4">
+
+                        <div>
+                            <p class="text-xs text-gray-400">Starting from</p>
+                            <p class="font-bold text-[#587795]">৳ 500</p>
+                        </div>
+
+                        <button class="bg-[#587795] text-white px-4 py-2 rounded-full text-xs font-semibold">
+                            Book Ticket
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- CARD 3 -->
+            <div class="event-card bg-white rounded-2xl overflow-hidden border border-gray-100">
+
+                <div class="relative h-52">
+                    <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=700"
+                        class="w-full h-full object-cover" alt="Festival">
+
+                    <span class="absolute top-4 left-4 bg-white px-3 py-1.5 rounded-full text-xs font-bold text-[#587795]">
+                        FESTIVAL
+                    </span>
+                </div>
+
+                <div class="p-5">
+
+                    <p class="text-xs gold font-bold mb-2">
+                        <i class="fa-regular fa-calendar mr-2"></i> 30 DEC 2026
+                    </p>
+
+                    <h3 class="text-lg font-bold text-[#26394F]">
+                        The Last Light Festival
+                    </h3>
+
+                    <p class="text-gray-400 text-sm mt-2">
+                        <i class="fa-solid fa-location-dot mr-2"></i> Dhaka, Bangladesh
+                    </p>
+
+                    <div class="flex justify-between items-center border-t border-gray-100 mt-5 pt-4">
+
+                        <div>
+                            <p class="text-xs text-gray-400">Starting from</p>
+                            <p class="font-bold text-[#587795]">৳ 1,200</p>
+                        </div>
+
+                        <button class="bg-[#587795] text-white px-4 py-2 rounded-full text-xs font-semibold">
+                            Book Ticket
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CATEGORIES -->
+    <section id="categories" class="bg-[#EDF1F5] py-20">
+
+        <div class="w-11/12 mx-auto">
+
+            <div class="text-center mb-12">
+
+                <p class="gold text-xs font-bold tracking-[.3em] uppercase mb-3">
+                    Find your moment
+                </p>
+
+                <h2 class="serif text-3xl sm:text-4xl text-[#26394F]">
+                    Explore Categories
+                </h2>
+
+                <p class="text-sm text-gray-500 mt-4">
+                    Something for every kind of story.
+                </p>
+
+            </div>
+
+
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-5">
+
+                <div class="bg-white rounded-2xl p-7 text-center hover:-translate-y-2 transition">
+                    <i class="fa-solid fa-music text-3xl gold"></i>
+                    <h3 class="font-bold mt-4 text-sm">Music</h3>
+                </div>
+
+                <div class="bg-white rounded-2xl p-7 text-center hover:-translate-y-2 transition">
+                    <i class="fa-solid fa-palette text-3xl gold"></i>
+                    <h3 class="font-bold mt-4 text-sm">Art</h3>
+                </div>
+
+                <div class="bg-white rounded-2xl p-7 text-center hover:-translate-y-2 transition">
+                    <i class="fa-solid fa-camera text-3xl gold"></i>
+                    <h3 class="font-bold mt-4 text-sm">Photography</h3>
+                </div>
+
+                <div class="bg-white rounded-2xl p-7 text-center hover:-translate-y-2 transition">
+                    <i class="fa-solid fa-masks-theater text-3xl gold"></i>
+                    <h3 class="font-bold mt-4 text-sm">Theatre</h3>
+                </div>
+
+                <div class="bg-white rounded-2xl p-7 text-center hover:-translate-y-2 transition">
+                    <i class="fa-solid fa-lightbulb text-3xl gold"></i>
+                    <h3 class="font-bold mt-4 text-sm">Workshops</h3>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- UPCOMING EVENTS -->
+    <section id="upcoming" class="w-11/12 mx-auto py-20">
+
+        <div class="flex justify-between items-end mb-10">
+
+            <div>
+                <p class="gold text-xs font-bold tracking-[.3em] uppercase mb-3">
+                    Save the date
+                </p>
+
+                <h2 class="serif text-3xl sm:text-4xl text-[#26394F]">
+                    Coming Soon
+                </h2>
+            </div>
+
+            <a href="#" class="text-sm font-semibold text-[#587795]">
+                Explore all <i class="fa-solid fa-arrow-right ml-2"></i>
+            </a>
+
+        </div>
+
+
+        <div class="space-y-4">
+
+            <div class="flex flex-col sm:flex-row items-center gap-5 bg-white border border-gray-100 p-5 rounded-2xl">
+
+                <div class="bg-[#EDF1F5] rounded-xl p-4 text-center min-w-20">
+                    <p class="text-xs gold font-bold">JAN</p>
+                    <p class="text-2xl font-bold text-[#26394F]">05</p>
+                </div>
+
+                <div class="flex-1 text-center sm:text-left">
+                    <h3 class="font-bold text-lg">Midnight Symphony</h3>
+                    <p class="text-sm text-gray-400 mt-1">Music · Dhaka</p>
+                </div>
+
+                <p class="font-bold text-[#587795]">৳ 900 onwards</p>
+
+                <button class="border border-[#587795] text-[#587795] px-5 py-2 rounded-full text-sm font-semibold">
+                    Details
+                </button>
+
+            </div>
+
+
+            <div class="flex flex-col sm:flex-row items-center gap-5 bg-white border border-gray-100 p-5 rounded-2xl">
+
+                <div class="bg-[#EDF1F5] rounded-xl p-4 text-center min-w-20">
+                    <p class="text-xs gold font-bold">JAN</p>
+                    <p class="text-2xl font-bold text-[#26394F]">12</p>
+                </div>
+
+                <div class="flex-1 text-center sm:text-left">
+                    <h3 class="font-bold text-lg">Stories Through a Lens</h3>
+                    <p class="text-sm text-gray-400 mt-1">Photography · Dhaka</p>
+                </div>
+
+                <p class="font-bold text-[#587795]">৳ 600 onwards</p>
+
+                <button class="border border-[#587795] text-[#587795] px-5 py-2 rounded-full text-sm font-semibold">
+                    Details
+                </button>
+
+            </div>
+
+
+            <div class="flex flex-col sm:flex-row items-center gap-5 bg-white border border-gray-100 p-5 rounded-2xl">
+
+                <div class="bg-[#EDF1F5] rounded-xl p-4 text-center min-w-20">
+                    <p class="text-xs gold font-bold">JAN</p>
+                    <p class="text-2xl font-bold text-[#26394F]">18</p>
+                </div>
+
+                <div class="flex-1 text-center sm:text-left">
+                    <h3 class="font-bold text-lg">An Evening of Theatre</h3>
+                    <p class="text-sm text-gray-400 mt-1">Theatre · Dhaka</p>
+                </div>
+
+                <p class="font-bold text-[#587795]">৳ 750 onwards</p>
+
+                <button class="border border-[#587795] text-[#587795] px-5 py-2 rounded-full text-sm font-semibold">
+                    Details
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CTA -->
+    <section class="w-11/12 mx-auto mb-20">
+
+        <div class="bg-[#26394F] rounded-3xl px-7 py-16 sm:p-16 text-center relative overflow-hidden">
+
+            <div class="relative z-10">
+
+                <p class="text-[#D5B77B] text-xs font-bold tracking-[.3em] uppercase mb-5">
+                    Your next story starts here
+                </p>
+
+                <h2 class="serif text-3xl sm:text-5xl text-white leading-tight">
+                    Don't just watch moments.
+                    <br>
+                    <span class="italic text-[#D5B77B]">Be part of them.</span>
+                </h2>
+
+                <p class="text-gray-300 text-sm mt-6">
+                    Discover events, meet people and make memories.
+                </p>
+
+                <a href="#events"
+                    class="inline-block mt-8 bg-[#D5B77B] text-[#26394F] px-8 py-3 rounded-full font-bold text-sm hover:bg-white transition">
+                    Explore Events
+                </a>
+
+            </div>
+
+            <div class="absolute -right-20 -top-24 w-72 h-72 rounded-full border border-white/10"></div>
+            <div class="absolute -left-20 -bottom-28 w-80 h-80 rounded-full border border-white/10"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer id="contact" class="bg-[#1E2D40] text-white pt-14 pb-8">
+
+        <div class="w-11/12 mx-auto">
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12">
+
+                <div>
+                    <h2 class="text-2xl font-extrabold">
+                        <span class="text-[#8EABC4]">Shi</span><span class="text-[#D5B77B]">Guang.</span>
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-5 leading-7">
+                        Every moment tells a story.
+                        Find yours with ShiGuang.
+                    </p>
+
+                </div>
+
+
+                <div>
+                    <h3 class="font-bold mb-5">Quick Links</h3>
+
+                    <div class="space-y-3 text-sm text-gray-400">
+                        <a href="#" class="block hover:text-white">Home</a>
+                        <a href="#events" class="block hover:text-white">Explore Events</a>
+                        <a href="#categories" class="block hover:text-white">Categories</a>
+                        <a href="#upcoming" class="block hover:text-white">Upcoming Events</a>
+                    </div>
+
+                </div>
+
+
+                <div>
+                    <h3 class="font-bold mb-5">Support</h3>
+
+                    <div class="space-y-3 text-sm text-gray-400">
+                        <a href="#" class="block hover:text-white">Help Center</a>
+                        <a href="#" class="block hover:text-white">FAQs</a>
+                        <a href="#" class="block hover:text-white">Privacy Policy</a>
+                        <a href="#" class="block hover:text-white">Terms & Conditions</a>
+                    </div>
+
+                </div>
+
+
+                <div>
+                    <h3 class="font-bold mb-5">Stay Connected</h3>
+
+                    <p class="text-sm text-gray-400 mb-5">
+                        Follow us for upcoming experiences.
+                    </p>
+
+                    <div class="flex gap-4 text-xl text-[#D5B77B]">
+                        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="border-t border-white/10 pt-7 text-center text-xs text-gray-400">
+                Copyright © 2026 Lamia. All rights reserved.
+                <p class="mt-2">ShiGuang.</p>
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // MOBILE MENU
+
+        const menuBtn = document.getElementById("menuBtn");
+        const mobileMenu = document.getElementById("mobileMenu");
+
+        menuBtn.addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+        });
+
+
+        // IMAGE SLIDER
+
+        const slides = document.querySelectorAll(".hero-slide");
+        const dotsContainer = document.getElementById("sliderDots");
+
+        let currentIndex = 0;
+
+        const positions = [
+            "hero-main",
+            "hero-right",
+            "hero-hidden",
+            "hero-left",
+            "hero-hidden"
+        ];
+
+        // Create dots
+
+        slides.forEach((slide, index) => {
+
+            const dot = document.createElement("button");
+
+            dot.className = "w-2.5 h-2.5 rounded-full transition-all duration-300 bg-gray-300";
+
+            dot.addEventListener("click", () => {
+                currentIndex = index;
+                updateSlider();
+            });
+
+            dotsContainer.appendChild(dot);
+
+        });
+
+
+        function updateSlider() {
+
+            slides.forEach((slide, index) => {
+
+                slide.classList.remove(
+                    "hero-main",
+                    "hero-left",
+                    "hero-right",
+                    "hero-hidden"
+                );
+
+                const position =
+                    (index - currentIndex + slides.length) % slides.length;
+
+                if (position === 0) {
+                    slide.classList.add("hero-main");
+                }
+
+                else if (position === 1) {
+                    slide.classList.add("hero-right");
+                }
+
+                else if (position === slides.length - 1) {
+                    slide.classList.add("hero-left");
+                }
+
+                else {
+                    slide.classList.add("hero-hidden");
+                }
+
+            });
+
+
+            // Update dots
+
+            const dots = dotsContainer.querySelectorAll("button");
+
+            dots.forEach((dot, index) => {
+
+                dot.className =
+                    "h-2.5 rounded-full transition-all duration-300 " +
+                    (index === currentIndex
+                        ? "w-8 bg-[#C39B50]"
+                        : "w-2.5 bg-gray-300");
+
+            });
+
+        }
+
+
+        // NEXT BUTTON
+
+        document.getElementById("nextBtn").addEventListener("click", () => {
+
+            currentIndex = (currentIndex + 1) % slides.length;
+
+            updateSlider();
+
+        });
+
+
+        // PREVIOUS BUTTON
+
+        document.getElementById("prevBtn").addEventListener("click", () => {
+
+            currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+
+            updateSlider();
+
+        });
+
+
+        // AUTO SLIDE
+
+        let autoSlide = setInterval(() => {
+
+            currentIndex = (currentIndex + 1) % slides.length;
+
+            updateSlider();
+
+        }, 4500);
+
+
+        // PAUSE ON HOVER
+
+        const slider = document.getElementById("sliderTrack");
+
+        slider.addEventListener("mouseenter", () => {
+            clearInterval(autoSlide);
+        });
+
+        slider.addEventListener("mouseleave", () => {
+
+            clearInterval(autoSlide);
+
+            autoSlide = setInterval(() => {
+
+                currentIndex = (currentIndex + 1) % slides.length;
+
+                updateSlider();
+
+            }, 4500);
+
+        });
+
+
+        // INITIALIZE
+
+        updateSlider();
+
+    </script>
+
+</body>
 </html>

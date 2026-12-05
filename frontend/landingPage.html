@@ -7,6 +7,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <title>Main Page</title>
+    <link rel="icon" href="./src/assets/react.svg">
     <style>
         .me {
             color: #fffdfd;
@@ -25,8 +26,9 @@
         <!-- menu -->
         <div class="flex items-center justify-center gap-7 text-sm font-medium">
             <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                Home</p>
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-[#B18D58] after:transition-all after:duration-500 text-[#587795]">
+                Home
+            </p>
 
             <p
                 class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
@@ -160,9 +162,9 @@
     <!-- sample 4 categories -->
     <div>
         <!-- category-A -->
-        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd]">
+        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd] bg-[#fffdfd] border border-gray-200 rounded-lg">
             <!-- upper -->
-            <div class="flex justify-between items-center py-2">
+            <div class="flex justify-between items-center py-2 px-2">
                 <!-- left -->
                 <div class="">
                     <h2 class="text-[#4D4D4D] text-2xl font-bold">Concert</h2>
@@ -177,11 +179,12 @@
             <div class="grid grid-cols-[0.6fr_2.5fr] px-2 py-2 gap-2">
                 <!-- featured/popular -->
                 <div class="w-full relative">
+                    <a href="./eventDetails.html">
                     <!-- img -->
-                    <img src="./src/assets/img/image 20.png" alt="" class="w-full h-full">
+                    <img src="./src/assets/event pics/e2.webp" alt="" class="w-full h-full rounded-xl">
                     <!-- text -->
                     <!-- Image Overlay -->
-                    <div class="absolute bottom-0 left-0 w-full bg-black/60 text-white p-4">
+                    <div class="absolute bottom-0 left-0 w-full bg-black/60 text-white p-4 rounded-b-xl">
                         <h3 class="text-base font-medium leading-5">
                             Huang Xiaoqi 2026 "Universe Invincible 2.0" Concert
                         </h3>
@@ -189,7 +192,7 @@
                         <p class="text-sm mt-3">
                             <span class="font-semibold text-lg">৳380</span> onwards
                         </p>
-                    </div>
+                    </div></a>
                 </div>
                 <div class="ml-2 grid grid-cols-3 px-2 gap-2 ">
                     <!-- left -->
@@ -198,7 +201,7 @@
                         <div class="flex">
                             <div class="w-[12vw] h-[26vh] overflow-hidden">
 
-                                <img src="./src/assets/img/image 20.png" alt=""
+                                <img src="./src/assets/event pics/e2.webp" alt=""
                                     class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
                             </div>
                             <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
@@ -220,7 +223,7 @@
                         <div class="flex">
                             <div class="w-[12vw] h-[26vh] overflow-hidden">
 
-                                <img src="./src/assets/img/image 20.png" alt=""
+                                <img src="./src/assets/event pics/e3.webp" alt=""
                                     class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
                             </div>
                             <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
@@ -245,7 +248,7 @@
                         <div class="flex">
                             <div class="w-[12vw] h-[26vh] overflow-hidden">
 
-                                <img src="./src/assets/img/image 20.png" alt=""
+                                <img src="./src/assets/event pics/e4.webp" alt=""
                                     class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
                             </div>
                             <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
@@ -267,7 +270,7 @@
                         <div class="flex">
                             <div class="w-[12vw] h-[26vh] overflow-hidden">
 
-                                <img src="./src/assets/img/image 20.png" alt=""
+                                <img src="./src/assets/event pics/e5.webp" alt=""
                                     class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
                             </div>
                             <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
@@ -292,7 +295,7 @@
                         <div class="flex">
                             <div class="w-[12vw] h-[26vh] overflow-hidden">
 
-                                <img src="./src/assets/img/image 20.png" alt=""
+                                <img src="./src/assets/event pics/e2.webp" alt=""
                                     class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
                             </div>
                             <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
@@ -314,7 +317,7 @@
                         <div class="flex">
                             <div class="w-[12vw] h-[26vh] overflow-hidden">
 
-                                <img src="./src/assets/img/image 20.png" alt=""
+                                <img src="./src/assets/event pics/e2.webp" alt=""
                                     class="w-full h-full rounded-xl transition-transform duration-500 ease-out hover:scale-110">
                             </div>
                             <div class="flex flex-col justify-between font-semibold text-[10px] pl-2 min-h-[26vh] py-1">
@@ -340,7 +343,7 @@
         </div>
 
         <!-- category-B -->
-        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd]">
+        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd] bg-[#fffdfd] border border-gray-200 rounded-lg">
             <!-- upper -->
             <div class="flex justify-between items-center py-2">
                 <!-- left -->
@@ -520,7 +523,7 @@
         </div>
 
         <!-- category-C -->
-        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd]">
+        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd] bg-[#fffdfd] border border-gray-200 rounded-lg">
             <!-- upper -->
             <div class="flex justify-between items-center py-2">
                 <!-- left -->
@@ -700,7 +703,7 @@
         </div>
 
         <!-- category-D -->
-        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd]">
+        <div class="mx-auto w-11/12 mt-8 bg-[#fffdfd] bg-[#fffdfd] border border-gray-200 rounded-lg">
             <!-- upper -->
             <div class="flex justify-between items-center py-2">
                 <!-- left -->
@@ -906,7 +909,7 @@
             <!-- right side -->
             <div class="w-7/12 flex justify-between items-start">
 
-                <div class="flex flex-col text-center gap-4">
+                <div class="flex flex-col gap-4">
                     <h5 class="text-xl font-bold">Company</h5>
                     <div class="text-sm font-semibold flex flex-col gap-2">
                         <p>About Us</p>
@@ -916,7 +919,7 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col text-center gap-4">
+                <div class="flex flex-col gap-4">
                     <h5 class="text-xl font-bold">Support</h5>
                     <div class="text-sm font-semibold flex flex-col gap-2">
                         <p>Help Center</p>
