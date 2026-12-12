@@ -1,0 +1,1022 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+
+    <title>My Profile | ShiGuang</title>
+</head>
+
+<body class="bg-white text-[#424B56]">
+
+    <script src="./src/animation.js"></script>
+
+    <!-- NAVBAR -->
+    <div id="header"></div>
+
+
+    <!-- PAGE HEADER -->
+    <div class="w-11/12 mx-auto py-5 border-b border-[#E8E7E3]">
+
+        <h1 class="text-2xl font-semibold text-[#302447]">
+            My Profile
+        </h1>
+
+        <p class="text-xs text-[#999999] mt-1">
+            Manage your personal information and bookings.
+        </p>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+    <div class="w-11/12 md:w-10/12 mx-auto my-8 mb-16">
+
+        <div class="grid grid-cols-1 md:grid-cols-[230px_1fr] gap-7">
+
+
+            <!-- LEFT SIDEBAR -->
+            <div class="flex flex-col gap-4">
+
+                <!-- USER CARD -->
+                <div class="border border-[#E8E7E3] rounded-lg p-5 text-center">
+
+                    <div class="w-20 h-20 rounded-full bg-[#587795]/10 flex items-center justify-center mx-auto">
+
+                        <i class="fa-regular fa-user text-3xl text-[#587795]"></i>
+
+                    </div>
+
+                    <h2 id="sidebarName"
+                        class="font-semibold text-[#302447] mt-3">
+                        Lamia Jamal
+                    </h2>
+
+                    <p id="sidebarEmail"
+                        class="text-xs text-[#999999] mt-1 break-all">
+                        lamia@example.com
+                    </p>
+
+                    <span class="inline-block mt-3 bg-[#B18D58]/10 text-[#B18D58] text-[10px] px-3 py-1 rounded-full">
+                        Member
+                    </span>
+
+                </div>
+
+
+                <!-- NAVIGATION -->
+                <div class="border border-[#E8E7E3] rounded-lg p-2">
+
+                    <button onclick="showProfileTab('personal', this)"
+                        class="profile-tab active w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left bg-[#587795]/10 text-[#587795]">
+
+                        <i class="fa-regular fa-user w-4"></i>
+                        Personal Information
+
+                    </button>
+
+
+                    <button onclick="showProfileTab('bookings', this)"
+                        class="profile-tab w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left hover:bg-[#F5F5F2] transition">
+
+                        <i class="fa-solid fa-ticket w-4"></i>
+                        My Bookings
+
+                    </button>
+
+
+                    <button onclick="showProfileTab('payments', this)"
+                        class="profile-tab w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left hover:bg-[#F5F5F2] transition">
+
+                        <i class="fa-regular fa-credit-card w-4"></i>
+                        Payment History
+
+                    </button>
+
+
+                    <button onclick="showProfileTab('settings', this)"
+                        class="profile-tab w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left hover:bg-[#F5F5F2] transition">
+
+                        <i class="fa-solid fa-gear w-4"></i>
+                        Account Settings
+
+                    </button>
+
+
+                    <div class="border-t border-[#E8E7E3] my-2"></div>
+
+
+                    <button onclick="logout()"
+                        class="w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left text-red-500 hover:bg-red-50 transition">
+
+                        <i class="fa-solid fa-right-from-bracket w-4"></i>
+                        Log Out
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- RIGHT CONTENT -->
+            <div class="min-w-0">
+
+
+                <!-- PERSONAL INFORMATION -->
+                <div id="personal" class="profile-content">
+
+                    <div class="flex justify-between items-center gap-3 mb-5">
+
+                        <div>
+                            <h2 class="text-lg font-semibold text-[#302447]">
+                                Personal Information
+                            </h2>
+
+                            <p class="text-xs text-[#999999] mt-1">
+                                View and update your account details.
+                            </p>
+                        </div>
+
+                        <button onclick="editProfile()"
+                            id="editButton"
+                            class="text-xs text-[#587795] border border-[#587795] hover:bg-[#587795] hover:text-white px-4 py-2 rounded-lg transition">
+
+                            <i class="fa-solid fa-pen mr-1"></i>
+                            Edit Profile
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- PROFILE DETAILS -->
+                    <div class="border border-[#E8E7E3] rounded-lg p-5">
+
+                        <h3 class="text-sm font-semibold text-[#302447] mb-5">
+                            Basic Details
+                        </h3>
+
+
+                        <form id="profileForm" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+
+                            <!-- FULL NAME -->
+                            <div>
+                                <label class="text-xs font-medium text-[#777777]">
+                                    Full Name
+                                </label>
+
+                                <input id="fullName" type="text" value="Lamia Jamal"
+                                    disabled
+                                    class="profile-input w-full mt-2 border border-[#E8E7E3] rounded-lg px-3 py-3 text-sm outline-none disabled:bg-[#F5F5F2] focus:border-[#587795]">
+                            </div>
+
+
+                            <!-- EMAIL -->
+                            <div>
+                                <label class="text-xs font-medium text-[#777777]">
+                                    Email Address
+                                </label>
+
+                                <input id="email" type="email" value="lamia@example.com"
+                                    disabled
+                                    class="profile-input w-full mt-2 border border-[#E8E7E3] rounded-lg px-3 py-3 text-sm outline-none disabled:bg-[#F5F5F2] focus:border-[#587795]">
+                            </div>
+
+
+                            <!-- PHONE -->
+                            <div>
+                                <label class="text-xs font-medium text-[#777777]">
+                                    Phone Number
+                                </label>
+
+                                <input id="phone" type="tel" placeholder="+880 1XXXXXXXXX"
+                                    disabled
+                                    class="profile-input w-full mt-2 border border-[#E8E7E3] rounded-lg px-3 py-3 text-sm outline-none disabled:bg-[#F5F5F2] focus:border-[#587795]">
+                            </div>
+
+
+                            <!-- DATE OF BIRTH -->
+                            <div>
+                                <label class="text-xs font-medium text-[#777777]">
+                                    Date of Birth
+                                </label>
+
+                                <input id="birthDate" type="date"
+                                    disabled
+                                    class="profile-input w-full mt-2 border border-[#E8E7E3] rounded-lg px-3 py-3 text-sm outline-none disabled:bg-[#F5F5F2] focus:border-[#587795]">
+                            </div>
+
+
+                            <!-- ADDRESS -->
+                            <div class="sm:col-span-2">
+                                <label class="text-xs font-medium text-[#777777]">
+                                    Address
+                                </label>
+
+                                <textarea id="address" rows="3"
+                                    placeholder="Enter your address"
+                                    disabled
+                                    class="profile-input w-full mt-2 border border-[#E8E7E3] rounded-lg px-3 py-3 text-sm outline-none disabled:bg-[#F5F5F2] focus:border-[#587795] resize-none"></textarea>
+                            </div>
+
+
+                            <!-- SAVE BUTTONS -->
+                            <div id="editActions"
+                                class="hidden sm:col-span-2 flex justify-end gap-3">
+
+                                <button type="button" onclick="cancelEdit()"
+                                    class="border border-[#E8E7E3] hover:bg-[#F5F5F2] px-5 py-2.5 rounded-lg text-xs transition">
+
+                                    Cancel
+
+                                </button>
+
+                                <button type="submit"
+                                    class="bg-[#587795] hover:bg-[#45647F] text-white px-5 py-2.5 rounded-lg text-xs transition">
+
+                                    Save Changes
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- ACCOUNT SUMMARY -->
+                    <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                        <div class="bg-[#F5F5F2] rounded-lg p-5">
+
+                            <i class="fa-solid fa-ticket text-[#587795] text-xl"></i>
+
+                            <p class="text-xs text-[#999999] mt-3">
+                                Total Bookings
+                            </p>
+
+                            <h3 id="totalBookings"
+                                class="text-2xl font-bold text-[#302447] mt-1">
+                                0
+                            </h3>
+
+                        </div>
+
+
+                        <div class="bg-[#F5F5F2] rounded-lg p-5">
+
+                            <i class="fa-solid fa-wallet text-[#B18D58] text-xl"></i>
+
+                            <p class="text-xs text-[#999999] mt-3">
+                                Total Spent
+                            </p>
+
+                            <h3 id="totalSpent"
+                                class="text-2xl font-bold text-[#302447] mt-1">
+                                ৳0.00
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- MY BOOKINGS -->
+                <div id="bookings" class="profile-content hidden">
+
+                    <div class="mb-5">
+
+                        <h2 class="text-lg font-semibold text-[#302447]">
+                            My Bookings
+                        </h2>
+
+                        <p class="text-xs text-[#999999] mt-1">
+                            View your purchased tickets and booking details.
+                        </p>
+
+                    </div>
+
+
+                    <div id="bookingList" class="flex flex-col gap-4">
+
+                        <!-- Booking cards generated using JavaScript -->
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PAYMENT HISTORY -->
+                <div id="payments" class="profile-content hidden">
+
+                    <div class="mb-5">
+
+                        <h2 class="text-lg font-semibold text-[#302447]">
+                            Payment History
+                        </h2>
+
+                        <p class="text-xs text-[#999999] mt-1">
+                            Review your previous transactions.
+                        </p>
+
+                    </div>
+
+
+                    <div class="border border-[#E8E7E3] rounded-lg overflow-x-auto">
+
+                        <table class="w-full text-left min-w-[550px]">
+
+                            <thead class="bg-[#F5F5F2] text-xs text-[#777777]">
+
+                                <tr>
+                                    <th class="p-4 font-medium">Booking ID</th>
+                                    <th class="p-4 font-medium">Payment Method</th>
+                                    <th class="p-4 font-medium">Date</th>
+                                    <th class="p-4 font-medium">Amount</th>
+                                    <th class="p-4 font-medium">Status</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="paymentList" class="text-xs">
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- ACCOUNT SETTINGS -->
+                <div id="settings" class="profile-content hidden">
+
+                    <div class="mb-5">
+
+                        <h2 class="text-lg font-semibold text-[#302447]">
+                            Account Settings
+                        </h2>
+
+                        <p class="text-xs text-[#999999] mt-1">
+                            Manage your account preferences.
+                        </p>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+                    <div class="border border-[#E8E7E3] rounded-lg p-5 mb-5">
+
+                        <div class="flex items-center gap-3 mb-4">
+
+                            <div class="w-10 h-10 rounded-lg bg-[#587795]/10 flex items-center justify-center">
+                                <i class="fa-solid fa-lock text-[#587795]"></i>
+                            </div>
+
+                            <div>
+                                <h3 class="text-sm font-semibold text-[#302447]">
+                                    Password & Security
+                                </h3>
+
+                                <p class="text-xs text-[#999999]">
+                                    Keep your account secure.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <button onclick="alert('Connect this feature to your authentication system.')"
+                            class="border border-[#E8E7E3] hover:bg-[#F5F5F2] rounded-lg px-4 py-2 text-xs transition">
+
+                            Change Password
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- DELETE ACCOUNT -->
+                    <div class="border border-red-100 rounded-lg p-5">
+
+                        <h3 class="text-sm font-semibold text-red-500">
+                            Delete Account
+                        </h3>
+
+                        <p class="text-xs text-[#999999] mt-2 leading-5">
+                            Permanently delete your account and associated information.
+                            This action cannot be undone.
+                        </p>
+
+                        <button onclick="deleteAccount()"
+                            class="mt-4 border border-red-300 text-red-500 hover:bg-red-50 px-4 py-2 rounded-lg text-xs transition">
+
+                            Delete My Account
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <div id="footer"></div>
+
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // 1. PROFILE INFORMATION
+
+        let profile = JSON.parse(
+            localStorage.getItem("userProfile") || "null"
+        ) || {
+
+            name: "Lamia Jamal",
+            email: "lamia@example.com",
+            phone: "",
+            birthDate: "",
+            address: ""
+
+        };
+
+
+        function loadProfile() {
+
+            document.getElementById("fullName").value = profile.name;
+            document.getElementById("email").value = profile.email;
+            document.getElementById("phone").value = profile.phone;
+            document.getElementById("birthDate").value = profile.birthDate;
+            document.getElementById("address").value = profile.address;
+
+            document.getElementById("sidebarName").textContent =
+                profile.name;
+
+            document.getElementById("sidebarEmail").textContent =
+                profile.email;
+
+        }
+
+
+        // 2. EDIT PROFILE
+
+        function editProfile() {
+
+            document.querySelectorAll(".profile-input").forEach(input => {
+                input.disabled = false;
+            });
+
+            document.getElementById("editActions").classList.remove("hidden");
+
+            document.getElementById("editButton").classList.add("hidden");
+
+        }
+
+
+        function cancelEdit() {
+
+            loadProfile();
+
+            document.querySelectorAll(".profile-input").forEach(input => {
+                input.disabled = true;
+            });
+
+            document.getElementById("editActions").classList.add("hidden");
+
+            document.getElementById("editButton").classList.remove("hidden");
+
+        }
+
+
+        // Save profile
+
+        document.getElementById("profileForm").addEventListener("submit", function (e) {
+
+            e.preventDefault();
+
+            const name = document.getElementById("fullName").value.trim();
+            const email = document.getElementById("email").value.trim();
+
+            if (!name || !email) {
+
+                alert("Name and email are required.");
+
+                return;
+
+            }
+
+
+            profile = {
+
+                name: name,
+                email: email,
+                phone: document.getElementById("phone").value.trim(),
+                birthDate: document.getElementById("birthDate").value,
+                address: document.getElementById("address").value.trim()
+
+            };
+
+
+            localStorage.setItem(
+                "userProfile",
+                JSON.stringify(profile)
+            );
+
+
+            cancelEdit();
+
+            alert("Profile updated successfully.");
+
+        });
+
+
+
+        // 3. PROFILE NAVIGATION
+
+        function showProfileTab(tabId, selectedButton) {
+
+            document.querySelectorAll(".profile-content").forEach(tab => {
+
+                tab.classList.add("hidden");
+
+            });
+
+
+            document.getElementById(tabId).classList.remove("hidden");
+
+
+            document.querySelectorAll(".profile-tab").forEach(button => {
+
+                button.classList.remove(
+                    "bg-[#587795]/10",
+                    "text-[#587795]"
+                );
+
+                button.classList.add("hover:bg-[#F5F5F2]");
+
+            });
+
+
+            selectedButton.classList.add(
+                "bg-[#587795]/10",
+                "text-[#587795]"
+            );
+
+            selectedButton.classList.remove("hover:bg-[#F5F5F2]");
+
+        }
+
+
+
+        // 4. PAYMENT INFORMATION
+
+        function getPayments() {
+
+            // Get previously saved payment records
+
+            let payments = JSON.parse(
+                localStorage.getItem("paymentHistory") || "[]"
+            );
+
+
+            // Also include the latest session payment if available
+
+            const currentPayment = JSON.parse(
+                sessionStorage.getItem("paymentDetails") || "null"
+            );
+
+
+            if (currentPayment &&
+                currentPayment.status === "SUCCESS" &&
+                !payments.some(p => p.bookingId === currentPayment.bookingId)) {
+
+                payments.push(currentPayment);
+
+                localStorage.setItem(
+                    "paymentHistory",
+                    JSON.stringify(payments)
+                );
+
+            }
+
+            return payments.filter(p => p.status === "SUCCESS");
+
+        }
+
+
+
+        // 5. FORMAT PRICE
+
+        function formatPrice(amount) {
+
+            return "৳" + Number(amount || 0).toLocaleString("en-BD", {
+
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+
+            });
+
+        }
+
+
+
+        // 6. DISPLAY BOOKINGS
+
+        function loadBookings() {
+
+            const payments = getPayments();
+
+            const container = document.getElementById("bookingList");
+
+            container.innerHTML = "";
+
+
+            if (payments.length === 0) {
+
+                container.innerHTML = `
+                    <div class="border border-[#E8E7E3] rounded-lg p-10 text-center">
+
+                        <i class="fa-solid fa-ticket text-3xl text-[#D5D5D0]"></i>
+
+                        <h3 class="font-semibold text-[#302447] mt-4">
+                            No bookings yet
+                        </h3>
+
+                        <p class="text-xs text-[#999999] mt-2">
+                            Your purchased event tickets will appear here.
+                        </p>
+
+                        <a href="index.html"
+                            class="inline-block bg-[#587795] hover:bg-[#45647F] text-white px-5 py-2.5 rounded-full text-xs mt-5 transition">
+
+                            Explore Events
+
+                        </a>
+
+                    </div>
+                `;
+
+                return;
+
+            }
+
+
+            payments.slice().reverse().forEach(payment => {
+
+                const booking = payment.booking || {};
+
+                const seats = Array.isArray(booking.seats)
+                    ? booking.seats.map(seat => seat.id).join(", ")
+                    : "N/A";
+
+
+                const date = payment.paymentDate
+                    ? new Date(payment.paymentDate).toLocaleDateString("en-GB")
+                    : "N/A";
+
+
+                const card = document.createElement("div");
+
+                card.className =
+                    "border border-[#E8E7E3] rounded-lg p-4";
+
+
+                card.innerHTML = `
+
+                    <div class="flex justify-between items-start gap-3 flex-wrap">
+
+                        <div class="flex gap-3">
+
+                            <div class="w-11 h-14 rounded bg-[#587795]/10 flex items-center justify-center shrink-0">
+
+                                <i class="fa-solid fa-ticket text-[#587795] text-lg"></i>
+
+                            </div>
+
+                            <div>
+
+                                <h3 class="font-semibold text-sm text-[#302447]">
+
+                                    ${booking.event || "Event"}
+
+                                </h3>
+
+                                <p class="text-[10px] text-[#999999] mt-1">
+
+                                    Booking ID: ${payment.bookingId}
+
+                                </p>
+
+                                <p class="text-[10px] text-[#999999] mt-1">
+
+                                    ${date}
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <span class="bg-green-50 text-green-700 rounded-full px-3 py-1 text-[10px]">
+
+                            Confirmed
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="border-t border-[#E8E7E3] mt-4 pt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+
+                        <div>
+
+                            <p class="text-[10px] text-[#999999]">Ticket Type</p>
+
+                            <p class="text-xs font-medium mt-1">${booking.ticket || "N/A"}</p>
+
+                        </div>
+
+
+                        <div>
+
+                            <p class="text-[10px] text-[#999999]">Quantity</p>
+
+                            <p class="text-xs font-medium mt-1">${booking.quantity || 1}</p>
+
+                        </div>
+
+
+                        <div>
+
+                            <p class="text-[10px] text-[#999999]">Seats</p>
+
+                            <p class="text-xs font-medium mt-1">${seats}</p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="border-t border-[#E8E7E3] mt-4 pt-3 flex justify-between items-center">
+
+                        <div>
+
+                            <p class="text-[10px] text-[#999999]">Total Paid</p>
+
+                            <p class="text-sm font-bold text-[#587795] mt-1">
+
+                                ${formatPrice(payment.amount)}
+
+                            </p>
+
+                        </div>
+
+                        <button onclick="viewTicket('${payment.bookingId}')"
+                            class="text-xs text-[#587795] hover:text-[#B18D58] transition">
+
+                            View Ticket
+                            <i class="fa-solid fa-arrow-right ml-1"></i>
+
+                        </button>
+
+                    </div>
+
+                `;
+
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+
+
+        // 7. PAYMENT HISTORY TABLE
+
+        function loadPayments() {
+
+            const payments = getPayments();
+
+            const container = document.getElementById("paymentList");
+
+            container.innerHTML = "";
+
+
+            if (payments.length === 0) {
+
+                container.innerHTML = `
+
+                    <tr>
+
+                        <td colspan="5" class="p-10 text-center text-[#999999]">
+
+                            No payment records found.
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+                return;
+
+            }
+
+
+            payments.slice().reverse().forEach(payment => {
+
+                const date = payment.paymentDate
+                    ? new Date(payment.paymentDate).toLocaleDateString("en-GB")
+                    : "N/A";
+
+
+                const row = document.createElement("tr");
+
+                row.className = "border-t border-[#E8E7E3]";
+
+
+                row.innerHTML = `
+
+                    <td class="p-4 font-medium text-[#302447]">
+
+                        ${payment.bookingId}
+
+                    </td>
+
+
+                    <td class="p-4">
+
+                        ${payment.paymentMethod}
+
+                    </td>
+
+
+                    <td class="p-4">
+
+                        ${date}
+
+                    </td>
+
+
+                    <td class="p-4 font-semibold">
+
+                        ${formatPrice(payment.amount)}
+
+                    </td>
+
+
+                    <td class="p-4">
+
+                        <span class="text-green-700 bg-green-50 px-2 py-1 rounded-full">
+
+                            Success
+
+                        </span>
+
+                    </td>
+
+                `;
+
+
+                container.appendChild(row);
+
+            });
+
+        }
+
+
+
+        // 8. ACCOUNT SUMMARY
+
+        function loadSummary() {
+
+            const payments = getPayments();
+
+            const totalSpent = payments.reduce(
+                (sum, payment) => sum + Number(payment.amount || 0),
+                0
+            );
+
+
+            document.getElementById("totalBookings").textContent =
+                payments.length;
+
+            document.getElementById("totalSpent").textContent =
+                formatPrice(totalSpent);
+
+        }
+
+
+
+        // 9. VIEW TICKET
+
+        function viewTicket(bookingId) {
+
+            const payment = getPayments().find(
+                p => p.bookingId === bookingId
+            );
+
+            if (!payment) return;
+
+            localStorage.setItem(
+                "viewTicket",
+                JSON.stringify(payment)
+            );
+
+            alert(
+                "Booking ID: " + payment.bookingId +
+                "\nEvent: " + (payment.booking?.event || "Event") +
+                "\nSeats: " + payment.booking?.seats?.map(s => s.id).join(", ")
+            );
+
+        }
+
+
+
+        // 10. LOG OUT
+
+        function logout() {
+
+            if (!confirm("Are you sure you want to log out?")) return;
+
+            // Remove authentication token if used
+
+            localStorage.removeItem("token");
+
+            window.location.href = "login.html";
+
+        }
+
+
+
+        // 11. DELETE ACCOUNT
+
+        function deleteAccount() {
+
+            if (!confirm("Are you sure? This action cannot be undone.")) return;
+
+            // Demo only: remove profile information
+
+            localStorage.removeItem("userProfile");
+
+            alert("Profile information removed.");
+
+            window.location.href = "index.html";
+
+        }
+
+
+
+        // 12. INITIALIZE
+
+        loadProfile();
+
+        loadBookings();
+
+        loadPayments();
+
+        loadSummary();
+
+
+        // Make functions available to inline onclick
+
+        window.showProfileTab = showProfileTab;
+        window.editProfile = editProfile;
+        window.cancelEdit = cancelEdit;
+        window.viewTicket = viewTicket;
+        window.logout = logout;
+        window.deleteAccount = deleteAccount;
+
+    </script>
+
+</body>
+
+</html>

@@ -12,73 +12,9 @@
 </head>
 
 <body class="bg-white text-[#424B56]">
+    <script src="./src/animation.js"></script>
     <!-- navbar -->
-    <div
-        class="flex justify-between w-11/12 mx-auto items-center py-6 text-gray text-[#424B56] border-b border-[#E8E7E3] gap-5">
-        <!-- logo -->
-        <div class="text-2xl font-bold">
-            <p class="text-[#587795]">Shi<span class="text-[#B18D58]">Guang</span></p>
-        </div>
-        <!-- menu -->
-        <div class="flex items-center justify-center gap-7 text-sm font-medium">
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-[#B18D58] after:transition-all after:duration-500 text-[#587795]">
-                Home
-            </p>
-
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                Events</p>
-
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                Venue</p>
-
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                Contact Us</p>
-
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                About Us</p>
-        </div>
-        <!-- search & icons -->
-        <div class="flex justify-center items-center gap-3">
-            <!-- search -->
-            <div
-                class="flex items-center text-sm border justify-items-center border border-[#EAE9E5] rounded-full bg-[#F5F5F2] px-3 py-2 focus-within:border-[#A8B8C7] transition-all duration-300 gap-2 w-44 ">
-                <i class="fa-solid fa-magnifying-glass text-[#82909C]"></i>
-                <input type="text" placeholder="Search events..." class="outline-none text-xs">
-            </div>
-            <!-- shortcuts -->
-            <div class="flex items-center gap-4 text-sm">
-
-                <!-- profile -->
-                <div
-                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
-                    <i class="fa-regular fa-user text-lg"></i>
-                    <p class="hidden xl:block">Profile</p>
-                </div>
-
-                <!-- favorites -->
-                <div
-                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
-                    <i class="fa-regular fa-heart text-lg"></i>
-                    <p class="hidden xl:block">Favorites</p>
-                    <p class="text-xs text-[#B18D58]">0</p>
-                </div>
-
-                <!-- tickets -->
-                <div
-                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
-                    <i class="fa-solid fa-ticket text-lg"></i>
-                    <p class="hidden xl:block">Tickets</p>
-                    <p class="text-xs text-[#B18D58]">0</p>
-                </div>
-
-            </div>
-        </div>
-    </div>
+    <div id="header"></div>
 
     <!-- HEADER -->
     <div class="w-11/12 mx-auto py-5 border-b border-[#E8E7E3]">
@@ -99,15 +35,11 @@
                     <h1 class="text-xl font-semibold text-[#302447]">
                         Qng Pata
                     </h1>
-
-                    <span class="border border-[#E8E7E3] rounded px-2 py-0.5 text-[10px]">
-                        <i class="fa-solid fa-ticket"></i> 2D
-                    </span>
                 </div>
 
                 <p class="text-xs text-[#777777]">
                     <i class="fa-solid fa-location-dot mr-1"></i>
-                    Bali Arcade, Chattogram
+                    XYZ Center, Dhaka
                 </p>
 
                 <p class="text-xs text-[#777777]">
@@ -179,6 +111,7 @@
                     class="border border-[#E8E7E3] bg-white rounded-md px-2 py-2 text-xs outline-none focus:border-[#587795]">
 
                     <option value="">Go to</option>
+                    <option value="A">A</option>
                     <option value="B">B</option>
                     <option value="C">C</option>
                     <option value="D">D</option>
@@ -236,32 +169,6 @@
             </div>
 
         </div>
-
-
-        <!-- SCREEN -->
-        <div class="flex justify-center mt-8 mb-12">
-
-            <div class="w-[85%] max-w-[550px] text-center">
-
-                <svg viewBox="0 0 500 65" class="w-full h-auto">
-
-                    <path d="M 15 10 Q 250 0 485 10 L 455 52 Q 250 60 45 52 Z" fill="none" stroke="#587795"
-                        stroke-width="2" />
-
-                    <text x="250" y="29" text-anchor="middle" font-size="15" font-weight="600" letter-spacing="4"
-                        fill="#424B56">
-                        SCREEN
-                    </text>
-
-                    <text x="250" y="43" text-anchor="middle" font-size="10" fill="#999999">
-                        স্ক্রিন
-                    </text>
-
-                </svg>
-
-            </div>
-        </div>
-
 
         <!-- SEAT MAP -->
         <div class="overflow-x-auto pb-6">
@@ -398,7 +305,7 @@
 
         // 2. Seat information
 
-        const rows = ["B", "C", "D", "E", "F", "G"];
+        const rows = ["A", "B", "C", "D", "E", "F", "G"];
 
         const seatCount = 8;
 

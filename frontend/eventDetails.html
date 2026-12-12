@@ -8,82 +8,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <title>Main Page</title>
     <link rel="icon" href="./src/assets/react.svg">
-    <style>
-        .me {
-            color: #fffdfd;
-        }
-    </style>
 </head>
 
 <body>
     <script src="./src/animation.js"></script>
     <!-- navbar -->
-    <div
-        class="flex justify-between w-11/12 mx-auto items-center py-6 text-gray text-[#424B56] border-b border-[#E8E7E3] gap-5">
-        <!-- logo -->
-        <div class="text-2xl font-bold">
-            <p class="text-[#587795]">Shi<span class="text-[#B18D58]">Guang</span></p>
-        </div>
-        <!-- menu -->
-        <div class="flex items-center justify-center gap-7 text-sm font-medium">
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                Home
-            </p>
-
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                Events</p>
-
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                Venue</p>
-
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                Contact Us</p>
-
-            <p
-                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
-                About Us</p>
-        </div>
-        <!-- search & icons -->
-        <div class="flex justify-center items-center gap-3">
-            <!-- search -->
-            <div
-                class="flex items-center text-sm border justify-items-center border border-[#EAE9E5] rounded-full bg-[#F5F5F2] px-3 py-2 focus-within:border-[#A8B8C7] transition-all duration-300 gap-2 w-44 ">
-                <i class="fa-solid fa-magnifying-glass text-[#82909C]"></i>
-                <input type="text" placeholder="Search events..." class="outline-none text-xs">
-            </div>
-            <!-- shortcuts -->
-            <div class="flex items-center gap-4 text-sm">
-
-                <!-- profile -->
-                <div
-                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
-                    <i class="fa-regular fa-user text-lg"></i>
-                    <p class="hidden xl:block">Profile</p>
-                </div>
-
-                <!-- favorites -->
-                <div
-                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
-                    <i class="fa-regular fa-heart text-lg"></i>
-                    <p class="hidden xl:block">Favorites</p>
-                    <p class="text-xs text-[#B18D58]">0</p>
-                </div>
-
-                <!-- tickets -->
-                <div
-                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
-                    <i class="fa-solid fa-ticket text-lg"></i>
-                    <p class="hidden xl:block">Tickets</p>
-                    <p class="text-xs text-[#B18D58]">0</p>
-                </div>
-
-            </div>
-        </div>
-    </div>
+    <div id="header"></div>
 
     <!-- event details -->
     <div class="w-11/12 mx-auto text-[#424B56] grid grid-cols-[5fr_2fr] gap-2">
@@ -108,8 +38,7 @@
                         </span>
 
                         <h2 class="text-base font-semibold text-[#302447] leading-5">
-                            [Beijing] 2027 New Year's Eve Concert "Good Times"
-                            - Beijing Station
+                            [Dhaka] 2027 New Year's Eve Concert "Good Times"
                         </h2>
 
                         <div class="text-[11px] text-[#777777] flex flex-col gap-1">
@@ -120,7 +49,7 @@
 
                             <p>
                                 <span class="text-[#424B56]">Venue:</span>
-                                Beijing | National Centre for the Performing Arts
+                                Dhaka | XYZ Center
                                 <i class="fa-solid fa-location-dot text-[#B18D58] ml-1"></i>
                             </p>
                         </div>
@@ -178,7 +107,7 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                     <i class="fa-solid fa-circle-check text-[#B18D58] ticket-icon text-[11px]"></i>
                                     <p class="text-[10px] leading-4">
-                                        Early bird ticket (back area)
+                                        Early bird ticket (Back Area)
                                     </p>
                                 </div>
 
@@ -194,7 +123,7 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                     <i class="fa-regular fa-circle text-[#AAAAAA] ticket-icon text-[11px]"></i>
                                     <p class="text-[10px] leading-4">
-                                        Pre-sale ordinary tickets - Ziding Nengxing (back area)
+                                        Pre-sale ordinary tickets (Back Area)
                                     </p>
                                 </div>
 
@@ -210,7 +139,7 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                     <i class="fa-regular fa-circle text-[#AAAAAA] ticket-icon text-[11px]"></i>
                                     <p class="text-[10px] leading-4">
-                                        Pre-sale VIP tickets - Good Luck Blue Can't Stay (Central District)
+                                        Pre-sale VIP tickets - Good Luck Blue Can't Stay (Central Area)
                                     </p>
                                 </div>
 
@@ -226,7 +155,7 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                     <i class="fa-regular fa-circle text-[#AAAAAA] ticket-icon text-[11px]"></i>
                                     <p class="text-[10px] leading-4">
-                                        Pre-sale SVIP tickets - Rose Good Time (Front District)
+                                        Pre-sale SVIP tickets - Rose Good Time (Front Area)
                                     </p>
                                 </div>
 
@@ -843,62 +772,8 @@
     </div>
 
     <!-- footer -->
-    <div class="bg-[#263238] text-white mx-auto mt-8">
-        <div class="flex justify-between  items-center w-11/12 mx-auto py-15">
-            <!-- left side -->
-            <div class="w-4/12  flex flex-col items-start  gap-7 ">
-                <!-- texts -->
-                <div class="flex items-center gap-3">
-                    <img src="./src/assets/img/Icon-11.png" alt="logo">
-                    <h1>ShiGuang</h1>
-                </div>
-                <div class="">
-                    <p>Copyright &copy; 2026 Lamia.</p>
-                    <p>All rights reserved.</p>
-                </div>
+    <div id="footer"></div>
 
-                <!-- logos -->
-                <div class="flex text-2xl gap-3">
-                    <i class="fa-brands fa-facebook"></i>
-                    <i class="fa-brands fa-twitter"></i>
-                    <i class="fa-brands fa-instagram"></i>
-                    <i class="fa-brands fa-youtube"></i>
-                </div>
-            </div>
-            <!-- right side -->
-            <div class="w-7/12 flex justify-between items-start">
-
-                <div class="flex flex-col gap-4">
-                    <h5 class="text-xl font-bold">Company</h5>
-                    <div class="text-sm font-semibold flex flex-col gap-2">
-                        <p>About Us</p>
-                        <p>Blog</p>
-                        <p>Contact</p>
-                        <p>Pricing</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-col gap-4">
-                    <h5 class="text-xl font-bold">Support</h5>
-                    <div class="text-sm font-semibold flex flex-col gap-2">
-                        <p>Help Center</p>
-                        <p>Terms of Service</p>
-                        <p>Legal Policy</p>
-                        <p>Privacy Policy</p>
-                    </div>
-                </div>
-
-                <div class="w-5/12">
-                    <h5 class="text-xl font-bold">Stay up to Date</h5>
-                    <div class="mt-5 flex items-center">
-                        <input type="text" placeholder="Your Email Address"
-                            class="border border-gray-500 rounded-lg text-lg px-5 py-2">
-                        <i class="fa-solid fa-paper-plane -translate-x-10"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </body>
 
 </html>

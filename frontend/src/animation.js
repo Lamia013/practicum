@@ -1,5 +1,21 @@
 document.addEventListener("DOMContentLoaded", function () {
+    //favorites
+    loadFavorites();
 
+
+    async function loadHTML(id, file) {
+
+        const response = await fetch(file);
+
+        const data = await response.text();
+
+        document.getElementById(id).innerHTML = data;
+
+    }
+
+    loadHTML("header", "./navbar.html");
+    loadHTML("footer", "./footer.html");
+    updateFavoriteCount();
     //1.  Landing page
     landingPageImage();
     //2.  Event details page
@@ -17,11 +33,11 @@ function landingPageImage() {
 
     // Images
     const images = [
-        "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1200",
-        "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200",
-        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200",
-        "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200",
-        "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1200"
+        "./src/assets/a1.jpg",
+        "./src/assets/a2.png",
+        "./src/assets/a3.png",
+        "./src/assets/a4.png",
+        "./src/assets/a5.jpg"
     ];
 
     let currentIndex = 0;
@@ -224,14 +240,11 @@ function eventDetails() {
     let ticketName = "Early bird ticket (back area)";
 
     // 1. Event information tabs
+
     window.showTab = function (tabId, selectedButton) {
 
-        document.querySelectorAll(".tab-content").forEach(tab => {
-            tab.classList.add("hidden");
-        });
-
-        document.getElementById(tabId).classList.remove("hidden");
-
+        // CASE 1: Event information tabs
+        // These are used on your event details HTML page
         document.querySelectorAll(".info-tab").forEach(button => {
 
             button.classList.remove(
@@ -247,18 +260,103 @@ function eventDetails() {
             );
         });
 
+        if (selectedButton.classList.contains("info-tab")) {
+
+            document.querySelectorAll(".tab-content").forEach(tab => {
+                tab.classList.add("hidden");
+            });
+
+            document.getElementById(tabId).classList.remove("hidden");
+
+            document.querySelectorAll(".info-tab").forEach(button => {
+
+                button.classList.remove(
+                    "text-[#587795]",
+                    "font-semibold",
+                    "border-[#B18D58]"
+                );
+
+                button.classList.add(
+                    "text-[#999999]",
+                    "font-medium",
+                    "border-transparent"
+                );
+
+            });
+
+            selectedButton.classList.remove(
+                "text-[#999999]",
+                "font-medium",
+                "border-transparent"
+            );
+
+            selectedButton.classList.add(
+                "text-[#587795]",
+                "font-semibold",
+                "border-[#B18D58]"
+            );
+
+            return;
+        }
+
+
+        // CASE 2: Main navbar buttons
+
+        // Hide all navbar tab contents
+        document.querySelectorAll(".tab-content").forEach(tab => {
+            tab.classList.add("hidden");
+        });
+
+
+        // Events button: Show Home first, then scroll to event
+        if (tabId === "event") {
+
+            document.getElementById("home").classList.remove("hidden");
+
+            document.getElementById("event").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        }
+
+        // Home, Venue, Contact, About
+        else {
+
+            document.getElementById(tabId).classList.remove("hidden");
+
+        }
+
+
+        // Reset navbar buttons
+        document.querySelectorAll(".nav-tab").forEach(button => {
+
+            button.classList.remove(
+                "text-[#587795]",
+                "after:w-full"
+            );
+
+            button.classList.add(
+                "text-[#424B56]",
+                "after:w-0"
+            );
+
+        });
+
+
+        // Highlight selected navbar button
         selectedButton.classList.remove(
-            "text-[#999999]",
-            "font-medium",
-            "border-transparent"
+            "text-[#424B56]",
+            "after:w-0"
         );
 
         selectedButton.classList.add(
             "text-[#587795]",
-            "font-semibold",
-            "border-[#B18D58]"
+            "after:w-full"
         );
+
     };
+
 
 
     // 2. Select event date
@@ -400,4 +498,81 @@ function eventDetails() {
 
     // Initial total
     updateTotal();
+}
+// FAVORITES
+// FAVORITES
+function loadFavorites() {
+
+    // Get saved favorites
+    function getFavorites() {
+        return JSON.parse(localStorage.getItem("favorites")) || [];
+    }
+
+    // Update heart appearance
+    function updateHeart(button) {
+
+        let favorites = getFavorites();
+
+        let isFavorite = favorites.some(
+            item => item.id === button.dataset.id
+        );
+
+        let heart = button.querySelector("i");
+
+        if (!heart) return;
+
+        if (isFavorite) {
+            heart.classList.remove("fa-regular", "text-white/80");
+            heart.classList.add("fa-solid", "text-red-300");
+        } else {
+            heart.classList.remove("fa-solid", "text-red-300");
+            heart.classList.add("fa-regular", "text-white/80");
+        }
+    }
+
+    // Make toggleFavorite globally accessible
+    window.toggleFavorite = function (button) {
+
+        let favorites = getFavorites();
+
+        let event = {
+            id: button.dataset.id,
+            title: button.dataset.title,
+            image: button.dataset.image
+        };
+
+        let index = favorites.findIndex(
+            item => item.id === event.id
+        );
+
+        if (index === -1) {
+            favorites.push(event);
+        } else {
+            favorites.splice(index, 1);
+        }
+
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+
+        updateHeart(button);
+        updateFavoriteCount();
+    };
+
+    // Restore saved heart appearances
+    document.querySelectorAll(".favorite-btn").forEach(button => {
+        updateHeart(button);
+    });
+
+}
+
+
+// Update navbar favorites count
+function updateFavoriteCount() {
+
+    let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+    let count = document.getElementById("favoriteCount");
+
+    if (count) {
+        count.textContent = favorites.length;
+    }
 }
