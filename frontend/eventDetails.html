@@ -16,6 +16,7 @@
 </head>
 
 <body>
+    <script src="./src/animation.js"></script>
     <!-- navbar -->
     <div
         class="flex justify-between w-11/12 mx-auto items-center py-6 text-gray text-[#424B56] border-b border-[#E8E7E3] gap-5">
@@ -310,100 +311,295 @@
                 </div>
 
             </div>
-            <!-- details -->
-            <div class="border border-[#E8E7E3]  mt-8">
-                <div class="flex justify-between text-lg  text-[#999999] mx-2 my-2">
-                    <p>Event Details</p>
-                    <p>Ticket Purchase Instructions</p>
-                    <p>Things to follow</p>
+            <!-- Event Information in Detail-->
+            <div class="border border-[#E8E7E3] mt-8 overflow-hidden">
+
+                <!-- Navigation Tabs -->
+                <div class="flex items-center gap-8 px-6 border-b border-[#E8E7E3] overflow-x-auto">
+
+                    <button onclick="showTab('eventDetails', this)"
+                        class="info-tab shrink-0 py-4 text-sm font-semibold text-[#587795] border-b-2 border-[#B18D58] transition-colors duration-300">
+                        Event Details
+                    </button>
+
+                    <button onclick="showTab('purchaseInstructions', this)"
+                        class="info-tab shrink-0 py-4 text-sm font-medium text-[#999999] border-b-2 border-transparent hover:text-[#587795] transition-colors duration-300">
+                        Ticket Purchase Instructions
+                    </button>
+
+                    <button onclick="showTab('thingsToFollow', this)"
+                        class="info-tab shrink-0 py-4 text-sm font-medium text-[#999999] border-b-2 border-transparent hover:text-[#587795] transition-colors duration-300">
+                        Things to follow
+                    </button>
+
                 </div>
-                <div class="border text-xl leading-12">
-                    <h5>Event Details</h5>
-                    <p class="text-xm leading-5 text-[#999999] leading-6">
-                        The venue is located on the 2nd floor of the Huaxing Life Museum, at the Youth and Deep Folk
-                        Song Scene of Hall 5 of Zhuma World.
 
-                        Parking is available in the OCT Building parking lot; the first two hours are free
 
-                        Road directions details page at the bottom!!!
+                <!-- Tab Contents -->
+                <div class="px-6 py-6">
 
-                        The performance is approximately 90 minutes long, please enter 15 minutes in advance;
+                    <!-- Event Details -->
+                    <div id="eventDetails" class="tab-content space-y-5">
 
-                        There are seats available on site, and people can sit on a first-come, first-served basis
-                        regardless of their location;
+                        <div>
+                            <h3 class="text-base font-semibold text-[#302447] mb-4">
+                                Event Details
+                            </h3>
 
-                        The limited number of early bird tickets is no different from regular-priced tickets;
+                            <div class="space-y-4 text-sm text-[#777777] leading-6">
 
-                        Wind Flower Snow Moon is 2 cans of Wind Flower Beer; Craft Brewing is 2 cans of multiple craft
-                        brews to choose from.</p>
-                </div>
-                <div class="border text-xl leading-12">
-                    <h5>Ticket Purchase Instructions</h5>
-                    <p class="text-xm leading-5 text-[#999999] leading-6">
-                        <span class="text-xs">Purchase restriction rules</span><br>
+                                <p>
+                                    The venue is located on the 2nd floor of the
+                                    Huaxing Life Museum, at the Youth and Deep Folk
+                                    Song Scene of Hall 5 of Zhuma World.
+                                </p>
 
-                        A maximum of 6 cards can be purchased per order
-                        <span class="text-xs">Refund/Exchange Rules</span><br>
+                                <p>
+                                    Parking is available in the OCT Building parking
+                                    lot. The first two hours are free.
+                                </p>
 
-                        Tickets are valuable tickets, not ordinary goods. The cultural services they carry are
-                        time-sensitive and scarce, and returns and exchanges are not supported.
-                        <span class="text-xs">Delivery Information Description</span><br>
+                                <p>
+                                    Road directions details page at the bottom.
+                                </p>
 
-                        Modifying delivery phone numbers, addresses, and other information is not supported
-                        <span class="text-xs">Admission Rules</span><br>
+                                <p>
+                                    The performance is approximately 90 minutes long.
+                                    Please enter 15 minutes in advance.
+                                </p>
 
-                        You must open 【ticket clip】 and scan the code to enter. Screenshots are invalid.
-                        <span class="text-xs">Children's ticket purchase</span><br>
+                                <p>
+                                    There are seats available on site, and people can
+                                    sit on a first-come, first-served basis regardless
+                                    of their location.
+                                </p>
 
-                        Children must enter with a ticket
-                        I<span class="text-xs">nvoice Instructions</span><br>
+                                <p>
+                                    The limited number of early bird tickets is no
+                                    different from regular-priced tickets.
+                                </p>
 
-                        Before the performance begins, go to 【order details page】 to submit an invoice application. We
-                        will send the e-invoice to your email address.
-                        <span class="text-xs">Real-name ticket purchase rules</span><br>
+                                <p>
+                                    Wind Flower Snow Moon includes 2 cans of Wind
+                                    Flower Beer. Craft Brewing includes 2 cans of
+                                    multiple craft brews to choose from.
+                                </p>
 
-                        No need to purchase tickets with real name
-                        <span class="text-xs">Abnormal order listing instructions</span><br>
+                            </div>
+                        </div>
 
-                        For unusual ordering behavior, Damai.com has the right to cancel the corresponding order after
-                        it is established or takes effect. Abnormal ordering behavior includes, but is not limited to,
-                        the following situations: (1) Ordering an order exceeding the limit number of cards through the
-                        same ID. ( 2) Ordering behavior that is reasonably determined to be not that of a real consumer,
-                        including but not limited to ordering more than the limit number of tickets through bulk
-                        identical or fictitious payment accounts, delivery addresses (including the actual delivery
-                        addresses filled in when placing the order and the final delivery address), recipients, and
-                        phone numbers.
-                        <span class="text-xs">Warm Tips</span>
+                    </div>
 
-                        1. Please plan your itinerary in advance and make appropriate preparations before purchasing to
-                        avoid affecting your normal viewing experience. Thank you for your understanding and
-                        cooperation. 2. If the performance is postponed or cancelled due to force majeure, Damai will
-                        process the performance ticket order in accordance with the official project notification plan.
-                        Other expenses incurred due to the performance will be borne by you.
-                    </p>
-                </div>
-                <div class="border text-xl leading-12">
-                    <h5>Event Details</h5>
-                    <p class="text-xm leading-5 text-[#999999] leading-6">
-                        The venue is located on the 2nd floor of the Huaxing Life Museum, at the Youth and Deep Folk
-                        Song Scene of Hall 5 of Zhuma World.
 
-                        Parking is available in the OCT Building parking lot; the first two hours are free
+                    <!-- Ticket Purchase Instructions -->
+                    <div id="purchaseInstructions" class="tab-content hidden space-y-5">
 
-                        Road directions details page at the bottom!!!
+                        <h3 class="text-base font-semibold text-[#302447]">
+                            Ticket Purchase Instructions
+                        </h3>
 
-                        The performance is approximately 90 minutes long, please enter 15 minutes in advance;
+                        <!-- Purchase restriction -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-[#424B56]">
+                                Purchase restriction rules
+                            </h4>
 
-                        There are seats available on site, and people can sit on a first-come, first-served basis
-                        regardless of their location;
+                            <p class="text-sm text-[#777777] leading-6">
+                                A maximum of 6 tickets can be purchased per order.
+                            </p>
+                        </div>
 
-                        The limited number of early bird tickets is no different from regular-priced tickets;
+                        <div class="border-t border-[#E8E7E3]"></div>
 
-                        Wind Flower Snow Moon is 2 cans of Wind Flower Beer; Craft Brewing is 2 cans of multiple craft
-                        brews to choose from.</p>
+                        <!-- Refund rules -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-[#424B56]">
+                                Refund / Exchange Rules
+                            </h4>
+
+                            <p class="text-sm text-[#777777] leading-6">
+                                Tickets are valuable tickets, not ordinary goods.
+                                The cultural services they carry are time-sensitive
+                                and scarce, and returns and exchanges are not
+                                supported.
+                            </p>
+                        </div>
+
+                        <div class="border-t border-[#E8E7E3]"></div>
+
+                        <!-- Delivery information -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-[#424B56]">
+                                Delivery Information Description
+                            </h4>
+
+                            <p class="text-sm text-[#777777] leading-6">
+                                Modifying delivery phone numbers, addresses, and
+                                other information is not supported.
+                            </p>
+                        </div>
+
+                        <div class="border-t border-[#E8E7E3]"></div>
+
+                        <!-- Admission rules -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-[#424B56]">
+                                Admission Rules
+                            </h4>
+
+                            <p class="text-sm text-[#777777] leading-6">
+                                You must open your ticket clip and scan the code
+                                to enter. Screenshots are invalid.
+                            </p>
+                        </div>
+
+                        <div class="border-t border-[#E8E7E3]"></div>
+
+                        <!-- Children tickets -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-[#424B56]">
+                                Children's ticket purchase
+                            </h4>
+
+                            <p class="text-sm text-[#777777] leading-6">
+                                Children must enter with a ticket.
+                            </p>
+                        </div>
+
+                        <div class="border-t border-[#E8E7E3]"></div>
+
+                        <!-- Invoice -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-[#424B56]">
+                                Invoice Instructions
+                            </h4>
+
+                            <p class="text-sm text-[#777777] leading-6">
+                                Before the performance begins, go to the order
+                                details page to submit an invoice application.
+                                We will send the e-invoice to your email address.
+                            </p>
+                        </div>
+
+                        <div class="border-t border-[#E8E7E3]"></div>
+
+                        <!-- Real name -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-[#424B56]">
+                                Real-name ticket purchase rules
+                            </h4>
+
+                            <p class="text-sm text-[#777777] leading-6">
+                                No need to purchase tickets with real name.
+                            </p>
+                        </div>
+
+                        <div class="border-t border-[#E8E7E3]"></div>
+
+                        <!-- Abnormal orders -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-[#424B56]">
+                                Abnormal order listing instructions
+                            </h4>
+
+                            <p class="text-sm text-[#777777] leading-6">
+                                For unusual ordering behavior, Damai.com has the
+                                right to cancel the corresponding order after it
+                                is established or takes effect.
+
+                                Abnormal ordering behavior includes, but is not
+                                limited to:
+
+                            </p>
+
+                            <ol class="list-decimal pl-5 space-y-2 text-sm text-[#777777] leading-6">
+                                <li>
+                                    Ordering more tickets than the allowed limit
+                                    through the same ID.
+                                </li>
+
+                                <li>
+                                    Ordering behavior reasonably determined not
+                                    to be that of a real consumer, including bulk
+                                    orders using identical or fictitious payment
+                                    accounts, delivery addresses, recipients,
+                                    and phone numbers.
+                                </li>
+                            </ol>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Things to Follow -->
+                    <div id="thingsToFollow" class="tab-content hidden space-y-5">
+
+                        <h3 class="text-base font-semibold text-[#302447]">
+                            Things to follow
+                        </h3>
+
+                        <!-- Warm tips -->
+                        <div class="bg-[#F5F5F2] rounded-lg p-4 space-y-3">
+
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-circle-info text-[#B18D58]"></i>
+
+                                <h4 class="text-sm font-semibold text-[#424B56]">
+                                    Warm Tips
+                                </h4>
+                            </div>
+
+                            <div class="space-y-3 text-sm text-[#777777] leading-6">
+
+                                <p>
+                                    <span class="font-medium text-[#424B56]">1.</span>
+                                    Please plan your itinerary in advance and make
+                                    appropriate preparations before purchasing
+                                    to avoid affecting your normal viewing
+                                    experience. Thank you for your understanding
+                                    and cooperation.
+                                </p>
+
+                                <p>
+                                    <span class="font-medium text-[#424B56]">2.</span>
+                                    If the performance is postponed or cancelled
+                                    due to force majeure, Damai will process the
+                                    performance ticket order in accordance with
+                                    the official project notification plan.
+                                    Other expenses incurred due to the performance
+                                    will be borne by you.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Reminder -->
+                        <div class="flex items-start gap-3 border border-[#E8E7E3] rounded-lg p-4">
+
+                            <i class="fa-solid fa-bell text-[#B18D58] mt-1"></i>
+
+                            <div class="space-y-1">
+                                <h4 class="text-sm font-medium text-[#424B56]">
+                                    Before attending
+                                </h4>
+
+                                <p class="text-sm text-[#777777] leading-6">
+                                    Please check your selected event date, ticket
+                                    details, and admission requirements before
+                                    arriving at the venue.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
             </div>
+
+
         </div>
 
         <!-- extra info + rec -->
@@ -646,89 +842,6 @@
         </div>
     </div>
 
-
-    <script>
-
-        let ticketPrice = 128;
-        let ticketQuantity = 1;
-
-        // Ticket selection
-
-        function selectTicket(selected, price) {
-
-            const ticketName = selected.querySelector("p").innerText.trim();
-
-            // Redirect to seat selection page
-            window.location.href =
-                "seat-selection.html?ticket=" +
-                encodeURIComponent(ticketName) +
-                "&price=" + price;
-
-        }
-
-        // Date selection
-        function selectDate(selected) {
-
-            document.querySelectorAll(".date-option").forEach(date => {
-
-                date.classList.remove("border-[#B18D58]", "bg-[#B18D58]/5", "text-[#B18D58]");
-
-                date.classList.add("border-[#E8E7E3]");
-
-                date.innerHTML = date.innerHTML.replace(
-                    '<i class="fa-solid fa-circle-check ml-1"></i>', ""
-                );
-
-            });
-
-            selected.classList.remove("border-[#E8E7E3]");
-            selected.classList.add("border-[#B18D58]", "bg-[#B18D58]/5", "text-[#B18D58]");
-
-            selected.innerHTML += '<i class="fa-solid fa-circle-check ml-1"></i>';
-
-        }
-
-
-        // Quantity
-        function changeQuantity(amount) {
-
-            ticketQuantity += amount;
-
-            if (ticketQuantity < 1) ticketQuantity = 1;
-            if (ticketQuantity > 6) ticketQuantity = 6;
-
-            document.getElementById("quantity").innerText = ticketQuantity;
-
-            updateTotal();
-
-        }
-
-
-        // Total calculation
-        function updateTotal() {
-
-            let total = ticketPrice * ticketQuantity;
-
-            document.getElementById("totalPrice").innerText =
-                "৳" + total.toFixed(2);
-
-        }
-
-
-        // Booking
-        function purchaseTicket() {
-
-            alert(
-                "Ticket Price: ৳" + ticketPrice +
-                "\nQuantity: " + ticketQuantity +
-                "\nTotal: ৳" + (ticketPrice * ticketQuantity)
-            );
-
-        }
-
-    </script>
-
-
     <!-- footer -->
     <div class="bg-[#263238] text-white mx-auto mt-8">
         <div class="flex justify-between  items-center w-11/12 mx-auto py-15">
@@ -786,215 +899,6 @@
             </div>
         </div>
     </div>
-
-    <script>
-
-        // Images
-        const images = [
-            "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1200",
-            "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200",
-            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200",
-            "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200",
-            "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1200"
-        ];
-
-        let currentIndex = 0;
-        let autoSlide;
-
-        const slider = document.getElementById("slider");
-        const dots = document.getElementById("dots");
-
-
-        // Create images
-        function renderSlides() {
-
-            slider.innerHTML = "";
-
-            images.forEach((image, index) => {
-
-                const img = document.createElement("img");
-
-                img.src = image;
-
-                img.className = `
-                    absolute
-                    object-cover
-                    rounded-2xl
-                    shadow-xl
-                    transition-all
-                    duration-[600ms]
-                     ease-in-out
-                `;
-
-                img.style.height = "65%";
-
-                slider.appendChild(img);
-
-            });
-
-            renderDots();
-            updateSlides();
-        }
-
-
-        // Update image positions
-        function updateSlides() {
-
-            const slides = slider.children;
-            const total = images.length;
-
-            Array.from(slides).forEach((slide, index) => {
-
-                let position = (index - currentIndex + total) % total;
-
-                // Main image
-                if (position === 0) {
-                    slide.style.width = "95%";
-                    slide.style.transform = "translateX(0) scale(1)";
-                    slide.style.zIndex = 30;
-                    slide.style.opacity = 1;
-                    slide.style.filter = "brightness(1)";
-                }
-
-                // Upcoming image on right
-                else if (position === 1) {
-                    slide.style.width = "30%";
-                    slide.style.transform = "translateX(145%) scale(0.85)";
-                    slide.style.zIndex = 20;
-                    slide.style.opacity = 0.8;
-                    slide.style.filter = "brightness(0.75)";
-                }
-
-                // Previous image on left
-                else if (position === total - 1) {
-                    slide.style.width = "30%";
-                    slide.style.transform = "translateX(-145%) scale(0.85)";
-                    slide.style.zIndex = 20;
-                    slide.style.opacity = 0.8;
-                    slide.style.filter = "brightness(0.75)";
-                }
-
-                // Remaining images
-                else {
-                    slide.style.width = "25%";
-                    slide.style.transform = "translateX(0) scale(0.65)";
-                    slide.style.zIndex = 10;
-                    slide.style.opacity = 0;
-                    slide.style.filter = "brightness(0.5)";
-                }
-            });
-
-            updateDots();
-        }
-
-
-        // Create dots
-        function renderDots() {
-
-            dots.innerHTML = "";
-
-            images.forEach((_, index) => {
-
-                const dot = document.createElement("button");
-
-                dot.className = `
-                    w-1 h-full rounded-full
-                    transition-all duration-300
-                    bg-gray-300
-                `;
-
-                dot.onclick = () => {
-                    currentIndex = index;
-                    updateSlides();
-                    restartAutoSlide();
-                };
-
-                dot.onmouseenter = () => {
-                    currentIndex = index;
-                    updateSlides();
-                    restartAutoSlide();
-                };
-                dots.appendChild(dot);
-
-            });
-
-        }
-
-
-        // Update active dot
-        function updateDots() {
-
-            Array.from(dots.children).forEach((dot, index) => {
-
-                if (index === currentIndex) {
-
-                    dot.className = "w-6 h-1 rounded-full bg-[#587795] transition-all duration-300";
-
-                } else {
-
-                    dot.className = "w-6 h-1 rounded-full bg-gray-300 transition-all duration-300";
-
-                }
-
-            });
-
-        }
-
-
-        // Next image
-        function nextSlide() {
-
-            currentIndex = (currentIndex + 1) % images.length;
-
-            updateSlides();
-
-            restartAutoSlide();
-
-        }
-
-
-        // Previous image
-        function prevSlide() {
-
-            currentIndex = (currentIndex - 1 + images.length) % images.length;
-
-            updateSlides();
-
-            restartAutoSlide();
-
-        }
-
-
-        // Automatic slideshow
-        function startAutoSlide() {
-
-            autoSlide = setInterval(() => {
-
-                currentIndex = (currentIndex + 1) % images.length;
-
-                updateSlides();
-
-            }, 4000);
-
-        }
-
-
-        // Restart automatic slideshow after manual interaction
-        function restartAutoSlide() {
-
-            clearInterval(autoSlide);
-
-            startAutoSlide();
-
-        }
-
-
-        // Initialize
-        renderSlides();
-
-        startAutoSlide();
-
-    </script>
 </body>
 
 </html>
