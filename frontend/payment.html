@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <title>Checkout | ShiGuang</title>
+</head>
+
+<body class="bg-white text-[#424B56]">
+    <!-- navbar -->
+    <div
+        class="flex justify-between w-11/12 mx-auto items-center py-6 text-gray text-[#424B56] border-b border-[#E8E7E3] gap-5">
+        <!-- logo -->
+        <div class="text-2xl font-bold">
+            <p class="text-[#587795]">Shi<span class="text-[#B18D58]">Guang</span></p>
+        </div>
+        <!-- menu -->
+        <div class="flex items-center justify-center gap-7 text-sm font-medium">
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-[#B18D58] after:transition-all after:duration-500 text-[#587795]">
+                Home
+            </p>
+
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                Events</p>
+
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                Venue</p>
+
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                Contact Us</p>
+
+            <p
+                class="relative cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#B18D58] hover:after:w-full after:transition-all after:duration-500 hover:text-[#587795] transition-colors duration-300">
+                About Us</p>
+        </div>
+        <!-- search & icons -->
+        <div class="flex justify-center items-center gap-3">
+            <!-- search -->
+            <div
+                class="flex items-center text-sm border justify-items-center border border-[#EAE9E5] rounded-full bg-[#F5F5F2] px-3 py-2 focus-within:border-[#A8B8C7] transition-all duration-300 gap-2 w-44 ">
+                <i class="fa-solid fa-magnifying-glass text-[#82909C]"></i>
+                <input type="text" placeholder="Search events..." class="outline-none text-xs">
+            </div>
+            <!-- shortcuts -->
+            <div class="flex items-center gap-4 text-sm">
+
+                <!-- profile -->
+                <div
+                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
+                    <i class="fa-regular fa-user text-lg"></i>
+                    <p class="hidden xl:block">Profile</p>
+                </div>
+
+                <!-- favorites -->
+                <div
+                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
+                    <i class="fa-regular fa-heart text-lg"></i>
+                    <p class="hidden xl:block">Favorites</p>
+                    <p class="text-xs text-[#B18D58]">0</p>
+                </div>
+
+                <!-- tickets -->
+                <div
+                    class="flex items-center gap-1.5 cursor-pointer hover:text-[#587795] transition-colors duration-300">
+                    <i class="fa-solid fa-ticket text-lg"></i>
+                    <p class="hidden xl:block">Tickets</p>
+                    <p class="text-xs text-[#B18D58]">0</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="w-11/12 mx-auto py-5 border-b border-[#E8E7E3]">
+
+        <a href="seat-selection.html" class="text-sm text-[#777777] hover:text-[#587795] transition-colors">
+
+            <i class="fa-solid fa-arrow-left mr-1"></i>
+            Back to seat selection
+
+        </a>
+
+        <div class="mt-5">
+
+            <h1 class="text-2xl font-semibold text-[#302447]">
+                Checkout
+            </h1>
+
+            <p class="text-xs text-[#999999] mt-1">
+                Review your booking and complete your payment.
+            </p>
+
+        </div>
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+    <div class="w-11/12 md:w-10/12 lg:w-9/12 mx-auto my-8 mb-16">
+
+        <!-- PAGE CONTENT -->
+        <div id="paymentContent" class="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-5">
+
+
+            <!-- LEFT SIDE -->
+            <div class="flex flex-col gap-5">
+
+
+                <!-- ORDER SUMMARY -->
+                <div class="bg-white border border-[#E8E7E3] rounded-lg p-4">
+
+                    <div class="flex justify-between items-center mb-4">
+
+                        <h2 class="text-base font-semibold text-[#302447]">
+                            Order Summary
+                        </h2>
+
+                        <span class="text-[10px] bg-[#587795]/10 text-[#587795] px-3 py-1 rounded-full">
+                            Booking details
+                        </span>
+
+                    </div>
+
+
+                    <!-- EVENT INFORMATION -->
+                    <div class="flex gap-4 pb-4 border-b border-[#E8E7E3]">
+
+                        <img src="./src/assets/event pics/e2.webp" alt="Event poster"
+                            class="w-16 h-20 object-cover rounded-md">
+
+                        <div class="flex flex-col justify-center gap-1 min-w-0">
+
+                            <h3 id="eventName" class="font-semibold text-[#302447] text-sm">
+                                Qng Pata
+                            </h3>
+
+                            <p class="text-xs text-[#777777]">
+                                <i class="fa-solid fa-location-dot mr-1"></i>
+                                Bali Arcade, Chattogram
+                            </p>
+
+                            <p class="text-xs text-[#777777]">
+                                <i class="fa-regular fa-calendar mr-1"></i>
+                                <span id="eventDate">Event date</span>
+                            </p>
+
+                        </div>
+                    </div>
+
+
+                    <!-- TICKET DETAILS -->
+                    <div class="flex flex-col gap-4 py-4 border-b border-[#E8E7E3]">
+
+                        <div class="flex justify-between items-start gap-3">
+
+                            <div>
+                                <p class="text-[10px] text-[#999999] mb-1">
+                                    TICKET TYPE
+                                </p>
+
+                                <p id="ticketName" class="text-sm font-medium text-[#302447]">
+                                    Selected Ticket
+                                </p>
+                            </div>
+
+
+                            <div class="text-right">
+
+                                <p class="text-[10px] text-[#999999] mb-1">
+                                    QUANTITY
+                                </p>
+
+                                <p id="quantity" class="text-sm font-medium text-[#302447]">
+                                    1
+                                </p>
+
+                            </div>
+                        </div>
+
+
+                        <div>
+
+                            <p class="text-[10px] text-[#999999] mb-2">
+                                SELECTED SEATS
+                            </p>
+
+                            <div id="selectedSeats" class="flex flex-wrap gap-2"></div>
+
+                        </div>
+                    </div>
+
+
+                    <!-- PRICE BREAKDOWN -->
+                    <div class="flex flex-col gap-3 py-4">
+
+                        <div class="flex justify-between items-center">
+
+                            <p class="text-xs text-[#777777]">
+                                Ticket price
+                            </p>
+
+                            <p id="ticketTotal" class="text-sm text-[#424B56]">
+                                ৳0.00
+                            </p>
+
+                        </div>
+
+
+                        <div class="flex justify-between items-center">
+
+                            <p class="text-xs text-[#777777]">
+                                Seat surcharge
+                            </p>
+
+                            <p id="seatSurcharge" class="text-sm text-[#424B56]">
+                                ৳0.00
+                            </p>
+
+                        </div>
+
+
+                        <div class="flex justify-between items-center">
+
+                            <p class="text-xs text-[#777777]">
+                                Service fee
+                            </p>
+
+                            <p id="serviceFee" class="text-sm text-[#424B56]">
+                                ৳0.00
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FINAL TOTAL -->
+                    <div class="flex justify-between items-center border-t border-[#E8E7E3] pt-4">
+
+                        <div>
+
+                            <p class="text-sm font-semibold text-[#302447]">
+                                Total Payable
+                            </p>
+
+                            <p class="text-[10px] text-[#999999] mt-1">
+                                Inclusive of all charges
+                            </p>
+
+                        </div>
+
+                        <p id="finalTotal" class="text-xl font-bold text-[#587795]">
+                            ৳0.00
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PAYMENT METHOD -->
+                <div class="bg-white border border-[#E8E7E3] rounded-lg p-4">
+
+                    <h2 class="text-base font-semibold text-[#302447] mb-1">
+                        Payment Method
+                    </h2>
+
+                    <p class="text-xs text-[#999999] mb-4">
+                        Choose your preferred payment method.
+                    </p>
+
+
+                    <div class="flex flex-col gap-3">
+
+
+                        <!-- BKASH -->
+                        <label
+                            class="payment-option active border border-[#B18D58] bg-[#B18D58]/5 rounded-lg p-3 flex items-center justify-between cursor-pointer transition-all">
+
+                            <div class="flex items-center gap-3">
+
+                                <input type="radio" name="payment" value="bKash" checked onchange="selectPayment(this)"
+                                    class="accent-[#587795]">
+
+                                <div class="flex items-center gap-3">
+
+                                    <div class="w-9 h-9 rounded-lg bg-[#E2136E]/10 flex items-center justify-center">
+                                        <i class="fa-solid fa-wallet text-[#E2136E]"></i>
+                                    </div>
+
+                                    <div>
+                                        <p class="text-sm font-medium text-[#302447]">
+                                            bKash
+                                        </p>
+
+                                        <p class="text-[10px] text-[#999999]">
+                                            Mobile banking
+                                        </p>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <span class="text-[10px] text-[#999999]">
+                                Mobile payment
+                            </span>
+
+                        </label>
+
+
+
+                        <!-- NAGAD -->
+                        <label
+                            class="payment-option border border-[#E8E7E3] rounded-lg p-3 flex items-center justify-between cursor-pointer transition-all">
+
+                            <div class="flex items-center gap-3">
+
+                                <input type="radio" name="payment" value="Nagad" onchange="selectPayment(this)"
+                                    class="accent-[#587795]">
+
+                                <div class="flex items-center gap-3">
+
+                                    <div class="w-9 h-9 rounded-lg bg-[#F7941D]/10 flex items-center justify-center">
+                                        <i class="fa-solid fa-mobile-screen text-[#F7941D]"></i>
+                                    </div>
+
+                                    <div>
+                                        <p class="text-sm font-medium text-[#302447]">
+                                            Nagad
+                                        </p>
+
+                                        <p class="text-[10px] text-[#999999]">
+                                            Mobile banking
+                                        </p>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <span class="text-[10px] text-[#999999]">
+                                Mobile payment
+                            </span>
+
+                        </label>
+
+
+
+                        <!-- CARD -->
+                        <label
+                            class="payment-option border border-[#E8E7E3] rounded-lg p-3 flex items-center justify-between cursor-pointer transition-all">
+
+                            <div class="flex items-center gap-3">
+
+                                <input type="radio" name="payment" value="Card" onchange="selectPayment(this)"
+                                    class="accent-[#587795]">
+
+                                <div class="flex items-center gap-3">
+
+                                    <div class="w-9 h-9 rounded-lg bg-[#587795]/10 flex items-center justify-center">
+                                        <i class="fa-solid fa-credit-card text-[#587795]"></i>
+                                    </div>
+
+                                    <div>
+                                        <p class="text-sm font-medium text-[#302447]">
+                                            Credit / Debit Card
+                                        </p>
+
+                                        <p class="text-[10px] text-[#999999]">
+                                            Visa / Mastercard
+                                        </p>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <span class="text-[10px] text-[#999999]">
+                                Card payment
+                            </span>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- PAYMENT NOTICE -->
+                    <div class="flex items-start gap-2 mt-4 bg-[#F5F5F2] border border-[#E8E7E3] rounded-lg p-3">
+
+                        <i class="fa-solid fa-circle-info text-[#B18D58] mt-0.5"></i>
+
+                        <p class="text-[10px] text-[#777777] leading-5">
+                            This is a demonstration checkout. No actual money will be charged.
+                            Payment will be simulated for testing purposes.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- RIGHT SIDE -->
+            <div class="flex flex-col gap-5">
+
+
+                <!-- PAYMENT DETAILS -->
+                <div class="bg-white border border-[#E8E7E3] rounded-lg p-4">
+
+                    <h2 class="text-base font-semibold text-[#302447] mb-2">
+                        Payment Details
+                    </h2>
+
+                    <p class="text-xs text-[#999999] mb-4">
+                        Confirm your booking before proceeding.
+                    </p>
+
+
+                    <div class="flex flex-col gap-4">
+
+                        <div class="flex justify-between text-xs">
+
+                            <span class="text-[#999999]">
+                                Payment method
+                            </span>
+
+                            <span id="selectedMethod" class="font-medium text-[#302447]">
+                                bKash
+                            </span>
+
+                        </div>
+
+
+                        <div class="flex justify-between text-xs">
+
+                            <span class="text-[#999999]">
+                                Number of tickets
+                            </span>
+
+                            <span id="paymentQuantity" class="font-medium text-[#302447]">
+                                1
+                            </span>
+
+                        </div>
+
+
+                        <div class="flex justify-between text-xs">
+
+                            <span class="text-[#999999]">
+                                Selected seats
+                            </span>
+
+                            <span id="paymentSeatCount" class="font-medium text-[#302447]">
+                                1
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="border-t border-[#E8E7E3] mt-5 pt-5">
+
+                        <div class="flex justify-between items-center">
+
+                            <span class="text-sm font-semibold text-[#302447]">
+                                Amount to pay
+                            </span>
+
+                            <span id="paymentAmount" class="text-lg font-bold text-[#587795]">
+                                ৳0.00
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PAY BUTTON -->
+                    <button id="payButton" onclick="makePayment()"
+                        class="w-full bg-[#587795] hover:bg-[#45647F] text-white rounded-full py-3 mt-6 text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+
+                        <i class="fa-solid fa-lock mr-2"></i>
+                        Pay <span id="buttonAmount">৳0.00</span>
+
+                    </button>
+
+
+                    <p class="text-center text-[10px] text-[#999999] mt-3">
+                        <i class="fa-solid fa-shield-halved mr-1"></i>
+                        Secure checkout demonstration
+                    </p>
+
+                </div>
+
+
+                <!-- SUPPORT -->
+                <div class="bg-white border border-[#E8E7E3] rounded-lg p-4">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        <i class="fa-regular fa-circle-question text-[#B18D58]"></i>
+
+                        <h3 class="text-sm font-semibold text-[#302447]">
+                            Need help?
+                        </h3>
+
+                    </div>
+
+                    <p class="text-xs text-[#777777] leading-6">
+                        If you have any issues with your booking or payment,
+                        please contact our support team.
+                    </p>
+
+                    <a href="mailto:support@shiguang.com"
+                        class="text-xs text-[#587795] font-medium mt-3 inline-block hover:underline">
+
+                        Contact Support
+                        <i class="fa-solid fa-arrow-right ml-1"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- PAYMENT SUCCESS -->
+        <div id="successContent"
+            class="hidden bg-white border border-[#E8E7E3] rounded-lg p-6 md:p-10 text-center max-w-xl mx-auto">
+
+            <div class="w-16 h-16 bg-[#587795]/10 rounded-full flex items-center justify-center mx-auto mb-5">
+
+                <i class="fa-solid fa-check text-2xl text-[#587795]"></i>
+
+            </div>
+
+
+            <h2 class="text-2xl font-semibold text-[#302447]">
+                Booking Confirmed!
+            </h2>
+
+            <p class="text-sm text-[#777777] mt-2">
+                Your demonstration payment was successful.
+            </p>
+
+
+            <div class="bg-[#F5F5F2] border border-[#E8E7E3] rounded-lg p-4 mt-6 text-left">
+
+                <div class="flex justify-between gap-3 mb-3">
+
+                    <span class="text-xs text-[#999999]">
+                        Booking ID
+                    </span>
+
+                    <span id="bookingId" class="text-xs font-semibold text-[#B18D58]">
+                    </span>
+
+                </div>
+
+
+                <div class="flex justify-between gap-3 mb-3">
+
+                    <span class="text-xs text-[#999999]">
+                        Payment method
+                    </span>
+
+                    <span id="successMethod" class="text-xs font-semibold text-[#302447]">
+                    </span>
+
+                </div>
+
+
+                <div class="flex justify-between gap-3">
+
+                    <span class="text-xs text-[#999999]">
+                        Amount paid
+                    </span>
+
+                    <span id="successAmount" class="text-sm font-bold text-[#587795]">
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <p class="text-sm font-medium text-[#302447] mt-6 mb-3">
+                Your booking QR code
+            </p>
+
+            <div id="qrcode" class="flex justify-center p-4"></div>
+
+            <p class="text-[10px] text-[#999999] mb-6">
+                Demonstration QR code. Real entry validation requires backend verification.
+            </p>
+
+
+            <button onclick="window.location.href='index.html'"
+                class="bg-[#587795] hover:bg-[#45647F] text-white rounded-full px-8 py-3 text-sm font-semibold transition-all">
+
+                Back to Home
+                <i class="fa-solid fa-arrow-right ml-1"></i>
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- footer -->
+    <div class="bg-[#263238] text-white mx-auto mt-8">
+        <div class="flex justify-between  items-center w-11/12 mx-auto py-15">
+            <!-- left side -->
+            <div class="w-4/12  flex flex-col items-start  gap-7 ">
+                <!-- texts -->
+                <div class="flex items-center gap-3">
+                    <img src="./src/assets/img/Icon-11.png" alt="logo">
+                    <h1>ShiGuang</h1>
+                </div>
+                <div class="">
+                    <p>Copyright &copy; 2026 Lamia.</p>
+                    <p>All rights reserved.</p>
+                </div>
+
+                <!-- logos -->
+                <div class="flex text-2xl gap-3">
+                    <i class="fa-brands fa-facebook"></i>
+                    <i class="fa-brands fa-twitter"></i>
+                    <i class="fa-brands fa-instagram"></i>
+                    <i class="fa-brands fa-youtube"></i>
+                </div>
+            </div>
+            <!-- right side -->
+            <div class="w-7/12 flex justify-between items-start">
+
+                <div class="flex flex-col gap-4">
+                    <h5 class="text-xl font-bold">Company</h5>
+                    <div class="text-sm font-semibold flex flex-col gap-2">
+                        <p>About Us</p>
+                        <p>Blog</p>
+                        <p>Contact</p>
+                        <p>Pricing</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-4">
+                    <h5 class="text-xl font-bold">Support</h5>
+                    <div class="text-sm font-semibold flex flex-col gap-2">
+                        <p>Help Center</p>
+                        <p>Terms of Service</p>
+                        <p>Legal Policy</p>
+                        <p>Privacy Policy</p>
+                    </div>
+                </div>
+
+                <div class="w-5/12">
+                    <h5 class="text-xl font-bold">Stay up to Date</h5>
+                    <div class="mt-5 flex items-center">
+                        <input type="text" placeholder="Your Email Address"
+                            class="border border-gray-500 rounded-lg text-lg px-5 py-2">
+                        <i class="fa-solid fa-paper-plane -translate-x-10"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // 1. Get booking information
+
+        const booking = JSON.parse(
+            sessionStorage.getItem("bookingDetails") || "null"
+        );
+
+
+        // Stop the script if no booking exists
+
+        if (!booking) {
+
+            alert("No booking information found. Please select your seats first.");
+
+            window.location.href = "eventDetails.html";
+
+            throw new Error("Booking information is missing.");
+
+        }
+
+
+        // 2. Load booking information
+
+        const eventName = booking.event || "Qng Pata";
+
+        const ticketName = booking.ticket || "Selected Ticket";
+
+        const ticketPrice = Number(booking.ticketPrice) || 0;
+
+        const quantity = Number(booking.quantity) || 1;
+
+        const seats = Array.isArray(booking.seats)
+            ? booking.seats
+            : [];
+
+
+        const ticketTotal =
+            booking.ticketTotal != null
+                ? Number(booking.ticketTotal)
+                : ticketPrice * quantity;
+
+
+        const seatSurcharge =
+            booking.seatSurcharge != null
+                ? Number(booking.seatSurcharge)
+                : seats.reduce(
+                    (sum, seat) => sum + Number(seat.price || 0),
+                    0
+                );
+
+
+        const total =
+            booking.total != null
+                ? Number(booking.total)
+                : ticketTotal + seatSurcharge;
+
+
+        const paymentFee = 0;
+
+
+        // Check booking information
+
+        if (!seats.length || !Number.isFinite(total)) {
+
+            alert("Your booking information is invalid. Please select your seats again.");
+
+            sessionStorage.removeItem("bookingDetails");
+
+            window.location.href = "eventDetails.html";
+
+            throw new Error("Invalid booking information.");
+
+        }
+
+
+        // 3. Format currency
+
+        function formatPrice(amount) {
+
+            return "৳" + Number(amount).toLocaleString("en-BD", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+        }
+
+
+        // 4. Display booking details
+
+        document.getElementById("eventName").textContent =
+            eventName;
+
+        document.getElementById("eventDate").textContent =
+            booking.eventDate || "Date not specified";
+
+        document.getElementById("ticketName").textContent =
+            ticketName;
+
+        document.getElementById("quantity").textContent =
+            quantity;
+
+
+        const seatContainer =
+            document.getElementById("selectedSeats");
+
+        seatContainer.innerHTML = "";
+
+
+        seats.forEach(seat => {
+
+            const badge = document.createElement("span");
+
+            badge.className =
+                "bg-[#587795]/10 text-[#587795] rounded px-3 py-1 text-xs font-medium";
+
+            badge.textContent = seat.id;
+
+            seatContainer.appendChild(badge);
+
+        });
+
+
+        // Price details
+
+        document.getElementById("ticketTotal").textContent =
+            formatPrice(ticketTotal);
+
+        document.getElementById("seatSurcharge").textContent =
+            formatPrice(seatSurcharge);
+
+        document.getElementById("serviceFee").textContent =
+            formatPrice(paymentFee);
+
+        document.getElementById("finalTotal").textContent =
+            formatPrice(total);
+
+
+        // Payment details
+
+        document.getElementById("paymentQuantity").textContent =
+            quantity;
+
+        document.getElementById("paymentSeatCount").textContent =
+            seats.length;
+
+        document.getElementById("paymentAmount").textContent =
+            formatPrice(total);
+
+        document.getElementById("buttonAmount").textContent =
+            formatPrice(total);
+
+
+        // 5. Select payment method
+
+        let paymentMethod = "bKash";
+
+
+        function selectPayment(selected) {
+
+            paymentMethod = selected.value;
+
+
+            // Reset all options
+
+            document.querySelectorAll(".payment-option").forEach(option => {
+
+                option.classList.remove(
+                    "active",
+                    "border-[#B18D58]",
+                    "bg-[#B18D58]/5"
+                );
+
+                option.classList.add("border-[#E8E7E3]");
+
+            });
+
+
+            // Highlight selected option
+
+            const selectedOption =
+                selected.closest(".payment-option");
+
+            selectedOption.classList.remove("border-[#E8E7E3]");
+
+            selectedOption.classList.add(
+                "active",
+                "border-[#B18D58]",
+                "bg-[#B18D58]/5"
+            );
+
+
+            // Update payment method display
+
+            document.getElementById("selectedMethod").textContent =
+                paymentMethod;
+
+        }
+
+
+        // 6. Display successful payment
+
+        function showSuccess(payment) {
+
+            document.getElementById("paymentContent")
+                .classList.add("hidden");
+
+            document.getElementById("successContent")
+                .classList.remove("hidden");
+
+
+            document.getElementById("bookingId").textContent =
+                payment.bookingId;
+
+            document.getElementById("successMethod").textContent =
+                payment.paymentMethod;
+
+            document.getElementById("successAmount").textContent =
+                formatPrice(payment.amount);
+
+
+            // Generate QR code
+
+            document.getElementById("qrcode").innerHTML = "";
+
+
+            if (typeof QRCode === "undefined") {
+
+                document.getElementById("qrcode").textContent =
+                    "QR code library could not be loaded.";
+
+                return;
+
+            }
+
+
+            new QRCode(
+
+                document.getElementById("qrcode"),
+
+                {
+
+                    text: JSON.stringify({
+
+                        bookingId: payment.bookingId,
+
+                        event: eventName,
+
+                        seats: seats.map(seat => seat.id),
+
+                        status: "SUCCESS"
+
+                    }),
+
+                    width: 150,
+
+                    height: 150,
+
+                    colorDark: "#302447",
+
+                    colorLight: "#FFFFFF",
+
+                    correctLevel: QRCode.CorrectLevel.H
+
+                }
+
+            );
+
+        }
+
+
+        // 7. Check whether this booking was already paid
+
+        const previousPayment = JSON.parse(
+            sessionStorage.getItem("paymentDetails") || "null"
+        );
+
+
+        const currentSeatIds = seats
+            .map(seat => seat.id)
+            .sort();
+
+
+        const previousSeatIds = previousPayment?.booking?.seats
+            ?.map(seat => seat.id)
+            .sort() || [];
+
+
+        const sameBooking =
+            previousPayment &&
+            previousPayment.status === "SUCCESS" &&
+            currentSeatIds.length === previousSeatIds.length &&
+            currentSeatIds.every((id, index) => id === previousSeatIds[index]);
+
+
+        if (sameBooking) {
+
+            // Show the existing successful payment instead of paying again
+
+            showSuccess(previousPayment);
+
+        }
+
+
+        // 8. Simulate payment
+
+        let paymentProcessing = false;
+
+
+        function makePayment() {
+
+            if (paymentProcessing) return;
+
+
+            if (!booking || !seats.length) {
+
+                alert("Invalid booking information.");
+
+                return;
+
+            }
+
+
+            // Check if this booking has already been paid
+
+            const savedPayment = JSON.parse(
+                sessionStorage.getItem("paymentDetails") || "null"
+            );
+
+
+            if (savedPayment?.status === "SUCCESS") {
+
+                const savedSeats = savedPayment.booking?.seats
+                    ?.map(seat => seat.id)
+                    .sort() || [];
+
+
+                const currentSeats = seats
+                    .map(seat => seat.id)
+                    .sort();
+
+
+                const alreadyPaid =
+                    savedSeats.length === currentSeats.length &&
+                    currentSeats.every((id, index) => id === savedSeats[index]);
+
+
+                if (alreadyPaid) {
+
+                    showSuccess(savedPayment);
+
+                    return;
+
+                }
+
+            }
+
+
+            paymentProcessing = true;
+
+
+            const payButton =
+                document.getElementById("payButton");
+
+
+            payButton.disabled = true;
+
+            payButton.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Processing...';
+
+
+            // Simulated payment delay
+
+            setTimeout(() => {
+
+                // Get the latest sold seats
+
+                let soldSeats = JSON.parse(
+                    localStorage.getItem("soldSeats") || "[]"
+                );
+
+
+                // Check whether any selected seat has already been purchased
+
+                const alreadySold = seats.some(seat =>
+                    soldSeats.includes(seat.id)
+                );
+
+
+                if (alreadySold) {
+
+                    alert("Sorry! One or more selected seats are no longer available. Please select different seats.");
+
+
+                    payButton.disabled = false;
+
+                    payButton.innerHTML =
+                        '<i class="fa-solid fa-lock mr-2"></i> Pay ' +
+                        formatPrice(total);
+
+
+                    paymentProcessing = false;
+
+                    return;
+
+                }
+
+
+                // Add newly purchased seats
+
+                const purchasedSeats = seats.map(
+                    seat => seat.id
+                );
+
+
+                soldSeats = [
+                    ...new Set([...soldSeats, ...purchasedSeats])
+                ];
+
+
+                // Save updated seat availability
+
+                localStorage.setItem(
+                    "soldSeats",
+                    JSON.stringify(soldSeats)
+                );
+
+
+                // Generate booking ID
+
+                const bookingId =
+                    "SG" + Date.now().toString().slice(-10);
+
+
+                // Payment information
+
+                const paymentDetails = {
+
+                    bookingId: bookingId,
+
+                    paymentMethod: paymentMethod,
+
+                    amount: total,
+
+                    status: "SUCCESS",
+
+                    paymentDate: new Date().toISOString(),
+
+                    booking: booking
+
+                };
+
+
+                // Save payment information
+
+                sessionStorage.setItem(
+                    "paymentDetails",
+                    JSON.stringify(paymentDetails)
+                );
+
+
+                // Show confirmation
+
+                showSuccess(paymentDetails);
+
+
+            }, 1500);
+
+        }
+
+
+        // Make inline HTML onclick functions available
+
+        window.selectPayment = selectPayment;
+
+        window.makePayment = makePayment;
+
+
+        // 9. Show an existing successful payment if this page is refreshed
+
+        if (sameBooking) {
+
+            showSuccess(previousPayment);
+
+        }
+
+    </script>
+
+</body>
+
+</html>

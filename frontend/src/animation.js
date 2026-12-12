@@ -216,25 +216,24 @@ function landingPageImage() {
 
     startAutoSlide();
 }
-//2.  Event details page
+// 2. Event details page
 function eventDetails() {
 
     let ticketPrice = 128;
     let ticketQuantity = 1;
+    let ticketName = "Early bird ticket (back area)";
 
     // 1. Event information tabs
     window.showTab = function (tabId, selectedButton) {
 
-        // Hide all tab contents
         document.querySelectorAll(".tab-content").forEach(tab => {
             tab.classList.add("hidden");
         });
 
-        // Show selected tab
         document.getElementById(tabId).classList.remove("hidden");
 
-        // Reset all tab buttons
         document.querySelectorAll(".info-tab").forEach(button => {
+
             button.classList.remove(
                 "text-[#587795]",
                 "font-semibold",
@@ -248,7 +247,6 @@ function eventDetails() {
             );
         });
 
-        // Highlight selected button
         selectedButton.classList.remove(
             "text-[#999999]",
             "font-medium",
@@ -276,11 +274,9 @@ function eventDetails() {
 
             date.classList.add("border-[#E8E7E3]");
 
-            // Remove previous check icon
             date.querySelector("i")?.remove();
         });
 
-        // Highlight selected date
         selected.classList.remove("border-[#E8E7E3]");
 
         selected.classList.add(
@@ -289,7 +285,6 @@ function eventDetails() {
             "text-[#B18D58]"
         );
 
-        // Add check icon
         selected.insertAdjacentHTML(
             "beforeend",
             '<i class="fa-solid fa-circle-check ml-1"></i>'
@@ -300,7 +295,6 @@ function eventDetails() {
     // 3. Select ticket
     window.selectTicket = function (selected, price) {
 
-        // Reset all ticket options
         document.querySelectorAll(".ticket-option").forEach(ticket => {
 
             ticket.classList.remove(
@@ -310,7 +304,6 @@ function eventDetails() {
 
             ticket.classList.add("border-[#E8E7E3]");
 
-            // Reset ticket icons
             const icon = ticket.querySelector(".ticket-icon");
 
             if (icon) {
@@ -336,7 +329,6 @@ function eventDetails() {
             "bg-[#B18D58]/5"
         );
 
-        // Update selected ticket icon
         const icon = selected.querySelector(".ticket-icon");
 
         if (icon) {
@@ -353,14 +345,12 @@ function eventDetails() {
             );
         }
 
-        // Update ticket price
+        // Save selected ticket information
         ticketPrice = price;
 
-        updateTotal();
+        ticketName = selected.querySelector("p").textContent.trim();
 
-        // Redirect to seat selection page
-        window.location.href =
-            `seat-selection.html?price=${ticketPrice}&quantity=${ticketQuantity}`;
+        updateTotal();
     };
 
 
@@ -369,7 +359,6 @@ function eventDetails() {
 
         ticketQuantity += amount;
 
-        // Minimum 1, maximum 6
         if (ticketQuantity < 1) {
             ticketQuantity = 1;
         }
@@ -378,8 +367,8 @@ function eventDetails() {
             ticketQuantity = 6;
         }
 
-        // Update quantity display
-        document.getElementById("quantity").textContent = ticketQuantity;
+        document.getElementById("quantity").textContent =
+            ticketQuantity;
 
         updateTotal();
     };
@@ -395,19 +384,20 @@ function eventDetails() {
     }
 
 
-    // 6. Purchase ticket
+    // 6. Book ticket and go to seat selection
     window.purchaseTicket = function () {
 
-        let total = ticketPrice * ticketQuantity;
+        const params = new URLSearchParams({
+            ticket: ticketName,
+            price: ticketPrice,
+            quantity: ticketQuantity
+        });
 
-        alert(
-            "Ticket Price: ৳" + ticketPrice +
-            "\nQuantity: " + ticketQuantity +
-            "\nTotal: ৳" + total.toFixed(2)
-        );
+        window.location.href =
+            "seat-selection.html?" + params.toString();
     };
 
 
-    // Initial total price
+    // Initial total
     updateTotal();
 }
