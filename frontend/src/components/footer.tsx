@@ -10,7 +10,7 @@ function footer() {
                     {/* Logo */}
                     <div className="flex items-center gap-3">
                         <img
-                            src="/public/assets/img/Icon-11.png"
+                            src="/assets/img/Icon-11.png"
                             alt="ShiGuang logo"
                             className="w-10 h-10 object-contain"
                         />

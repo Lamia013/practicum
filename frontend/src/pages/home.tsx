@@ -24,11 +24,11 @@ function Home() {
     const [categoryEvents, setCategoryEvents] = useState<Event[]>([]);
     const [categoryLoading, setCategoryLoading] = useState(false);
     const images = [
-        "/public/assets/a1.jpg",
-        "/public/assets/a2.png",
-        "/public/assets/a3.png",
-        "/public/assets/a4.png",
-        "/public/assets/a5.jpg"
+        "/assets/a1.jpg",
+        "/assets/a2.png",
+        "/assets/a3.png",
+        "/assets/a4.png",
+        "/assets/a5.jpg"
     ];
 
     const [currentSlide, setCurrentSlide] = useState(0);
