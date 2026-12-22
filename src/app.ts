@@ -1,15 +1,23 @@
-import express from "express";
-import type { Application, Request, Response } from "express";
+import express, { type Application, type Request, type Response } from "express";
+import cors from "cors";
+import authRoutes from "./routes/authRoutes.js";
 
 const app: Application = express();
+
+app.use(express.json());
+app.use(cors());
+app.use("/api/auth", authRoutes);
 
 app.get("/", (req: Request, res: Response) => {
     res.send("Hello World");
 });
 
-app.use(express.json());
-
-import cors from "cors";
-app.use(cors());
+// Test API
+app.get("/api/health", (req: Request, res: Response) => {
+    res.json({
+        success: true,
+        message: "Backend connected successfully!"
+    });
+});
 
 export default app;
