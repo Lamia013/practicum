@@ -94,7 +94,7 @@ const eventSchema = new Schema<IEvent>(
 
         image: {
             type: String,
-            default: "/src/assets/event pics/e2.webp"
+            default: "/public/assets/event pics/e2.webp"
         },
 
         eventDate: {
