@@ -1,15 +1,49 @@
+
 import mongoose, { Schema, Document } from "mongoose";
+
+interface ITicketType {
+    name: string;
+    price: number;
+    quantity: number;
+}
 
 export interface IEvent extends Document {
     title: string;
     venue: string;
+    location: string;
     category: string;
     tags: string[];
     description: string;
+    image: string;
+    eventDate: Date;
     totalSeats: number;
+    ticketTypes: ITicketType[];
     organization: mongoose.Types.ObjectId;
     managedBy?: mongoose.Types.ObjectId;
 }
+
+const ticketTypeSchema = new Schema<ITicketType>(
+    {
+        name: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        price: {
+            type: Number,
+            required: true,
+            min: 0
+        },
+
+        quantity: {
+            type: Number,
+            required: true,
+            min: 1
+        }
+    },
+    { _id: true }
+);
 
 const eventSchema = new Schema<IEvent>(
     {
@@ -25,9 +59,27 @@ const eventSchema = new Schema<IEvent>(
             trim: true
         },
 
+        location: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
         category: {
             type: String,
-            required: true
+            required: true,
+            enum: [
+                "Exhibition",
+                "Technology",
+                "Academic",
+                "Cultural",
+                "Children",
+                "Anime",
+                "Concert",
+                "Drama",
+                "Sports",
+                "Other"
+            ]
         },
 
         tags: {
@@ -40,20 +92,37 @@ const eventSchema = new Schema<IEvent>(
             required: true
         },
 
+        image: {
+            type: String,
+            default: "/src/assets/event pics/e2.webp"
+        },
+
+        eventDate: {
+            type: Date,
+            required: true
+        },
+
         totalSeats: {
             type: Number,
             required: true,
             min: 1
         },
 
-        // Organization that creates the event
+        ticketTypes: {
+            type: [ticketTypeSchema],
+            required: true,
+            validate: {
+                validator: (types: ITicketType[]) => types.length > 0,
+                message: "At least one ticket type is required."
+            }
+        },
+
         organization: {
             type: Schema.Types.ObjectId,
             ref: "Organization",
             required: true
         },
 
-        // Admin who manages the event
         managedBy: {
             type: Schema.Types.ObjectId,
             ref: "Admin"

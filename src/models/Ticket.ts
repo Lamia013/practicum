@@ -1,3 +1,4 @@
+
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface ITicket extends Document {
@@ -5,6 +6,9 @@ export interface ITicket extends Document {
     event: mongoose.Types.ObjectId;
     organization: mongoose.Types.ObjectId;
     overseenBy?: mongoose.Types.ObjectId;
+    ticketType: string;
+    price: number;
+    qrCode: string;
     status: string;
     date: Date;
 }
@@ -32,6 +36,23 @@ const ticketSchema = new Schema<ITicket>(
         overseenBy: {
             type: Schema.Types.ObjectId,
             ref: "Admin"
+        },
+
+        ticketType: {
+            type: String,
+            required: true
+        },
+
+        price: {
+            type: Number,
+            required: true,
+            min: 0
+        },
+
+        qrCode: {
+            type: String,
+            required: true,
+            unique: true
         },
 
         status: {
