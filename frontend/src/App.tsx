@@ -9,11 +9,12 @@ import Profile from "./pages/profile";
 import Authentication from "./pages/authentication";
 import EventDetails from "./components/eventDetails";
 import SeatSelection from "./components/seatSelection";
+import Payment from "./pages/payment";
+import PaymentResult from "./pages/PaymentResult";
 
 function App() {
     return (
         <BrowserRouter>
-
             <Navbar />
 
             <Routes>
@@ -23,13 +24,22 @@ function App() {
                 <Route path="/venue" element={<Venue />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/about" element={<About />} />
+
                 <Route
                     path="/seat-selection"
                     element={<SeatSelection />}
                 />
+
+                <Route path="/payment" element={<Payment />} />
+                <Route path="/payment/result" element={<PaymentResult />} />
+
                 <Route path="/profile" element={<Profile />} />
-                <Route path="/authentication" element={<Authentication />} />
+                <Route
+                    path="/authentication"
+                    element={<Authentication />}
+                />
             </Routes>
+
             <div className="fixed bottom-4 right-4 z-50 rounded-lg bg-white border border-gray-200 shadow-lg px-4 py-3">
                 {localStorage.getItem("token") ? (
                     <p className="text-green-600 font-semibold">
@@ -41,36 +51,10 @@ function App() {
                     </p>
                 )}
             </div>
-            <Footer />
 
+            <Footer />
         </BrowserRouter>
     );
 }
 
 export default App;
-
-
-// import { BrowserRouter, Routes, Route } from "react-router-dom";
-
-// import Navbar from "./components/navbar";
-// import Footer from "./components/footer";
-// import Home from "./pages/home";
-// import Profile from "./pages/profile";
-
-// function App() {
-//     return (
-//         <BrowserRouter>
-//             <Navbar />
-
-//             <Routes>
-//                 <Route path="/" element={<Home />} />
-//                 <Route path="/events" element={<Home />} />
-//                 <Route path="/profile" element={<Profile />} />
-//             </Routes>
-
-//             <Footer />
-//         </BrowserRouter>
-//     );
-// }
-
-// export default App;
