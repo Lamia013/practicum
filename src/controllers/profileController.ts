@@ -2,11 +2,11 @@
 import { Response } from "express";
 import mongoose from "mongoose";
 
-import User from "../models/User";
-import Ticket from "../models/Ticket";
-import Payment from "../models/Payment";
+import User from "../models/User.js";
+import Ticket from "../models/Ticket.js";
+import Payment from "../models/Payment.js";
 
-import { AuthRequest } from "../middleware/authMiddleware";
+import { AuthRequest } from "../middleware/authMiddleware.js";
 
 
 // ================= GET PROFILE =================
@@ -81,7 +81,13 @@ export const getMyTickets = async (
 ) => {
     try {
         const user = await User.findById(req.userId)
-            .populate("bookedTickets");
+            .populate({
+                path: "bookedTickets",
+                populate: {
+                    path: "event",
+                    select: "title image eventDate venue"
+                }
+            });
 
         if (!user) {
             return res.status(404).json({
@@ -130,26 +136,33 @@ export const getMyPayments = async (
 
 
 // ================= UPDATE PROFILE =================
-
-export const updateProfile = async (
-    req: AuthRequest,
-    res: Response
-) => {
+export const updateProfile = async (req: AuthRequest, res: Response) => {
     try {
-        const { firstName, lastName, phoneNumbers } = req.body;
+        const { firstName, lastName, email, phoneNumbers } = req.body;
 
-        const user = await User.findByIdAndUpdate(
-            req.userId,
-            {
-                firstName,
-                lastName,
-                phoneNumbers
-            },
-            {
-                new: true,
-                runValidators: true
-            }
-        ).select("-password");
+        if (!firstName?.trim() || !lastName?.trim() || !email?.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "First name, last name, and email are required."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Check whether another account already uses this email
+        const existingUser = await User.findOne({
+            email: normalizedEmail,
+            _id: { $ne: req.userId }
+        });
+
+        if (existingUser) {
+            return res.status(409).json({
+                success: false,
+                message: "This email address is already in use."
+            });
+        }
+
+        const user = await User.findById(req.userId);
 
         if (!user) {
             return res.status(404).json({
@@ -158,16 +171,27 @@ export const updateProfile = async (
             });
         }
 
+        user.firstName = firstName.trim();
+        user.lastName = lastName.trim();
+        user.email = normalizedEmail;
+        user.phoneNumbers = Array.isArray(phoneNumbers)
+            ? phoneNumbers
+            : [];
+
+        await user.save();
+
         return res.status(200).json({
             success: true,
             message: "Profile updated successfully.",
-            user
+            user: await User.findById(req.userId).select("-password")
         });
 
     } catch (error) {
+        console.error("Profile update error:", error);
+
         return res.status(500).json({
             success: false,
-            message: "Failed to update profile."
+            message: "Could not update profile."
         });
     }
 };

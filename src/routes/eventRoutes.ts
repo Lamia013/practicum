@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from "express";
 import Event from "../models/Event.js";
+import { searchEvents } from "../controllers/eventController.js";
 
 const router = express.Router();
 
@@ -76,6 +77,7 @@ router.get("/category/:category", async (req: Request, res: Response) => {
         });
     }
 });
+
 // Get all available categories
 router.get("/categories", async (_req: Request, res: Response) => {
     try {
@@ -92,6 +94,33 @@ router.get("/categories", async (_req: Request, res: Response) => {
         return res.status(500).json({
             success: false,
             message: "Failed to fetch categories."
+        });
+    }
+});
+
+router.get("/search", searchEvents);
+
+// Get event by ID
+router.get("/:id", async (req: Request, res: Response) => {
+    try {
+        const event = await Event.findById(req.params.id);
+
+        if (!event) {
+            return res.status(404).json({
+                success: false,
+                message: "Event not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            event
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch event"
         });
     }
 });

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import EventCategory from "../components/eventCategory";
+import EventCard from "../components/eventCard";
 interface Event {
     _id: string;
     title: string;
@@ -72,6 +73,7 @@ function Home() {
         }, 4000);
 
         return () => clearInterval(timer);
+
     }, []);
     const [favorites, setFavorites] = useState<string[]>([]);
 
@@ -127,6 +129,12 @@ function Home() {
         } finally {
             setCategoryLoading(false);
         }
+    };
+    const handleBackToHome = () => {
+        setSelectedCategory("");
+        setCategoryEvents([]);
+        setCategoryLoading(false);
+        setError("");
     };
 
     return (
@@ -238,8 +246,10 @@ function Home() {
             </div>
 
             {/* Category navbar */}
-            <div className="bg-[#fffdfd] border border-gray-200 rounded-lg flex mx-auto w-11/12 mt-8 justify-between font-semibold text-sm overflow-x-auto">
-
+            <div
+                id="categories"
+                className="bg-[#fffdfd] border border-gray-200 rounded-lg flex mx-auto w-11/12 mt-8 justify-between font-semibold text-sm overflow-x-auto"
+            >
                 {[
                     { name: "Exhibition", icon: "fa-image" },
                     { name: "Technology", icon: "fa-microchip" },
@@ -267,38 +277,39 @@ function Home() {
 
             </div>
             {selectedCategory && (
-                <div className="mt-8 w-11/12 mx-auto" id="selected-category">
+                <div className="mx-auto w-11/12 mt-8">
 
+                    {/* Category heading and Go Back button */}
                     <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-2xl font-semibold text-[#302447]">
+
+                        <h2 className="text-2xl font-bold text-[#4D4D4D]">
                             {selectedCategory} Events
                         </h2>
 
                         <button
-                            onClick={() => setSelectedCategory("")}
-                            className="text-sm text-[#587795] hover:text-[#B18D58]"
+                            type="button"
+                            onClick={handleBackToHome}
+                            className="text-sm font-semibold text-[#587795] hover:text-[#B18D58] transition cursor-pointer"
                         >
-                            Back to Home
+                            <i className="fa-solid fa-arrow-left mr-2"></i>
+                            Go Back
                         </button>
+
                     </div>
 
-                    {categoryLoading && (
-                        <p className="text-center py-10 text-gray-500">
-                            Loading events...
-                        </p>
-                    )}
-
-                    {!categoryLoading && categoryEvents.length === 0 && (
-                        <p className="text-center py-10 text-gray-500">
-                            No events found in this category.
-                        </p>
-                    )}
-
-                    {!categoryLoading && categoryEvents.length > 0 && (
-                        <EventCategory
-                            category={selectedCategory}
-                            events={categoryEvents}
-                        />
+                    {categoryLoading ? (
+                        <p>Loading events...</p>
+                    ) : categoryEvents.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            {categoryEvents.map((event) => (
+                                <EventCard
+                                    key={event._id}
+                                    event={event}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <p>No events found in this category.</p>
                     )}
 
                 </div>
@@ -328,6 +339,7 @@ function Home() {
                                 key={category}
                                 category={category}
                                 events={categoryEvents}
+                                onViewAll={handleCategoryClick}
                             />
                         );
                     })}

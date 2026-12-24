@@ -15,9 +15,14 @@ interface Event {
 interface EventCategoryProps {
     category: string;
     events: Event[];
+    onViewAll: (category: string) => void;
 }
 
-function EventCategory({ category, events }: EventCategoryProps) {
+function EventCategory({
+    category,
+    events,
+    onViewAll
+}: EventCategoryProps) {
 
     if (events.length === 0) return null;
 
@@ -30,12 +35,13 @@ function EventCategory({ category, events }: EventCategoryProps) {
                     {category}
                 </h2>
 
-                <a
-                    href={`/events?category=${encodeURIComponent(category)}`}
-                    className="text-sm text-[#9b9b9b] font-semibold cursor-pointer"
+                <button
+                    type="button"
+                    onClick={() => onViewAll(category)}
+                    className="text-sm text-[#9b9b9b] font-semibold cursor-pointer hover:text-[#587795]"
                 >
                     View all
-                </a>
+                </button>
 
             </div>
 
@@ -45,7 +51,7 @@ function EventCategory({ category, events }: EventCategoryProps) {
 
                 <div className="ml-2 grid grid-cols-3 px-2 gap-2">
 
-                    {events.slice(1, 7).map((event) => (
+                    {events.slice(1, 7).map(event => (
                         <EventCard
                             key={event._id}
                             event={event}
@@ -55,7 +61,6 @@ function EventCategory({ category, events }: EventCategoryProps) {
                 </div>
 
             </div>
-
         </div>
     );
 }

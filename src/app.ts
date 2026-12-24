@@ -2,19 +2,19 @@ import express, { type Application, type Request, type Response } from "express"
 import cors from "cors";
 import authRoutes from "./routes/authRoutes.js";
 import eventRoutes from "./routes/eventRoutes.js";
-import Profile from "../frontend/src/pages/profile.js";
 import profileRoutes from "./routes/profileRoutes.js";
-import ProtectedRoute from "./routes/eventRoutes.js";
-
+import seatRoutes from "./routes/seatRoutes.js";
 
 const app: Application = express();
 
 app.use(express.json());
 app.use(cors());
+
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/profile", profileRoutes);
-app.use("/api/profile", profileRoutes);
+app.use("/api/seats", seatRoutes);
+
 app.get("/", (req: Request, res: Response) => {
     res.send("Hello World");
 });

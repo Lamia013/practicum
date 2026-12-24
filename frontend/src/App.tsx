@@ -7,6 +7,8 @@ import Footer from "./components/footer";
 import Home from "./pages/home";
 import Profile from "./pages/profile";
 import Authentication from "./pages/authentication";
+import EventDetails from "./components/eventDetails";
+import SeatSelection from "./components/seatSelection";
 
 function App() {
     return (
@@ -17,11 +19,14 @@ function App() {
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/events" element={<Home />} />
-
+                <Route path="/event/:id" element={<EventDetails />} />
                 <Route path="/venue" element={<Venue />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/about" element={<About />} />
-
+                <Route
+                    path="/seat-selection"
+                    element={<SeatSelection />}
+                />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/authentication" element={<Authentication />} />
             </Routes>

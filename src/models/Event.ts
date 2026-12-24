@@ -1,8 +1,8 @@
-
 import mongoose, { Schema, Document } from "mongoose";
+import { TICKET_TYPES, type TicketTypeName } from "./Ticket.js";
 
 interface ITicketType {
-    name: string;
+    name: TicketTypeName;
     price: number;
     quantity: number;
 }
@@ -27,7 +27,8 @@ const ticketTypeSchema = new Schema<ITicketType>(
         name: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
+            enum: TICKET_TYPES
         },
 
         price: {

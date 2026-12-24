@@ -1,10 +1,26 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+
+interface Event {
+    _id: string;
+    title: string;
+    venue: string;
+    location: string;
+    image: string;
+    eventDate: string;
+}
 
 function Navbar() {
+    const navigate = useNavigate();
+
     const [isLoggedIn, setIsLoggedIn] = useState(
         !!localStorage.getItem("token")
     );
+
+    const [search, setSearch] = useState("");
+    const [results, setResults] = useState<Event[]>([]);
+    const [searchLoading, setSearchLoading] = useState(false);
+    const [showResults, setShowResults] = useState(false);
 
     useEffect(() => {
         const checkLogin = () => {
@@ -17,6 +33,54 @@ function Navbar() {
             window.removeEventListener("authChanged", checkLogin);
         };
     }, []);
+
+    // Backend search with debounce
+    useEffect(() => {
+        if (!search.trim()) {
+            setResults([]);
+            setShowResults(false);
+            setSearchLoading(false);
+            return;
+        }
+
+        const timer = setTimeout(async () => {
+            try {
+                setSearchLoading(true);
+
+                const response = await fetch(
+                    `${import.meta.env.VITE_API_URL}/api/events/search?q=${encodeURIComponent(search.trim())}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                setResults(data.events || []);
+                setShowResults(true);
+
+            } catch (error) {
+                console.error("Search failed:", error);
+                setResults([]);
+
+            } finally {
+                setSearchLoading(false);
+            }
+        }, 400);
+
+        return () => clearTimeout(timer);
+
+    }, [search]);
+
+    const handleSearch = () => {
+        if (!search.trim()) return;
+
+        setShowResults(false);
+
+        navigate(`/events?search=${encodeURIComponent(search.trim())}`);
+    };
+
     const navClass = ({ isActive }: { isActive: boolean }) =>
         `relative pb-2 cursor-pointer transition-colors duration-300
         after:content-[''] after:absolute after:bottom-0 after:left-0
@@ -46,9 +110,27 @@ function Navbar() {
                             Home
                         </NavLink>
 
-                        <NavLink to="/events" className={navClass}>
+                        <Link
+                            to="/#categories"
+                            onClick={(e) => {
+                                e.preventDefault();
+
+                                if (window.location.pathname === "/") {
+                                    document.getElementById("categories")?.scrollIntoView({
+                                        behavior: "smooth",
+                                        block: "start"
+                                    });
+                                } else {
+                                    navigate("/#categories");
+                                }
+                            }}
+                            className="relative pb-2 cursor-pointer text-[#424B56] hover:text-[#587795] transition-colors duration-300
+    after:content-[''] after:absolute after:bottom-0 after:left-0
+    after:h-[2px] after:bg-[#B18D58] after:w-0
+    after:transition-all after:duration-500 hover:after:w-full"
+                        >
                             Events
-                        </NavLink>
+                        </Link>
 
                         <NavLink to="/venue" className={navClass}>
                             Venue
@@ -65,13 +147,94 @@ function Navbar() {
                     </div>
 
                     {/* SEARCH */}
-                    <div className="flex items-center bg-[#F5F5F2] border border-[#E8E7E3] rounded-full px-4 py-2">
-                        <i className="fa-solid fa-magnifying-glass text-[#81788e]"></i>
-                        <input
-                            type="text"
-                            placeholder="Search events..."
-                            className="bg-transparent outline-none ml-2 w-32 text-sm"
-                        />
+                    <div className="relative">
+
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSearch();
+                            }}
+                            className="flex items-center bg-[#F5F5F2] border border-[#E8E7E3] rounded-full px-4 py-2"
+                        >
+                            <button type="submit">
+                                <i className="fa-solid fa-magnifying-glass text-[#81788e]"></i>
+                            </button>
+
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                onFocus={() => {
+                                    if (search.trim()) setShowResults(true);
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Escape") {
+                                        setShowResults(false);
+                                    }
+                                }}
+                                placeholder="Search events..."
+                                className="bg-transparent outline-none ml-2 w-32 sm:w-40 text-sm"
+                            />
+                        </form>
+
+                        {/* SEARCH RESULTS DROPDOWN */}
+                        {showResults && search.trim() && (
+                            <div className="absolute top-full mt-2 right-0 w-72 sm:w-80 bg-white border border-[#E8E7E3] rounded-xl shadow-lg z-50 overflow-hidden">
+
+                                {searchLoading && (
+                                    <p className="p-4 text-sm text-[#81788e]">
+                                        Searching events...
+                                    </p>
+                                )}
+
+                                {!searchLoading && results.length === 0 && (
+                                    <p className="p-4 text-sm text-[#81788e]">
+                                        No events found.
+                                    </p>
+                                )}
+
+                                {!searchLoading && results.map((event) => (
+                                    <button
+                                        key={event._id}
+                                        type="button"
+                                        onClick={() => {
+                                            setShowResults(false);
+                                            setSearch("");
+                                            navigate(`/event/${event._id}`);
+                                        }}
+                                        className="w-full flex items-center gap-3 p-3 text-left hover:bg-[#F5F5F2] transition"
+                                    >
+                                        <img
+                                            src={event.image}
+                                            alt={event.title}
+                                            className="w-12 h-12 rounded-lg object-cover"
+                                        />
+
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-semibold text-[#302b43] truncate">
+                                                {event.title}
+                                            </p>
+
+                                            <p className="text-xs text-[#81788e] truncate">
+                                                {event.venue}, {event.location}
+                                            </p>
+                                        </div>
+                                    </button>
+                                ))}
+
+                                {!searchLoading && results.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={handleSearch}
+                                        className="w-full text-center text-sm text-[#587795] hover:bg-[#F5F5F2] p-3 border-t border-[#E8E7E3]"
+                                    >
+                                        View all search results
+                                    </button>
+                                )}
+
+                            </div>
+                        )}
+
                     </div>
 
                     {/* USER LINKS */}
@@ -102,6 +265,8 @@ function Navbar() {
         </div>
     );
 }
+
+export default Navbar;
 
 
 // ================= VENUE =================
@@ -301,5 +466,3 @@ export function About() {
         </div>
     );
 }
-
-export default Navbar;

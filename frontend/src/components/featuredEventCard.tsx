@@ -1,8 +1,10 @@
-function featuredEventCard({ event }) {
+import { Link } from "react-router-dom";
+
+function FeaturedEventCard({ event }) {
     return (
         <div className="w-full relative">
+            <Link to={`/event/${event._id}`}>
 
-            <a href={`/events/${event._id}`}>
                 <img
                     src={event.image}
                     alt={event.title}
@@ -22,7 +24,8 @@ function featuredEventCard({ event }) {
                     </p>
 
                 </div>
-            </a>
+
+            </Link>
 
             <button
                 onClick={() => console.log("Favorite:", event._id)}
@@ -35,4 +38,4 @@ function featuredEventCard({ event }) {
     );
 }
 
-export default featuredEventCard;
+export default FeaturedEventCard;

@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import {
     getMyProfile,
     updateMyProfile,
-    getMyBookings,
+    getMyTickets,
     getMyPayments,
-} from "../../../src/services/profileService";
+} from "../services/profileService";
 
 interface ProfileData {
     firstName: string;
@@ -61,26 +61,31 @@ function Profile() {
 
     useEffect(() => {
         async function loadDashboard() {
+            // Load personal information
             try {
-                const [userData, bookingData, paymentData] =
-                    await Promise.all([
-                        getMyProfile(),
-                        getMyBookings(),
-                        getMyPayments(),
-                    ]);
-
+                const userData = await getMyProfile();
                 setProfile(userData.user);
-                setBookings(bookingData.bookings);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : "Failed to load profile.");
+            }
+
+            // Load tickets separately
+            try {
+                const bookingData = await getMyTickets();
+                setBookings(bookingData.tickets);
+            } catch (err) {
+                console.error("Ticket loading error:", err);
+            }
+
+            // Load payments separately
+            try {
+                const paymentData = await getMyPayments();
                 setPayments(paymentData.payments);
             } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : "Failed to load dashboard."
-                );
-            } finally {
-                setLoading(false);
+                console.error("Payment loading error:", err);
             }
+
+            setLoading(false);
         }
 
         loadDashboard();
@@ -110,9 +115,19 @@ function Profile() {
             setSaving(true);
             setError("");
 
-            const result = await updateMyProfile(profile);
+            const result = await updateMyProfile({
+                firstName: profile.firstName,
+                lastName: profile.lastName,
+                email: profile.email,
+                phoneNumbers: (profile.phone || "").trim()
+                    ? [(profile.phone || "").trim()]
+                    : []
+            });
 
-            setProfile(result.user);
+            setProfile({
+                ...result.user,
+                phone: result.user.phoneNumbers?.[0] || ""
+            });
             setEditing(false);
 
             alert("Profile updated successfully.");
@@ -225,11 +240,10 @@ function Profile() {
                                         setEditing(false);
                                         setError("");
                                     }}
-                                    className={`w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left transition ${
-                                        activeTab === tab.id
-                                            ? "bg-[#587795]/10 text-[#587795]"
-                                            : "hover:bg-[#F5F5F2]"
-                                    }`}
+                                    className={`w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left transition ${activeTab === tab.id
+                                        ? "bg-[#587795]/10 text-[#587795]"
+                                        : "hover:bg-[#F5F5F2]"
+                                        }`}
                                 >
                                     <i className={`${tab.icon} w-4`}></i>
                                     {tab.label}

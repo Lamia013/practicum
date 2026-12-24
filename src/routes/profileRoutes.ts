@@ -1,4 +1,3 @@
-
 import express from "express";
 import {
     getProfile,
@@ -6,9 +5,9 @@ import {
     getMyTickets,
     getMyPayments,
     updateProfile
-} from "../controllers/profileController";
+} from "../controllers/profileController.js";
 
-import authMiddleware from "../middleware/authMiddleware";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
