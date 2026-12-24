@@ -253,11 +253,13 @@ function Navbar() {
                             Favorites
                         </Link>
 
-                        <Link to="/tickets" className="hover:text-[#587795]">
-                            <i className="fa-solid fa-ticket mr-1"></i>
+                        <Link
+                            to="/profile?tab=bookings"
+                            className="hover:text-[#587795]"
+                        >
+                            <i className="fa-solid fa-ticket mr-1" />
                             Tickets
                         </Link>
-
                     </div>
 
                 </div>

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import eventPoster from "../assets/event pics/e2.webp";
@@ -33,7 +32,7 @@ interface CheckoutState {
     ticketPrice: number;
     quantity: number;
     ticketTotal: number;
-    seats: SelectedSeat[];
+    seats?: SelectedSeat[];
     seatSurcharge: number;
     total: number;
 }
@@ -45,11 +44,11 @@ interface PaymentResponse {
     tranId?: string;
 }
 
-function Payment() {
-    const API = (
-        import.meta.env.VITE_API_URL || "http://localhost:5000"
-    ).replace(/\/+$/, "");
+const API = (
+    import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
 
+function Payment() {
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -58,12 +57,12 @@ function Payment() {
     const [processing, setProcessing] = useState(false);
     const [error, setError] = useState("");
 
-    // Protect the page if opened without selecting seats.
     if (
         !booking?.event?._id ||
         !booking?.ticket?.name ||
-        !Array.isArray(booking.seats) ||
-        booking.seats.length === 0
+        !Number.isInteger(booking.quantity) ||
+        booking.quantity < 1 ||
+        booking.quantity > 10
     ) {
         return (
             <div className="w-11/12 mx-auto py-20 text-center">
@@ -74,7 +73,7 @@ function Payment() {
                 </h2>
 
                 <p className="text-sm text-[#777777] mt-2 mb-5">
-                    Please select your tickets and seats first.
+                    Please select your tickets first.
                 </p>
 
                 <button
@@ -87,22 +86,22 @@ function Payment() {
         );
     }
 
-    const { event, ticket, seats } = booking;
+    const { event, ticket } = booking;
+    const seats = Array.isArray(booking.seats) ? booking.seats : [];
 
-    // Calculate displayed prices from the selected ticket and seat IDs.
-    // The backend independently calculates and verifies the final amount.
-    const quantity = seats.length;
+    // Assigned-seat bookings use the number of selected seats.
+    // General-admission bookings use the selected ticket quantity.
+    const hasAssignedSeats = seats.length > 0;
+    const quantity = hasAssignedSeats ? seats.length : booking.quantity;
 
     const ticketTotal = ticket.price * quantity;
 
     const seatSurcharge = seats.reduce((total, seat) => {
         const row = seat.id.charAt(0).toUpperCase();
-
         return total + ("ABCD".includes(row) ? 400 : 300);
     }, 0);
 
     const serviceFee = 0;
-
     const total = ticketTotal + seatSurcharge + serviceFee;
 
     const formatPrice = (amount: number) => {
@@ -125,7 +124,6 @@ function Payment() {
         });
     };
 
-    // Start actual SSLCommerz checkout.
     const makePayment = async () => {
         if (processing) return;
 
@@ -138,12 +136,19 @@ function Payment() {
             return;
         }
 
-        if (seats.length !== booking.quantity) {
-            setError("Your seat selection is incomplete. Please select your seats again.");
+        if (
+            !Number.isInteger(quantity) ||
+            quantity < 1 ||
+            quantity > 10
+        ) {
+            setError("Please select between 1 and 10 tickets.");
             return;
         }
 
-        if (new Set(seats.map(seat => seat.id)).size !== seats.length) {
+        if (
+            hasAssignedSeats &&
+            new Set(seats.map(seat => seat.id)).size !== seats.length
+        ) {
             setError("Duplicate seats were detected. Please select your seats again.");
             return;
         }
@@ -160,6 +165,7 @@ function Payment() {
                 body: JSON.stringify({
                     eventId: event._id,
                     ticketType: ticket.name,
+                    quantity,
                     seats: seats.map(seat => seat.id)
                 })
             });
@@ -176,7 +182,6 @@ function Payment() {
                 throw new Error("SSLCommerz did not return a checkout URL.");
             }
 
-            // Redirect to the actual SSLCommerz hosted checkout.
             window.location.assign(data.gatewayUrl);
 
         } catch (err) {
@@ -203,7 +208,7 @@ function Payment() {
                     className="text-sm text-[#777777] hover:text-[#587795] transition-colors"
                 >
                     <i className="fa-solid fa-arrow-left mr-1" />
-                    Back to seat selection
+                    Back to ticket selection
                 </button>
 
                 <div className="mt-5">
@@ -297,19 +302,25 @@ function Payment() {
 
                                 <div>
                                     <p className="text-[10px] text-[#999999] mb-2">
-                                        SELECTED SEATS
+                                        {hasAssignedSeats ? "SELECTED SEATS" : "ADMISSION TYPE"}
                                     </p>
 
-                                    <div className="flex flex-wrap gap-2">
-                                        {seats.map(seat => (
-                                            <span
-                                                key={seat.id}
-                                                className="bg-[#587795]/10 text-[#587795] rounded px-3 py-1 text-xs font-medium"
-                                            >
-                                                {seat.id}
-                                            </span>
-                                        ))}
-                                    </div>
+                                    {hasAssignedSeats ? (
+                                        <div className="flex flex-wrap gap-2">
+                                            {seats.map(seat => (
+                                                <span
+                                                    key={seat.id}
+                                                    className="bg-[#587795]/10 text-[#587795] rounded px-3 py-1 text-xs font-medium"
+                                                >
+                                                    {seat.id}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <span className="inline-block bg-[#F5F5F2] text-[#777777] rounded px-3 py-1 text-xs">
+                                            General admission
+                                        </span>
+                                    )}
                                 </div>
                             </div>
 
@@ -318,7 +329,7 @@ function Payment() {
 
                                 <div className="flex justify-between items-center">
                                     <p className="text-xs text-[#777777]">
-                                        Ticket price
+                                        Ticket price ({quantity} × {formatPrice(ticket.price)})
                                     </p>
 
                                     <p className="text-sm text-[#424B56]">
@@ -383,9 +394,7 @@ function Payment() {
 
                                 {/* BKASH */}
                                 <div className="border border-[#E8E7E3] rounded-lg p-3 flex items-center justify-between">
-
                                     <div className="flex items-center gap-3">
-
                                         <div className="w-9 h-9 rounded-lg bg-[#E2136E]/10 flex items-center justify-center">
                                             <i className="fa-solid fa-wallet text-[#E2136E]" />
                                         </div>
@@ -394,7 +403,6 @@ function Payment() {
                                             <p className="text-sm font-medium text-[#302447]">
                                                 bKash
                                             </p>
-
                                             <p className="text-[10px] text-[#999999]">
                                                 Mobile banking
                                             </p>
@@ -406,9 +414,7 @@ function Payment() {
 
                                 {/* NAGAD */}
                                 <div className="border border-[#E8E7E3] rounded-lg p-3 flex items-center justify-between">
-
                                     <div className="flex items-center gap-3">
-
                                         <div className="w-9 h-9 rounded-lg bg-[#F7941D]/10 flex items-center justify-center">
                                             <i className="fa-solid fa-mobile-screen text-[#F7941D]" />
                                         </div>
@@ -417,7 +423,6 @@ function Payment() {
                                             <p className="text-sm font-medium text-[#302447]">
                                                 Nagad
                                             </p>
-
                                             <p className="text-[10px] text-[#999999]">
                                                 Mobile banking
                                             </p>
@@ -429,9 +434,7 @@ function Payment() {
 
                                 {/* CARD */}
                                 <div className="border border-[#E8E7E3] rounded-lg p-3 flex items-center justify-between">
-
                                     <div className="flex items-center gap-3">
-
                                         <div className="w-9 h-9 rounded-lg bg-[#587795]/10 flex items-center justify-center">
                                             <i className="fa-solid fa-credit-card text-[#587795]" />
                                         </div>
@@ -440,7 +443,6 @@ function Payment() {
                                             <p className="text-sm font-medium text-[#302447]">
                                                 Credit / Debit Card
                                             </p>
-
                                             <p className="text-[10px] text-[#999999]">
                                                 Visa / Mastercard
                                             </p>
@@ -504,18 +506,17 @@ function Payment() {
 
                                 <div className="flex justify-between text-xs">
                                     <span className="text-[#999999]">
-                                        Selected seats
+                                        {hasAssignedSeats ? "Selected seats" : "Admission"}
                                     </span>
 
                                     <span className="font-medium text-[#302447]">
-                                        {seats.length}
+                                        {hasAssignedSeats ? seats.length : "General"}
                                     </span>
                                 </div>
 
                             </div>
 
                             <div className="border-t border-[#E8E7E3] mt-5 pt-5">
-
                                 <div className="flex justify-between items-center">
                                     <span className="text-sm font-semibold text-[#302447]">
                                         Amount to pay
@@ -525,7 +526,6 @@ function Payment() {
                                         {formatPrice(total)}
                                     </span>
                                 </div>
-
                             </div>
 
                             {/* ERROR MESSAGE */}

@@ -21,7 +21,7 @@ export interface IPayment extends Document {
 
     ticketType: TicketTypeName;
     seats: string[];
-
+    quantity: number;
     ticketPrice: number;
     ticketTotal: number;
     seatSurcharge: number;
@@ -73,7 +73,17 @@ const paymentSchema = new Schema<IPayment>(
 
         seats: {
             type: [String],
-            required: true
+            default: []
+        },
+
+        quantity: {
+            type: Number,
+            required: true,
+            min: 1,
+            validate: {
+                validator: Number.isInteger,
+                message: "Ticket quantity must be a whole number."
+            }
         },
 
         ticketPrice: {

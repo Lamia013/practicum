@@ -1,3 +1,4 @@
+
 import type { Request as ExpressRequest, Response } from "express";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
@@ -32,17 +33,12 @@ export const initiatePayment = async (
             });
         }
 
-        const { eventId, ticketType, seats } = req.body;
+        const { eventId, ticketType, seats = [], quantity } = req.body;
 
-        if (
-            !eventId ||
-            !ticketType ||
-            !Array.isArray(seats) ||
-            seats.length === 0
-        ) {
+        if (!eventId || !ticketType || !Array.isArray(seats)) {
             return res.status(400).json({
                 success: false,
-                message: "Event, ticket type and seats are required."
+                message: "Event and ticket type are required."
             });
         }
 
@@ -53,7 +49,7 @@ export const initiatePayment = async (
             });
         }
 
-        // Validate seat IDs
+        // Normalize and validate selected seats
         const selectedSeats = seats.map((seat: unknown) =>
             String(seat).trim().toUpperCase()
         );
@@ -69,6 +65,35 @@ export const initiatePayment = async (
             return res.status(400).json({
                 success: false,
                 message: "Invalid or duplicate seat selection."
+            });
+        }
+
+        // Assigned seating: quantity must match selected seats.
+        // General admission: quantity is provided separately.
+        const ticketQuantity =
+            selectedSeats.length > 0
+                ? selectedSeats.length
+                : Number(quantity);
+
+        if (
+            !Number.isInteger(ticketQuantity) ||
+            ticketQuantity < 1 ||
+            ticketQuantity > 10
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Ticket quantity must be between 1 and 10."
+            });
+        }
+
+        if (
+            selectedSeats.length > 0 &&
+            quantity !== undefined &&
+            Number(quantity) !== selectedSeats.length
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Ticket quantity must match the number of selected seats."
             });
         }
 
@@ -91,7 +116,7 @@ export const initiatePayment = async (
             });
         }
 
-        // Get event from database
+        // Get event
         const event = await Event.findById(eventId);
 
         if (!event) {
@@ -110,7 +135,7 @@ export const initiatePayment = async (
             });
         }
 
-        // Find actual ticket price from database
+        // Get actual ticket price from database
         const selectedTicket = event.ticketTypes.find(
             (ticket) => ticket.name === ticketType
         );
@@ -122,7 +147,7 @@ export const initiatePayment = async (
             });
         }
 
-        // Expire old initiated payment holds for this event
+        // Expire old initiated payment holds
         await Payment.updateMany(
             {
                 event: event._id,
@@ -141,7 +166,7 @@ export const initiatePayment = async (
             status: "Confirmed"
         });
 
-        // Count active payment reservations
+        // Count active reservations using quantity
         const reservedPayments = await Payment.aggregate([
             {
                 $match: {
@@ -157,14 +182,9 @@ export const initiatePayment = async (
                 }
             },
             {
-                $project: {
-                    seatCount: { $size: "$seats" }
-                }
-            },
-            {
                 $group: {
                     _id: null,
-                    total: { $sum: "$seatCount" }
+                    total: { $sum: "$quantity" }
                 }
             }
         ]);
@@ -172,7 +192,7 @@ export const initiatePayment = async (
         const reservedCount = reservedPayments[0]?.total || 0;
 
         if (
-            soldCount + reservedCount + selectedSeats.length >
+            soldCount + reservedCount + ticketQuantity >
             selectedTicket.quantity
         ) {
             return res.status(400).json({
@@ -182,36 +202,64 @@ export const initiatePayment = async (
         }
 
         // Check already confirmed seats
-        const soldSeats = await Ticket.find({
-            event: event._id,
-            seat: { $in: selectedSeats },
-            status: "Confirmed"
-        }).select("seat");
+        if (selectedSeats.length > 0) {
+            const soldSeats = await Ticket.find({
+                event: event._id,
+                seat: { $in: selectedSeats },
+                status: "Confirmed"
+            }).select("seat");
 
-        if (soldSeats.length > 0) {
-            return res.status(409).json({
-                success: false,
-                message: "One or more selected seats are already sold."
-            });
+            if (soldSeats.length > 0) {
+                return res.status(409).json({
+                    success: false,
+                    message: "One or more selected seats are already sold."
+                });
+            }
+
+            // Check seats reserved by other active payments
+            const reservedSeatPayments = await Payment.find({
+                event: event._id,
+                seats: { $in: selectedSeats },
+                $or: [
+                    { status: "REVIEW" },
+                    {
+                        status: "Initiated",
+                        expiresAt: { $gt: now }
+                    }
+                ]
+            }).select("seats");
+
+            const reservedSeats = new Set(
+                reservedSeatPayments.flatMap(
+                    (payment) => payment.seats
+                )
+            );
+
+            const unavailableSeats = selectedSeats.filter(
+                (seat: string) => reservedSeats.has(seat)
+            );
+
+            if (unavailableSeats.length > 0) {
+                return res.status(409).json({
+                    success: false,
+                    message: `These seats are currently reserved: ${unavailableSeats.join(", ")}.`
+                });
+            }
         }
 
-        // Calculate seat surcharge on the backend
+        // Calculate seat surcharge
         const seatSurcharge = selectedSeats.reduce(
             (total: number, seat: string) => {
                 const row = seat[0];
 
-                if ("ABCD".includes(row)) {
-                    return total + 400;
-                }
-
-                return total + 300;
+                return total + ("ABCD".includes(row) ? 400 : 300);
             },
             0
         );
 
         // Never trust prices sent by the frontend
         const ticketPrice = selectedTicket.price;
-        const ticketTotal = ticketPrice * selectedSeats.length;
+        const ticketTotal = ticketPrice * ticketQuantity;
         const amount = ticketTotal + seatSurcharge;
 
         if (amount < 10) {
@@ -233,7 +281,7 @@ export const initiatePayment = async (
 
         const tranId = `SG-${randomUUID()}`;
 
-        // Create temporary payment record and seat reservation
+        // Create temporary payment record and reservation
         const payment = await Payment.create({
             user: user._id,
             event: event._id,
@@ -241,6 +289,7 @@ export const initiatePayment = async (
             tickets: [],
             ticketType: selectedTicket.name,
             seats: selectedSeats,
+            quantity: ticketQuantity,
             ticketPrice,
             ticketTotal,
             seatSurcharge,
@@ -271,8 +320,6 @@ export const initiatePayment = async (
                 cus_email: user.email,
                 cus_phone: phone,
 
-                // Temporary gateway placeholders.
-                // These are not verified customer addresses.
                 cus_add1: "Not provided",
                 cus_city: "Dhaka",
                 cus_postcode: "1000",
@@ -282,7 +329,7 @@ export const initiatePayment = async (
                 product_name: event.title,
                 product_category: event.category,
                 product_profile: "general",
-                num_of_item: String(selectedSeats.length),
+                num_of_item: String(ticketQuantity),
 
                 value_a: String(payment._id)
             });
@@ -434,7 +481,7 @@ const handleSuccessfulPayment = async (
             );
         }
 
-        // Do not automatically issue tickets for risky or late payments
+        // Risky or late payments require manual review
         const reservationExpired =
             payment.status === "EXPIRED" ||
             payment.expiresAt <= new Date();
@@ -447,7 +494,7 @@ const handleSuccessfulPayment = async (
             const reviewReason =
                 String(validation.risk_level) === "1"
                     ? "SSLCommerz flagged this transaction for manual review."
-                    : "Payment was verified after the seat reservation expired.";
+                    : "Payment was verified after the ticket reservation expired.";
 
             const updatedPayment = await Payment.findOneAndUpdate(
                 {
@@ -508,7 +555,6 @@ const handleSuccessfulPayment = async (
 
         try {
             await session.withTransaction(async () => {
-                // Reset this value if MongoDB retries the transaction.
                 expiredDuringProcessing = false;
 
                 const currentPayment = await Payment.findById(
@@ -519,12 +565,11 @@ const handleSuccessfulPayment = async (
                     throw new Error("Payment record not found.");
                 }
 
-                // Another callback may have completed this payment.
-                if (currentPayment.status === "SUCCESS") {
-                    return;
-                }
-
-                if (currentPayment.status === "REVIEW") {
+                // Another callback may already have completed payment
+                if (
+                    currentPayment.status === "SUCCESS" ||
+                    currentPayment.status === "REVIEW"
+                ) {
                     return;
                 }
 
@@ -537,7 +582,7 @@ const handleSuccessfulPayment = async (
                     );
                 }
 
-                // The reservation may expire during gateway validation.
+                // Check reservation expiry again
                 if (
                     currentPayment.status === "EXPIRED" ||
                     currentPayment.expiresAt <= new Date()
@@ -555,22 +600,27 @@ const handleSuccessfulPayment = async (
                     return;
                 }
 
-                // Create confirmed tickets
-                const ticketDocuments = currentPayment.seats.map(
-                    (seat) => {
-                        const seatSurcharge =
-                            "ABCD".includes(seat[0]) ? 400 : 300;
+                // Create exactly one ticket per purchased ticket
+                // A seat is assigned only when the payment contains seats.
+                const ticketDocuments = Array.from(
+                    { length: currentPayment.quantity },
+                    (_, index) => {
+                        const seat = currentPayment.seats[index];
+
+                        const seatSurcharge = seat
+                            ? ("ABCD".includes(seat[0]) ? 400 : 300)
+                            : 0;
 
                         return new Ticket({
                             user: currentPayment.user,
                             event: currentPayment.event,
                             organization: currentPayment.organization,
                             ticketType: currentPayment.ticketType,
-                            seat,
+                            ...(seat ? { seat } : {}),
                             price:
                                 currentPayment.ticketPrice +
                                 seatSurcharge,
-                            qrCode: randomUUID(),
+                            qrToken: randomUUID(),
                             status: "Confirmed",
                             date: new Date()
                         });
@@ -586,7 +636,7 @@ const handleSuccessfulPayment = async (
                 const ticketIds: mongoose.Types.ObjectId[] =
                     createdTickets.map((ticket) => ticket._id);
 
-                // Update payment
+                // Update payment record
                 currentPayment.tickets = ticketIds;
                 currentPayment.status = "SUCCESS";
                 currentPayment.valId = String(val_id);
@@ -596,7 +646,7 @@ const handleSuccessfulPayment = async (
 
                 await currentPayment.save({ session });
 
-                // Update user's purchased tickets
+                // Update customer's purchased tickets
                 await User.findByIdAndUpdate(
                     currentPayment.user,
                     {
@@ -641,8 +691,6 @@ const handleSuccessfulPayment = async (
     } catch (error: unknown) {
         console.error("Payment verification error:", error);
 
-        // A duplicate seat or other duplicate-key error may mean
-        // the selected seats were allocated by another transaction.
         const mongoError = error as {
             code?: number;
         };
@@ -723,3 +771,52 @@ export const paymentIPN = async (
 
 // Handle browser success callback
 export const successPayment = handleSuccessfulPayment;
+
+
+// Retrieve tickets belonging to the logged-in customer
+export const getPaymentTickets = async (
+    req: AuthRequest,
+    res: Response
+) => {
+    try {
+        const { tranId } = req.params;
+        const userId = req.userId;
+
+        if (!userId) {
+            return res.status(401).json({
+                message: "Authentication required."
+            });
+        }
+
+        const payment = await Payment.findOne({
+            tranId,
+            user: userId,
+            status: "SUCCESS"
+        }).populate({
+            path: "tickets",
+            populate: {
+                path: "event",
+                select: "title venue location eventDate image"
+            }
+        });
+
+        if (!payment) {
+            return res.status(404).json({
+                message: "Successful payment or its tickets were not found."
+            });
+        }
+
+        return res.status(200).json({
+            message: "Tickets retrieved successfully.",
+            tranId: payment.tranId,
+            tickets: payment.tickets
+        });
+
+    } catch (error) {
+        console.error("Get payment tickets error:", error);
+
+        return res.status(500).json({
+            message: "Could not retrieve your tickets."
+        });
+    }
+};
