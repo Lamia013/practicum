@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 function EventCard({ event }) {
     return (
-        <div className="flex w-full min-w-0">
+        <div className="flex w-full min-w-0 relative">
             <Link
                 to={`/event/${event._id}`}
                 className="flex w-full min-w-0"
@@ -15,6 +15,15 @@ function EventCard({ event }) {
                         alt={event.title}
                         className="w-full h-full object-cover transition-transform duration-500 ease-out hover:scale-110"
                     />
+                    <button
+                        type="button"
+                        className="absolute top-2 right-2 z-20 flex items-center justify-center
+                w-9 h-9 rounded-full bg-black/45 text-white
+                hover:scale-125 transition duration-300
+                disabled:opacity-50"
+                    >
+                        <i className={`${5 > 7 ? "fa-solid text-red-500" : "fa-regular text-white"} fa-heart text-base drop-shadow-md transition duration-300`}></i>
+                    </button>
 
                 </div>
 
@@ -41,12 +50,7 @@ function EventCard({ event }) {
 
             </Link>
 
-            <button
-                onClick={() => console.log("Favorite:", event._id)}
-                className="absolute top-2 right-2 z-10 text-white/80 hover:text-red-300 transition duration-300"
-            >
-                <i className="fa-regular fa-heart drop-shadow-md"></i>
-            </button>
+
 
         </div>
     );

@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
+import type { ChangeEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+
 import {
     getMyProfile,
     updateMyProfile,
     getMyTickets,
     getMyPayments,
 } from "../services/profileService";
+
 import History from "../components/history";
+
 interface ProfileData {
     firstName: string;
     lastName: string;
@@ -18,26 +22,26 @@ interface ProfileData {
 
 interface Booking {
     _id: string;
-    event: {
-        title: string;
+    event?: {
+        title?: string;
         image?: string;
         eventDate?: string;
     };
-    ticketType: string;
-    quantity: number;
-    seats: { id: string }[];
-    total: number;
-    status: string;
-    createdAt: string;
+    ticketType?: string;
+    quantity?: number;
+    seats?: { id: string }[];
+    total?: number;
+    status?: string;
+    createdAt?: string;
 }
 
 interface Payment {
     _id: string;
-    booking: string;
-    paymentMethod: string;
+    booking?: string;
+    paymentMethod?: string;
     amount: number;
     status: string;
-    paymentDate: string;
+    paymentDate?: string;
 }
 
 const emptyProfile: ProfileData = {
@@ -55,477 +59,758 @@ function Profile() {
     const [activeTab, setActiveTab] = useState(
         searchParams.get("tab") || "personal"
     );
+
     const [profile, setProfile] = useState<ProfileData>(emptyProfile);
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [payments, setPayments] = useState<Payment[]>([]);
 
-    const [editing, setEditing] = useState(false);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
+    const [editing, setEditing] = useState(false);
+    const [message, setMessage] = useState("");
+
+    // Load profile, tickets and payments
     useEffect(() => {
-        const tab = searchParams.get("tab");
-
-        if (tab && ["personal", "bookings", "payments", "settings"].includes(tab)) {
-            setActiveTab(tab);
-        }
-    }, [searchParams]);
-    useEffect(() => {
-        async function loadDashboard() {
-            // Load personal information
+        const loadData = async () => {
             try {
-                const userData = await getMyProfile();
-                setProfile(userData.user);
-            } catch (err) {
-                setError(err instanceof Error ? err.message : "Failed to load profile.");
+                setLoading(true);
+
+                const [userData, ticketData, paymentData] =
+                    await Promise.all([
+                        getMyProfile(),
+                        getMyTickets(),
+                        getMyPayments(),
+                    ]);
+
+                if (userData?.user) {
+                    const user = userData.user;
+
+                    setProfile({
+                        firstName: user.firstName || "",
+                        lastName: user.lastName || "",
+                        email: user.email || "",
+                        phone: user.phoneNumbers?.[0] || "",
+                        birthDate: user.birthDate || "",
+                        address: user.address || "",
+                    });
+                }
+
+                setBookings(ticketData?.tickets || []);
+                setPayments(paymentData?.payments || []);
+            } catch (error) {
+                console.error("Failed to load profile:", error);
+                setMessage("Unable to load your account information.");
+            } finally {
+                setLoading(false);
             }
+        };
 
-            // Load tickets separately
-            try {
-                const bookingData = await getMyTickets();
-                setBookings(bookingData.tickets);
-            } catch (err) {
-                console.error("Ticket loading error:", err);
-            }
-
-            // Load payments separately
-            try {
-                const paymentData = await getMyPayments();
-                setPayments(paymentData.payments);
-            } catch (err) {
-                console.error("Payment loading error:", err);
-            }
-
-            setLoading(false);
-        }
-
-        loadDashboard();
+        loadData();
     }, []);
 
-    function changeField(
-        field: keyof ProfileData,
-        value: string
-    ) {
-        setProfile(prev => ({
-            ...prev,
-            [field]: value,
-        }));
-    }
+    // Keep tabs synced with URL
+    useEffect(() => {
+        const tab = searchParams.get("tab") || "personal";
 
-    async function saveProfile(e: React.FormEvent) {
-        e.preventDefault();
-
-        if (!profile.firstName.trim() ||
-            !profile.lastName.trim() ||
-            !profile.email.trim()) {
-            setError("Name and email are required.");
-            return;
+        if (
+            ["personal", "bookings", "payments", "favorites", "settings"].includes(tab)
+        ) {
+            setActiveTab(tab);
+        } else {
+            setActiveTab("personal");
         }
+    }, [searchParams]);
 
+    const changeTab = (tab: string) => {
+        setActiveTab(tab);
+        setSearchParams({ tab });
+        setMessage("");
+        setEditing(false);
+    };
+
+    // Update form fields
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+
+        setProfile((previous) => ({
+            ...previous,
+            [name]: value,
+        }));
+    };
+
+    // Save profile
+    const handleSave = async () => {
         try {
             setSaving(true);
-            setError("");
+            setMessage("");
 
-            const result = await updateMyProfile({
+            const response = await updateMyProfile({
                 firstName: profile.firstName,
                 lastName: profile.lastName,
                 email: profile.email,
-                phoneNumbers: (profile.phone || "").trim()
-                    ? [(profile.phone || "").trim()]
-                    : []
+                phoneNumbers: profile.phone.trim()
+                    ? [profile.phone.trim()]
+                    : [],
             });
 
-            setProfile({
-                ...result.user,
-                phone: result.user.phoneNumbers?.[0] || ""
-            });
+            if (response?.user) {
+                const user = response.user;
+
+                setProfile((previous) => ({
+                    ...previous,
+                    firstName: user.firstName || "",
+                    lastName: user.lastName || "",
+                    email: user.email || "",
+                    phone: user.phoneNumbers?.[0] || "",
+                }));
+            }
+
             setEditing(false);
-
-            alert("Profile updated successfully.");
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Could not update profile."
-            );
+            setMessage("Your profile has been updated successfully.");
+        } catch (error) {
+            console.error("Profile update failed:", error);
+            setMessage("Could not update your profile. Please try again.");
         } finally {
             setSaving(false);
         }
-    }
+    };
 
-    function cancelEdit() {
-        // Reload the saved database information
-        getMyProfile().then(data => {
-            setProfile(data.user);
-            setEditing(false);
-        }).catch(err => {
-            setError(err.message);
-        });
-    }
+    // Cancel editing and reload saved data
+    const handleCancel = async () => {
+        try {
+            const response = await getMyProfile();
 
-    function formatPrice(amount: number) {
-        return "৳" + Number(amount || 0).toLocaleString(
-            "en-BD",
-            {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
+            if (response?.user) {
+                const user = response.user;
+
+                setProfile({
+                    firstName: user.firstName || "",
+                    lastName: user.lastName || "",
+                    email: user.email || "",
+                    phone: user.phoneNumbers?.[0] || "",
+                    birthDate: user.birthDate || "",
+                    address: user.address || "",
+                });
             }
-        );
-    }
-
-    const totalSpent = payments
-        .filter(p => p.status === "SUCCESS")
-        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-
-    function logout() {
-        if (!window.confirm("Are you sure you want to log out?")) {
-            return;
+        } catch (error) {
+            console.error("Failed to reload profile:", error);
         }
 
-        localStorage.removeItem("token");
-        window.location.href = "/";
-    }
+        setEditing(false);
+        setMessage("");
+    };
+
+    const formatPrice = (price: number) => {
+        return `৳${Number(price || 0).toLocaleString("en-BD", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })}`;
+    };
+
+    const totalSpent = payments
+        .filter((payment) => payment.status === "SUCCESS")
+        .reduce((total, payment) => total + Number(payment.amount || 0), 0);
+
+    const successfulPayments = payments.filter(
+        (payment) => payment.status === "SUCCESS"
+    ).length;
+
+    const initials = `${profile.firstName?.[0] || "U"}${
+        profile.lastName?.[0] || ""
+    }`.toUpperCase();
+
+    const displayName =
+        `${profile.firstName} ${profile.lastName}`.trim() || "Your Account";
+
+    const handleLogout = () => {
+        const confirmed = window.confirm(
+            "Are you sure you want to log out?"
+        );
+
+        if (confirmed) {
+            localStorage.removeItem("token");
+            window.location.href = "/";
+        }
+    };
+
+    const navigation = [
+        {
+            id: "personal",
+            label: "My Profile",
+            icon: "fa-user",
+        },
+        {
+            id: "bookings",
+            label: "My Tickets",
+            icon: "fa-ticket",
+        },
+        {
+            id: "payments",
+            label: "Payment History",
+            icon: "fa-receipt",
+        },
+        {
+            id: "favorites",
+            label: "Favourites",
+            icon: "fa-heart",
+        },
+        {
+            id: "settings",
+            label: "Settings",
+            icon: "fa-sliders",
+        },
+    ];
 
     if (loading) {
         return (
-            <div className="w-11/12 mx-auto py-20 text-center">
-                Loading your dashboard...
+            <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#F5F6F6]">
+                <div className="w-10 h-10 border-4 border-[#DCE4EA] border-t-[#587795] rounded-full animate-spin" />
+                <p className="text-sm text-[#81788E] mt-4">
+                    Loading your account...
+                </p>
             </div>
         );
     }
 
-    const tabs = [
-        { id: "personal", label: "Personal Information", icon: "fa-regular fa-user" },
-        { id: "bookings", label: "My Bookings", icon: "fa-solid fa-ticket" },
-        { id: "payments", label: "Payment History", icon: "fa-regular fa-credit-card" },
-        { id: "settings", label: "Account Settings", icon: "fa-solid fa-gear" },
-    ];
-
     return (
-        <div className="bg-white text-[#424B56] min-h-screen">
+        <div className="bg-[#F4F5F5] text-[#424B56] border-t-2 border-[#E8E7E3] -mb-8">
 
-            {/* PAGE HEADER */}
-            <div className="w-11/12 mx-auto py-5 border-b border-[#E8E7E3]">
-                <h1 className="text-2xl font-semibold text-[#302447]">
-                    My Profile
-                </h1>
+            <div className="w-full flex flex-col lg:flex-row">
 
-                <p className="text-xs text-[#999999] mt-1">
-                    Manage your personal information and bookings.
-                </p>
-            </div>
+                {/* LEFT SIDEBAR */}
+                <aside className="w-full lg:w-[235px] xl:w-[255px] shrink-0 bg-white border-r border-[#E8E7E3]">
 
-            <div className="w-11/12 md:w-10/12 mx-auto my-8 mb-16">
+                    <div className="px-5 pt-8 pb-5">
 
-                <div className="grid grid-cols-1 md:grid-cols-[230px_1fr] gap-7">
+                        {/* User avatar */}
+                        <div className="flex flex-col items-center text-center">
 
-                    {/* SIDEBAR */}
-                    <div className="flex flex-col gap-4">
-
-                        <div className="border border-[#E8E7E3] rounded-lg p-5 text-center">
-
-                            <div className="w-20 h-20 rounded-full bg-[#587795]/10 flex items-center justify-center mx-auto">
-                                <i className="fa-regular fa-user text-3xl text-[#587795]"></i>
+                            <div className="w-[76px] h-[76px] rounded-full bg-[#EEF1F3] flex items-center justify-center text-[#8B969F] text-4xl">
+                                <i className="fa-solid fa-circle-user" />
                             </div>
 
-                            <h2 className="font-semibold text-[#302447] mt-3">
-                                {profile.firstName} {profile.lastName}
+                            <h2 className="font-semibold text-[#302B43] mt-3 text-base">
+                                {displayName}
                             </h2>
 
-                            <p className="text-xs text-[#999999] mt-1 break-all">
+                            <p className="text-xs text-[#999] mt-1 break-all">
                                 {profile.email}
                             </p>
 
-                            <span className="inline-block mt-3 bg-[#B18D58]/10 text-[#B18D58] text-[10px] px-3 py-1 rounded-full">
-                                Member
-                            </span>
+                            <p className="text-xs text-[#A0A0A0] mt-2">
+                                ShiGuang Member
+                            </p>
                         </div>
 
-                        <div className="border border-[#E8E7E3] rounded-lg p-2">
+                        {/* Account statistics */}
+                        <div className="grid grid-cols-2 gap-2 mt-6">
 
-                            {tabs.map(tab => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => {
-                                        setActiveTab(tab.id);
-                                        setEditing(false);
-                                        setError("");
-                                    }}
-                                    className={`w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left transition ${activeTab === tab.id
-                                        ? "bg-[#587795]/10 text-[#587795]"
-                                        : "hover:bg-[#F5F5F2]"
-                                        }`}
-                                >
-                                    <i className={`${tab.icon} w-4`}></i>
-                                    {tab.label}
-                                </button>
-                            ))}
+                            <div className="bg-[#F3F5F5] rounded-lg py-3 px-2 text-center">
+                                <div className="flex justify-center items-center gap-2 text-[#B18D58]">
+                                    <i className="fa-solid fa-ticket" />
+                                    <span className="font-bold text-sm text-[#302B43]">
+                                        {bookings.length}
+                                    </span>
+                                </div>
 
-                            <div className="border-t border-[#E8E7E3] my-2"></div>
+                                <p className="text-[11px] text-[#888] mt-1">
+                                    Bookings
+                                </p>
+                            </div>
 
-                            <button
-                                onClick={logout}
-                                className="w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-left text-red-500 hover:bg-red-50"
-                            >
-                                <i className="fa-solid fa-right-from-bracket w-4"></i>
-                                Log Out
-                            </button>
+                            <div className="bg-[#F3F5F5] rounded-lg py-3 px-2 text-center">
+                                <div className="flex justify-center items-center gap-2 text-[#587795]">
+                                    <i className="fa-solid fa-receipt" />
+                                    <span className="font-bold text-sm text-[#302B43]">
+                                        {successfulPayments}
+                                    </span>
+                                </div>
 
+                                <p className="text-[11px] text-[#888] mt-1">
+                                    Payments
+                                </p>
+                            </div>
                         </div>
                     </div>
 
-                    {/* MAIN CONTENT */}
-                    <div className="min-w-0">
+                    {/* Sidebar navigation */}
+                    <div className="px-3 pb-5">
 
-                        {error && (
-                            <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-600 text-sm">
-                                {error}
-                            </div>
-                        )}
+                        <p className="text-[10px] font-bold tracking-[1.5px] text-[#AAA] uppercase px-3 mb-2">
+                            Account
+                        </p>
 
-                        {/* PERSONAL INFORMATION */}
-                        {activeTab === "personal" && (
-                            <div>
+                        <div className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0">
+                            {navigation.map((item) => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => changeTab(item.id)}
+                                    className={`shrink-0 w-full flex items-center gap-3 px-3 py-3 rounded-md text-left text-sm transition-all ${
+                                        activeTab === item.id
+                                            ? "bg-[#EEF1F1] text-[#587795] font-semibold"
+                                            : "text-[#424B56] hover:bg-[#F7F8F8]"
+                                    }`}
+                                >
+                                    <i className={`fa-solid ${item.icon} w-4 text-center`} />
+                                    <span>{item.label}</span>
+                                </button>
+                            ))}
+                        </div>
 
-                                <div className="flex justify-between items-center gap-3 mb-5">
-                                    <div>
-                                        <h2 className="text-lg font-semibold text-[#302447]">
-                                            Personal Information
-                                        </h2>
-                                        <p className="text-xs text-[#999999] mt-1">
-                                            View and update your account details.
+                        <div className="border-t border-[#EEEEEA] my-5" />
+
+                        <button
+                            onClick={() => {
+                                window.location.href = "/events";
+                            }}
+                            className="w-full flex items-center gap-3 px-3 py-3 rounded-md text-sm text-[#424B56] hover:bg-[#F7F8F8] transition"
+                        >
+                            <i className="fa-solid fa-compass w-4 text-center" />
+                            Explore Events
+                        </button>
+
+                        <button
+                            onClick={handleLogout}
+                            className="w-full mt-2 flex items-center gap-3 px-3 py-3 rounded-md text-sm text-[#424B56] hover:bg-[#FCEEEE] hover:text-[#C65F5F] transition"
+                        >
+                            <i className="fa-solid fa-arrow-right-from-bracket w-4 text-center" />
+                            Sign Out
+                        </button>
+                    </div>
+                </aside>
+
+                {/* MAIN CONTENT */}
+                <main className="flex-1 min-w-0 px-4 py-6 md:px-7 md:py-8 xl:px-10">
+
+                    {message && (
+                        <div className="max-w-6xl mx-auto mb-5 bg-white border border-[#E8E7E3] rounded-lg px-5 py-3 text-sm text-[#587795]">
+                            {message}
+                        </div>
+                    )}
+
+                    {/* PROFILE PAGE */}
+                    {activeTab === "personal" && (
+                        <div className="max-w-6xl mx-auto">
+
+                            <div className="grid grid-cols-1 xl:grid-cols-[220px_minmax(0,1fr)] gap-5 xl:gap-6">
+
+                                {/* Profile picture panel */}
+                                <div className="bg-white rounded-xl p-5 h-fit border border-[#EEEEEA]">
+
+                                    <div className="border border-dashed border-[#D7D9D9] bg-[#F5F6F6] rounded-lg min-h-[190px] flex flex-col items-center justify-center">
+
+                                        <div className="w-20 h-20 rounded-full bg-[#E2E5E6] flex items-center justify-center text-5xl text-[#92999D]">
+                                            <i className="fa-solid fa-user" />
+                                        </div>
+
+                                        <p className="text-xs text-[#999] mt-4">
+                                            Profile picture
+                                        </p>
+
+                                        <p className="text-[10px] text-[#AAA] mt-1">
+                                            Image upload not enabled
                                         </p>
                                     </div>
 
-                                    {!editing && (
-                                        <button
-                                            onClick={() => setEditing(true)}
-                                            className="text-xs text-[#587795] border border-[#587795] hover:bg-[#587795] hover:text-white px-4 py-2 rounded-lg"
-                                        >
-                                            <i className="fa-solid fa-pen mr-1"></i>
-                                            Edit Profile
-                                        </button>
-                                    )}
+                                    <div className="mt-5 text-center">
+                                        <h3 className="font-semibold text-[#302B43]">
+                                            {displayName}
+                                        </h3>
+
+                                        <p className="text-xs text-[#999] mt-1">
+                                            ShiGuang Account
+                                        </p>
+                                    </div>
+
+                                    <div className="border-t border-[#EEEEEA] mt-5 pt-4 space-y-3">
+
+                                        <div className="flex justify-between text-xs">
+                                            <span className="text-[#999]">
+                                                Total bookings
+                                            </span>
+                                            <span className="font-semibold text-[#424B56]">
+                                                {bookings.length}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex justify-between text-xs">
+                                            <span className="text-[#999]">
+                                                Total spent
+                                            </span>
+                                            <span className="font-semibold text-[#424B56]">
+                                                {formatPrice(totalSpent)}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <form
-                                    onSubmit={saveProfile}
-                                    className="border border-[#E8E7E3] rounded-lg p-5"
-                                >
+                                {/* Profile form */}
+                                <div className="bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
 
-                                    <h3 className="text-sm font-semibold text-[#302447] mb-5">
-                                        Basic Details
-                                    </h3>
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-
-                                        {[
-                                            { label: "First Name", field: "firstName" },
-                                            { label: "Last Name", field: "lastName" },
-                                            { label: "Email Address", field: "email" },
-                                            { label: "Phone Number", field: "phone" },
-                                        ].map(item => (
-                                            <div key={item.field}>
-                                                <label className="text-xs font-medium text-[#777777]">
-                                                    {item.label}
-                                                </label>
-
-                                                <input
-                                                    type={item.field === "email" ? "email" : "text"}
-                                                    value={profile[item.field as keyof ProfileData]}
-                                                    disabled={!editing}
-                                                    onChange={e =>
-                                                        changeField(
-                                                            item.field as keyof ProfileData,
-                                                            e.target.value
-                                                        )
-                                                    }
-                                                    className="w-full mt-2 border border-[#E8E7E3] rounded-lg px-3 py-3 text-sm outline-none disabled:bg-[#F5F5F2] focus:border-[#587795]"
-                                                />
-                                            </div>
-                                        ))}
-
+                                    <div className="px-6 py-5 border-b border-[#E8E7E3] flex items-center justify-between">
                                         <div>
-                                            <label className="text-xs font-medium text-[#777777]">
-                                                Date of Birth
+                                            <h1 className="text-lg font-semibold text-[#302B43]">
+                                                My Profile
+                                            </h1>
+
+                                            <p className="text-xs text-[#999] mt-1">
+                                                Manage your account information
+                                            </p>
+                                        </div>
+
+                                        {!editing && (
+                                            <button
+                                                onClick={() => {
+                                                    setEditing(true);
+                                                    setMessage("");
+                                                }}
+                                                className="flex items-center gap-2 text-sm font-medium text-[#587795] hover:text-[#B18D58] transition"
+                                            >
+                                                <i className="fa-solid fa-pen" />
+                                                Edit Profile
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <div className="p-6 md:p-8 space-y-6">
+
+                                        {/* First name */}
+                                        <div>
+                                            <label className="block text-xs font-medium text-[#777] mb-3">
+                                                First Name
                                             </label>
 
                                             <input
-                                                type="date"
-                                                value={profile.birthDate ? profile.birthDate.slice(0, 10) : ""}
+                                                name="firstName"
+                                                value={profile.firstName}
+                                                onChange={handleChange}
                                                 disabled={!editing}
-                                                onChange={e => changeField("birthDate", e.target.value)}
-                                                className="w-full mt-2 border border-[#E8E7E3] rounded-lg px-3 py-3 text-sm outline-none disabled:bg-[#F5F5F2] focus:border-[#587795]"
+                                                placeholder="Enter your first name"
+                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
                                             />
                                         </div>
 
-                                        <div className="sm:col-span-2">
-                                            <label className="text-xs font-medium text-[#777777]">
-                                                Address
+                                        {/* Last name */}
+                                        <div>
+                                            <label className="block text-xs font-medium text-[#777] mb-3">
+                                                Last Name
                                             </label>
 
-                                            <textarea
-                                                rows={3}
-                                                value={profile.address}
+                                            <input
+                                                name="lastName"
+                                                value={profile.lastName}
+                                                onChange={handleChange}
                                                 disabled={!editing}
-                                                onChange={e => changeField("address", e.target.value)}
-                                                className="w-full mt-2 border border-[#E8E7E3] rounded-lg px-3 py-3 text-sm outline-none disabled:bg-[#F5F5F2] focus:border-[#587795] resize-none"
+                                                placeholder="Enter your last name"
+                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
+                                            />
+                                        </div>
+                                        {/* Email */}
+                                        <div>
+                                            <label className="block text-xs font-medium text-[#777] mb-3">
+                                                Email Address
+                                            </label>
+
+                                            <input
+                                                name="email"
+                                                type="email"
+                                                value={profile.email}
+                                                onChange={handleChange}
+                                                disabled={!editing}
+                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
+                                            />
+                                        </div>
+
+
+                                        {/* Phone */}
+                                        <div>
+                                            <label className="block text-xs font-medium text-[#777] mb-3">
+                                                Phone Number
+                                            </label>
+
+                                            <input
+                                                name="phone"
+                                                value={profile.phone}
+                                                onChange={handleChange}
+                                                disabled={!editing}
+                                                placeholder="Enter your phone number"
+                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
+                                            />
+                                        </div>
+
+                                        {/* Birth date */}
+                                        <div>
+                                            <label className="block text-xs font-medium text-[#777] mb-3">
+                                                Birth Date
+                                            </label>
+
+                                            <input
+                                                value={profile.birthDate}
+                                                disabled
+                                                placeholder="Not provided"
+                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#999] outline-none bg-transparent"
                                             />
                                         </div>
 
                                         {editing && (
-                                            <div className="sm:col-span-2 flex justify-end gap-3">
-
+                                            <div className="flex flex-wrap gap-3 pt-3">
                                                 <button
-                                                    type="button"
-                                                    onClick={cancelEdit}
-                                                    className="border border-[#E8E7E3] hover:bg-[#F5F5F2] px-5 py-2.5 rounded-lg text-xs"
-                                                >
-                                                    Cancel
-                                                </button>
-
-                                                <button
-                                                    type="submit"
+                                                    onClick={handleSave}
                                                     disabled={saving}
-                                                    className="bg-[#587795] hover:bg-[#45647F] text-white px-5 py-2.5 rounded-lg text-xs disabled:opacity-50"
+                                                    className="bg-[#587795] hover:bg-[#466580] text-white px-7 py-3 rounded-md text-sm font-medium transition disabled:opacity-60"
                                                 >
                                                     {saving ? "Saving..." : "Save Changes"}
                                                 </button>
 
+                                                <button
+                                                    onClick={handleCancel}
+                                                    disabled={saving}
+                                                    className="bg-[#F1F2F2] hover:bg-[#E8E9E9] text-[#555] px-7 py-3 rounded-md text-sm font-medium transition"
+                                                >
+                                                    Cancel
+                                                </button>
                                             </div>
                                         )}
 
+                                        {!editing && (
+                                            <p className="text-[11px] text-[#AAA] pt-2">
+                                                Select Edit Profile to update your account details.
+                                            </p>
+                                        )}
                                     </div>
-                                </form>
-
-                                {/* ACCOUNT SUMMARY */}
-                                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                                    <div className="bg-[#F5F5F2] rounded-lg p-5">
-                                        <i className="fa-solid fa-ticket text-[#587795] text-xl"></i>
-                                        <p className="text-xs text-[#999999] mt-3">
-                                            Total Bookings
-                                        </p>
-                                        <h3 className="text-2xl font-bold text-[#302447] mt-1">
-                                            {bookings.length}
-                                        </h3>
-                                    </div>
-
-                                    <div className="bg-[#F5F5F2] rounded-lg p-5">
-                                        <i className="fa-solid fa-wallet text-[#B18D58] text-xl"></i>
-                                        <p className="text-xs text-[#999999] mt-3">
-                                            Total Spent
-                                        </p>
-                                        <h3 className="text-2xl font-bold text-[#302447] mt-1">
-                                            {formatPrice(totalSpent)}
-                                        </h3>
-                                    </div>
-
                                 </div>
                             </div>
-                        )}
+                        </div>
+                    )}
 
-                        {/* MY BOOKINGS */}
-                        {activeTab === "bookings" && (
-                            <History
-                                bookings={bookings}
-                                formatPrice={formatPrice}
-                            />
-                        )}
+                    {/* TICKETS */}
+                    {activeTab === "bookings" && (
+                        <div className="max-w-6xl mx-auto bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
 
-                        {/* PAYMENT HISTORY */}
-                        {activeTab === "payments" && (
-                            <div>
-                                <h2 className="text-lg font-semibold text-[#302447]">
+                            <div className="px-6 py-5 border-b border-[#E8E7E3]">
+                                <h1 className="text-lg font-semibold text-[#302B43]">
+                                    My Tickets
+                                </h1>
+                                <p className="text-xs text-[#999] mt-1">
+                                    View your event bookings and tickets
+                                </p>
+                            </div>
+
+                            <div className="p-5 md:p-7">
+                                {bookings.length > 0 ? (
+                                    <History
+                                        bookings={bookings}
+                                        formatPrice={formatPrice}
+                                    />
+                                ) : (
+                                    <div className="text-center py-16">
+                                        <i className="fa-solid fa-ticket text-4xl text-[#B7C5D0]" />
+                                        <h3 className="font-semibold text-[#302B43] mt-4">
+                                            No tickets yet
+                                        </h3>
+                                        <p className="text-sm text-[#999] mt-2">
+                                            Your event bookings will appear here.
+                                        </p>
+                                        <button
+                                            onClick={() => {
+                                                window.location.href = "/events";
+                                            }}
+                                            className="mt-5 bg-[#587795] text-white px-6 py-3 rounded-md text-sm hover:bg-[#466580] transition"
+                                        >
+                                            Explore Events
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* PAYMENT HISTORY */}
+                    {activeTab === "payments" && (
+                        <div className="max-w-6xl mx-auto bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
+
+                            <div className="px-6 py-5 border-b border-[#E8E7E3]">
+                                <h1 className="text-lg font-semibold text-[#302B43]">
                                     Payment History
-                                </h2>
-
-                                <p className="text-xs text-[#999999] mt-1 mb-5">
-                                    Review your previous transactions.
+                                </h1>
+                                <p className="text-xs text-[#999] mt-1">
+                                    Review your previous transactions
                                 </p>
-
-                                <div className="border border-[#E8E7E3] rounded-lg overflow-x-auto">
-                                    <table className="w-full text-left min-w-[550px]">
-                                        <thead className="bg-[#F5F5F2] text-xs text-[#777777]">
-                                            <tr>
-                                                <th className="p-4">Booking ID</th>
-                                                <th className="p-4">Payment Method</th>
-                                                <th className="p-4">Date</th>
-                                                <th className="p-4">Amount</th>
-                                                <th className="p-4">Status</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody className="text-xs">
-                                            {payments.length === 0 ? (
-                                                <tr>
-                                                    <td colSpan={5} className="p-10 text-center text-[#999999]">
-                                                        No payment records found.
-                                                    </td>
-                                                </tr>
-                                            ) : payments.map(payment => (
-                                                <tr key={payment._id} className="border-t border-[#E8E7E3]">
-                                                    <td className="p-4 font-medium">
-                                                        {payment.booking}
-                                                    </td>
-                                                    <td className="p-4">
-                                                        {payment.paymentMethod}
-                                                    </td>
-                                                    <td className="p-4">
-                                                        {payment.paymentDate
-                                                            ? new Date(payment.paymentDate).toLocaleDateString("en-GB")
-                                                            : "N/A"}
-                                                    </td>
-                                                    <td className="p-4 font-semibold">
-                                                        {formatPrice(payment.amount)}
-                                                    </td>
-                                                    <td className="p-4">
-                                                        {payment.status}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
                             </div>
-                        )}
 
-                        {/* ACCOUNT SETTINGS */}
-                        {activeTab === "settings" && (
-                            <div>
-                                <h2 className="text-lg font-semibold text-[#302447]">
-                                    Account Settings
-                                </h2>
+                            <div className="p-5 md:p-7">
+                                {payments.length > 0 ? (
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-sm text-left">
+                                            <thead>
+                                                <tr className="text-xs text-[#999] border-b border-[#EEEEEA]">
+                                                    <th className="py-4 pr-4 font-medium">Transaction</th>
+                                                    <th className="py-4 px-4 font-medium">Method</th>
+                                                    <th className="py-4 px-4 font-medium">Date</th>
+                                                    <th className="py-4 px-4 font-medium">Amount</th>
+                                                    <th className="py-4 pl-4 font-medium">Status</th>
+                                                </tr>
+                                            </thead>
 
-                                <p className="text-xs text-[#999999] mt-1 mb-5">
-                                    Manage your account preferences.
+                                            <tbody>
+                                                {payments.map((payment) => {
+                                                    const success = payment.status === "SUCCESS";
+                                                    const pending = payment.status === "PENDING";
+
+                                                    return (
+                                                        <tr
+                                                            key={payment._id}
+                                                            className="border-b border-[#F0F0ED] last:border-0"
+                                                        >
+                                                            <td className="py-5 pr-4">
+                                                                <p className="font-medium text-[#424B56]">
+                                                                    {payment._id.slice(-8)}
+                                                                </p>
+                                                            </td>
+
+                                                            <td className="py-5 px-4 text-[#777]">
+                                                                {payment.paymentMethod || "Online"}
+                                                            </td>
+
+                                                            <td className="py-5 px-4 text-[#777] whitespace-nowrap">
+                                                                {payment.paymentDate
+                                                                    ? new Date(payment.paymentDate).toLocaleDateString("en-GB")
+                                                                    : "N/A"}
+                                                            </td>
+
+                                                            <td className="py-5 px-4 font-semibold text-[#424B56] whitespace-nowrap">
+                                                                {formatPrice(payment.amount)}
+                                                            </td>
+
+                                                            <td className="py-5 pl-4">
+                                                                <span className={`text-[10px] font-semibold px-3 py-1.5 rounded-full ${
+                                                                    success
+                                                                        ? "bg-[#E4F2E9] text-[#43815C]"
+                                                                        : pending
+                                                                        ? "bg-[#FBF2D9] text-[#A27D31]"
+                                                                        : "bg-[#FBE7E5] text-[#BB625A]"
+                                                                }`}>
+                                                                    {payment.status}
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <div className="text-center py-16">
+                                        <i className="fa-solid fa-receipt text-4xl text-[#B7C5D0]" />
+                                        <h3 className="font-semibold text-[#302B43] mt-4">
+                                            No payment records
+                                        </h3>
+                                        <p className="text-sm text-[#999] mt-2">
+                                            Your transactions will appear here.
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* FAVOURITES */}
+                    {activeTab === "favorites" && (
+                        <div className="max-w-6xl mx-auto bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
+
+                            <div className="px-6 py-5 border-b border-[#E8E7E3]">
+                                <h1 className="text-lg font-semibold text-[#302B43]">
+                                    Favourite Events
+                                </h1>
+                                <p className="text-xs text-[#999] mt-1">
+                                    Events you have saved for later
                                 </p>
+                            </div>
 
-                                <div className="border border-[#E8E7E3] rounded-lg p-5">
-                                    <div className="flex items-center gap-3 mb-4">
-                                        <div className="w-10 h-10 rounded-lg bg-[#587795]/10 flex items-center justify-center">
-                                            <i className="fa-solid fa-lock text-[#587795]"></i>
+                            <div className="text-center py-16 px-5">
+                                <i className="fa-regular fa-heart text-4xl text-[#B7C5D0]" />
+                                <h3 className="font-semibold text-[#302B43] mt-4">
+                                    Your favourites live here
+                                </h3>
+                                <p className="text-sm text-[#999] mt-2">
+                                    Save events using the heart icon to find them later.
+                                </p>
+                                <button
+                                    onClick={() => {
+                                        window.location.href = "/events";
+                                    }}
+                                    className="mt-5 bg-[#587795] text-white px-6 py-3 rounded-md text-sm hover:bg-[#466580] transition"
+                                >
+                                    Browse Events
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* SETTINGS */}
+                    {activeTab === "settings" && (
+                        <div className="max-w-6xl mx-auto bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
+
+                            <div className="px-6 py-5 border-b border-[#E8E7E3]">
+                                <h1 className="text-lg font-semibold text-[#302B43]">
+                                    Account Settings
+                                </h1>
+                                <p className="text-xs text-[#999] mt-1">
+                                    Manage your account
+                                </p>
+                            </div>
+
+                            <div className="p-6 md:p-8">
+                                <div className="flex items-start gap-4">
+                                    <div className="w-11 h-11 shrink-0 rounded-lg bg-[#EEF1F3] text-[#587795] flex items-center justify-center">
+                                        <i className="fa-solid fa-shield-halved" />
+                                    </div>
+
+                                    <div>
+                                        <h3 className="font-semibold text-[#302B43]">
+                                            Account Security
+                                        </h3>
+                                        <p className="text-sm text-[#999] mt-1">
+                                            Keep your login credentials private and secure.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="border-t border-[#EEEEEA] my-7" />
+
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div className="flex items-start gap-4">
+                                        <div className="w-11 h-11 shrink-0 rounded-lg bg-[#F9ECEB] text-[#C46B65] flex items-center justify-center">
+                                            <i className="fa-solid fa-right-from-bracket" />
                                         </div>
 
                                         <div>
-                                            <h3 className="text-sm font-semibold text-[#302447]">
-                                                Password & Security
+                                            <h3 className="font-semibold text-[#302B43]">
+                                                Sign Out
                                             </h3>
-                                            <p className="text-xs text-[#999999]">
-                                                Keep your account secure.
+                                            <p className="text-sm text-[#999] mt-1">
+                                                Log out from your ShiGuang account.
                                             </p>
                                         </div>
                                     </div>
 
-                                    <p className="text-xs text-[#777777]">
-                                        Password changes should be connected to your authentication API.
-                                    </p>
+                                    <button
+                                        onClick={handleLogout}
+                                        className="bg-[#F9ECEB] hover:bg-[#F4DEDC] text-[#B75E58] px-6 py-3 rounded-md text-sm font-medium transition"
+                                    >
+                                        Sign Out
+                                    </button>
                                 </div>
                             </div>
-                        )}
+                        </div>
+                    )}
 
+                    <div className="max-w-6xl mx-auto mt-8 text-center">
+                        <p className="text-[11px] text-[#B0AAA4]">
+                            © 2026 ShiGuang. All rights reserved.
+                        </p>
                     </div>
-                </div>
+                </main>
             </div>
         </div>
     );
