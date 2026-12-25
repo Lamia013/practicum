@@ -26,12 +26,15 @@ interface Booking {
         title?: string;
         image?: string;
         eventDate?: string;
+        venue?: string;
+        location?: string;
     };
-    ticketType?: string;
-    quantity?: number;
-    seats?: { id: string }[];
-    total?: number;
-    status?: string;
+    ticketType: string;
+    seat?: string;
+    price: number;
+    qrToken?: string;
+    status: string;
+    date?: string;
     createdAt?: string;
 }
 
