@@ -7,10 +7,11 @@ import {
     failPayment,
     cancelPayment,
     paymentIPN,
-    getPaymentTickets,
-    testSuccessfulPayment
+    getPaymentTickets
 } from "../controllers/paymentController.js";
 
 const router = express.Router();
 
 router.post("/initiate", authMiddleware, initiatePayment);
+
+export default router;
