@@ -72,11 +72,22 @@ function Authentication() {
             }
 
             if (isLogin) {
+                if (!data.token) {
+                    setMessage("Login failed: server did not return an authentication token.");
+                    return;
+                }
+
                 localStorage.setItem("token", data.token);
+
                 setUser(data.user);
+
                 window.dispatchEvent(new Event("authChanged"));
+
                 setMessage(data.message || "Login successful.");
-            } else {
+
+                navigate("/profile");
+            }
+            else {
                 setMessage(data.message || "Account created successfully.");
 
                 setFormData({
@@ -103,10 +114,6 @@ function Authentication() {
         window.dispatchEvent(new Event("authChanged"));
     };
 
-    // Logged-in user view
-    if (user) {
-        navigate("/profile");
-    }
 
     // Login and registration view
     return (

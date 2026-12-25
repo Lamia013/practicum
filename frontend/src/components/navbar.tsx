@@ -248,7 +248,7 @@ function Navbar() {
                             Profile
                         </Link>
 
-                        <Link to="/favorites" className="hover:text-[#587795]">
+                        <Link to="/profile?tab=favorites" className="hover:text-[#587795]">
                             <i className="fa-regular fa-heart mr-1"></i>
                             Favorites
                         </Link>

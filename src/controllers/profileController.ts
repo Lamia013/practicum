@@ -195,3 +195,108 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
         });
     }
 };
+// ================= GET MY FAVORITE EVENTS =================
+
+export const getMyFavorites = async (
+    req: AuthRequest,
+    res: Response
+) => {
+    try {
+        const user = await User.findById(req.userId)
+            .populate({
+                path: "favoriteEvents",
+                select: "title image price eventDate venue"
+            });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            favorites: user.favoriteEvents
+        });
+
+    } catch (error) {
+        console.error("Get favorites error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve favorite events."
+        });
+    }
+};
+
+
+// ================= TOGGLE FAVORITE EVENT =================
+
+export const toggleFavorite = async (
+    req: AuthRequest,
+    res: Response
+) => {
+    try {
+        const eventId = req.params.eventId;
+
+        if (typeof eventId !== "string") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid event ID."
+            });
+        }
+
+        // Check whether the supplied ID is a valid MongoDB ObjectId
+        if (!mongoose.Types.ObjectId.isValid(eventId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid event ID."
+            });
+        }
+
+        const user = await User.findById(req.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        const alreadyFavorite = user.favoriteEvents.some(
+            (id) => id.toString() === eventId
+        );
+
+        if (alreadyFavorite) {
+            // Remove from favourites
+            user.favoriteEvents = user.favoriteEvents.filter(
+                (id) => id.toString() !== eventId
+            );
+        } else {
+            // Add to favourites
+            user.favoriteEvents.push(
+                new mongoose.Types.ObjectId(eventId)
+            );
+        }
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            isFavorite: !alreadyFavorite,
+            message: alreadyFavorite
+                ? "Event removed from favourites."
+                : "Event added to favourites.",
+            favoriteEvents: user.favoriteEvents
+        });
+
+    } catch (error) {
+        console.error("Toggle favorite error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update favourite."
+        });
+    }
+};

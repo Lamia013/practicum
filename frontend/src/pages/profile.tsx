@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
-import { useSearchParams } from "react-router-dom";
-
+import { useSearchParams, Link } from "react-router-dom";
 import {
     getMyProfile,
     updateMyProfile,
@@ -46,7 +45,15 @@ interface Payment {
     status: string;
     paymentDate?: string;
 }
-
+interface FavouriteEvent {
+    _id: string;
+    title: string;
+    image?: string;
+    price?: number;
+    eventDate?: string;
+    venue?: string;
+    location?: string;
+}
 const emptyProfile: ProfileData = {
     firstName: "",
     lastName: "",
@@ -62,7 +69,8 @@ function Profile() {
     const [activeTab, setActiveTab] = useState(
         searchParams.get("tab") || "personal"
     );
-
+    const [favorites, setFavorites] = useState<FavouriteEvent[]>([]);
+    const [loadingFavorites, setLoadingFavorites] = useState(false);
     const [profile, setProfile] = useState<ProfileData>(emptyProfile);
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [payments, setPayments] = useState<Payment[]>([]);
@@ -110,7 +118,51 @@ function Profile() {
 
         loadData();
     }, []);
+    // Load favourite events from MongoDB
+    useEffect(() => {
+        if (activeTab !== "favorites") return;
 
+        const loadFavorites = async () => {
+            const token = localStorage.getItem("token");
+
+            if (!token) return;
+
+            try {
+                setLoadingFavorites(true);
+
+                const API_URL =
+                    import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+                const response = await fetch(
+                    `${API_URL}/api/profile/favorites`,
+                    {
+                        method: "GET",
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                        cache: "no-store",
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Could not load favourite events."
+                    );
+                }
+
+                setFavorites(data.favorites || []);
+            } catch (error) {
+                console.error("Failed to load favourites:", error);
+                setMessage("Unable to load your favourite events.");
+            } finally {
+                setLoadingFavorites(false);
+            }
+        };
+
+        loadFavorites();
+    }, [activeTab]);
     // Keep tabs synced with URL
     useEffect(() => {
         const tab = searchParams.get("tab") || "personal";
@@ -218,9 +270,8 @@ function Profile() {
         (payment) => payment.status === "SUCCESS"
     ).length;
 
-    const initials = `${profile.firstName?.[0] || "U"}${
-        profile.lastName?.[0] || ""
-    }`.toUpperCase();
+    const initials = `${profile.firstName?.[0] || "U"}${profile.lastName?.[0] || ""
+        }`.toUpperCase();
 
     const displayName =
         `${profile.firstName} ${profile.lastName}`.trim() || "Your Account";
@@ -274,7 +325,54 @@ function Profile() {
             </div>
         );
     }
+    // Remove an event from favourites
+    const handleRemoveFavorite = async (eventId: string) => {
+        const token = localStorage.getItem("token");
 
+        if (!token) {
+            alert("Please log in first.");
+            return;
+        }
+
+        try {
+            const API_URL =
+                import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+            const response = await fetch(
+                `${API_URL}/api/profile/favorites/${eventId}`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json",
+                    },
+                    cache: "no-store",
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Could not update favourite."
+                );
+            }
+
+            if (!data.isFavorite) {
+                setFavorites((previous) =>
+                    previous.filter((event) => event._id !== eventId)
+                );
+            }
+        } catch (error) {
+            console.error("Remove favourite error:", error);
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Something went wrong."
+            );
+        }
+    };
     return (
         <div className="bg-[#F4F5F5] text-[#424B56] border-t-2 border-[#E8E7E3] -mb-8">
 
@@ -348,11 +446,10 @@ function Profile() {
                                 <button
                                     key={item.id}
                                     onClick={() => changeTab(item.id)}
-                                    className={`shrink-0 w-full flex items-center gap-3 px-3 py-3 rounded-md text-left text-sm transition-all ${
-                                        activeTab === item.id
-                                            ? "bg-[#EEF1F1] text-[#587795] font-semibold"
-                                            : "text-[#424B56] hover:bg-[#F7F8F8]"
-                                    }`}
+                                    className={`shrink-0 w-full flex items-center gap-3 px-3 py-3 rounded-md text-left text-sm transition-all ${activeTab === item.id
+                                        ? "bg-[#EEF1F1] text-[#587795] font-semibold"
+                                        : "text-[#424B56] hover:bg-[#F7F8F8]"
+                                        }`}
                                 >
                                     <i className={`fa-solid ${item.icon} w-4 text-center`} />
                                     <span>{item.label}</span>
@@ -686,13 +783,12 @@ function Profile() {
                                                             </td>
 
                                                             <td className="py-5 pl-4">
-                                                                <span className={`text-[10px] font-semibold px-3 py-1.5 rounded-full ${
-                                                                    success
-                                                                        ? "bg-[#E4F2E9] text-[#43815C]"
-                                                                        : pending
+                                                                <span className={`text-[10px] font-semibold px-3 py-1.5 rounded-full ${success
+                                                                    ? "bg-[#E4F2E9] text-[#43815C]"
+                                                                    : pending
                                                                         ? "bg-[#FBF2D9] text-[#A27D31]"
                                                                         : "bg-[#FBE7E5] text-[#BB625A]"
-                                                                }`}>
+                                                                    }`}>
                                                                     {payment.status}
                                                                 </span>
                                                             </td>
@@ -717,38 +813,163 @@ function Profile() {
                         </div>
                     )}
 
+
                     {/* FAVOURITES */}
                     {activeTab === "favorites" && (
                         <div className="max-w-6xl mx-auto bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
 
+                            {/* Header */}
                             <div className="px-6 py-5 border-b border-[#E8E7E3]">
-                                <h1 className="text-lg font-semibold text-[#302B43]">
-                                    Favourite Events
-                                </h1>
-                                <p className="text-xs text-[#999] mt-1">
-                                    Events you have saved for later
-                                </p>
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <h1 className="text-lg font-semibold text-[#302B43]">
+                                            Favourite Events
+                                        </h1>
+
+                                        <p className="text-xs text-[#999] mt-1">
+                                            Events you have saved for later
+                                        </p>
+                                    </div>
+
+                                    <span className="text-xs bg-[#EEF1F3] text-[#587795] px-3 py-2 rounded-full">
+                                        {favorites.length} Saved
+                                    </span>
+                                </div>
                             </div>
 
-                            <div className="text-center py-16 px-5">
-                                <i className="fa-regular fa-heart text-4xl text-[#B7C5D0]" />
-                                <h3 className="font-semibold text-[#302B43] mt-4">
-                                    Your favourites live here
-                                </h3>
-                                <p className="text-sm text-[#999] mt-2">
-                                    Save events using the heart icon to find them later.
-                                </p>
-                                <button
-                                    onClick={() => {
-                                        window.location.href = "/events";
-                                    }}
-                                    className="mt-5 bg-[#587795] text-white px-6 py-3 rounded-md text-sm hover:bg-[#466580] transition"
-                                >
-                                    Browse Events
-                                </button>
+                            <div className="p-5 md:p-7">
+
+                                {/* Loading */}
+                                {loadingFavorites ? (
+                                    <div className="text-center py-16">
+                                        <div className="w-9 h-9 border-4 border-[#DCE4EA] border-t-[#587795] rounded-full animate-spin mx-auto" />
+
+                                        <p className="text-sm text-[#999] mt-4">
+                                            Loading your favourite events...
+                                        </p>
+                                    </div>
+                                ) : favorites.length > 0 ? (
+
+                                    /* Favourite event cards */
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                                        {favorites.map((event) => (
+                                            <div
+                                                key={event._id}
+                                                className="group relative bg-white border border-[#EEEEEA] rounded-xl overflow-hidden hover:shadow-lg transition duration-300"
+                                            >
+
+                                                {/* Event image */}
+                                                <Link to={`/event/${event._id}`}>
+                                                    <div className="h-52 overflow-hidden bg-[#F3F5F5]">
+                                                        <img
+                                                            src={
+                                                                event.image ||
+                                                                "/assets/default-event.jpg"
+                                                            }
+                                                            alt={event.title}
+                                                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                                                        />
+                                                    </div>
+                                                </Link>
+
+                                                {/* Remove favourite */}
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleRemoveFavorite(event._id)
+                                                    }
+                                                    title="Remove from favourites"
+                                                    aria-label="Remove from favourites"
+                                                    className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 text-red-400 flex items-center justify-center hover:bg-white hover:text-red-500 transition"
+                                                >
+                                                    <i className="fa-solid fa-heart" />
+                                                </button>
+
+                                                {/* Event information */}
+                                                <div className="p-4">
+
+                                                    <Link to={`/event/${event._id}`}>
+                                                        <h3 className="font-semibold text-[#302B43] text-base hover:text-[#587795] transition line-clamp-2">
+                                                            {event.title}
+                                                        </h3>
+                                                    </Link>
+
+                                                    {event.eventDate && (
+                                                        <p className="text-xs text-[#999] mt-3">
+                                                            <i className="fa-regular fa-calendar mr-2 text-[#B18D58]" />
+
+                                                            {new Date(
+                                                                event.eventDate
+                                                            ).toLocaleDateString("en-GB", {
+                                                                day: "numeric",
+                                                                month: "short",
+                                                                year: "numeric",
+                                                            })}
+                                                        </p>
+                                                    )}
+
+                                                    {(event.venue || event.location) && (
+                                                        <p className="text-xs text-[#999] mt-2">
+                                                            <i className="fa-solid fa-location-dot mr-2 text-[#B18D58]" />
+
+                                                            {event.venue || event.location}
+                                                        </p>
+                                                    )}
+
+                                                    <div className="flex items-center justify-between mt-5 pt-4 border-t border-[#EEEEEA]">
+
+                                                        <p className="text-sm font-semibold text-[#302B43]">
+                                                            ৳{Number(event.price || 0).toLocaleString("en-BD")}
+                                                            <span className="text-[10px] text-[#999] font-normal">
+                                                                {" "}onwards
+                                                            </span>
+                                                        </p>
+
+                                                        <Link
+                                                            to={`/event/${event._id}`}
+                                                            className="text-xs font-medium text-[#587795] hover:text-[#B18D58] transition"
+                                                        >
+                                                            View Event
+                                                            <i className="fa-solid fa-arrow-right ml-2" />
+                                                        </Link>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+
+                                    </div>
+
+                                ) : (
+
+                                    /* Empty state */
+                                    <div className="text-center py-16 px-5">
+
+                                        <i className="fa-regular fa-heart text-4xl text-[#B7C5D0]" />
+
+                                        <h3 className="font-semibold text-[#302B43] mt-4">
+                                            No favourite events yet
+                                        </h3>
+
+                                        <p className="text-sm text-[#999] mt-2">
+                                            Save events using the heart icon to find them here later.
+                                        </p>
+
+                                        <Link
+                                            to="/events"
+                                            className="inline-block mt-5 bg-[#587795] text-white px-6 py-3 rounded-md text-sm hover:bg-[#466580] transition"
+                                        >
+                                            Browse Events
+                                        </Link>
+
+                                    </div>
+                                )}
+
                             </div>
                         </div>
                     )}
+
 
                     {/* SETTINGS */}
                     {activeTab === "settings" && (

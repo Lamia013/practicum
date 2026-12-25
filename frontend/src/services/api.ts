@@ -1,11 +1,15 @@
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-export async function apiRequest(endpoint: string, options: RequestInit = {}) {
+export async function apiRequest(
+    endpoint: string,
+    options: RequestInit = {}
+) {
     const token = localStorage.getItem("token");
-    const url = `${API_URL}${endpoint}`;
 
-    const response = await fetch(url, {
+    const response = await fetch(`${API_URL}${endpoint}`, {
         ...options,
+        cache: "no-store",
         headers: {
             "Content-Type": "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -15,7 +19,7 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
 
     const text = await response.text();
 
-    console.log("API REQUEST:", url);
+    console.log("API REQUEST:", endpoint);
     console.log("TOKEN EXISTS:", !!token);
     console.log("STATUS:", response.status);
     console.log("RESPONSE:", text);
