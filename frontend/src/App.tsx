@@ -15,9 +15,9 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminLogin from "./pages/admin/adminLogin";
 import AdminDashboard from "./pages/admin/adminDashboard";
 import AdminOrganizations from "./pages/admin/AdminOrganizations";
-
-
-
+import AdminEvents from "./pages/admin/AdminEvents";
+import AdminTickets from "./pages/admin/AdminTickets";
+import AdminFeedback from "./pages/admin/AdminFeedback";
 
 function AppContent() {
     const location = useLocation();
@@ -47,9 +47,10 @@ function AppContent() {
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/users" element={<AdminUsers />} />
                 <Route path="/admin/organizations" element={<AdminOrganizations />} />
-
-
-
+                <Route path="/admin/events" element={<AdminEvents />} />
+                <Route path="/admin/tickets" element={<AdminTickets />} />
+                <Route path="/admin/feedback" element={<AdminFeedback />} />
+                
                 {/* Unknown admin page */}
                 <Route
                     path="/admin/*"

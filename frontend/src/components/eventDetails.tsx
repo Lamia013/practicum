@@ -23,7 +23,7 @@ interface EventData {
 function EventDetails() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-
+    const isLoggedIn = !!localStorage.getItem("token");
     const [event, setEvent] = useState<EventData | null>(null);
     const [recommendations, setRecommendations] = useState<EventData[]>([]);
     const [loading, setLoading] = useState(true);
@@ -122,6 +122,10 @@ function EventDetails() {
     };
 
     const handleBooking = () => {
+        if (!isLoggedIn) {
+            navigate("/authentication");
+            return;
+        }
         if (!ticket || ticket.quantity <= 0) return;
 
         navigate("/seat-selection", {
@@ -268,8 +272,8 @@ function EventDetails() {
                                             key={index}
                                             onClick={() => handleTicketSelection(index)}
                                             className={`border px-3 py-1.5 rounded-sm flex justify-between items-center gap-2 ${item.quantity > 0
-                                                    ? "cursor-pointer hover:border-[#B18D58]"
-                                                    : "bg-gray-50 opacity-60 cursor-not-allowed"
+                                                ? "cursor-pointer hover:border-[#B18D58]"
+                                                : "bg-gray-50 opacity-60 cursor-not-allowed"
                                                 } ${selectedTicket === index
                                                     ? "border-[#B18D58] bg-[#B18D58]/5"
                                                     : "border-[#E8E7E3]"
@@ -280,10 +284,10 @@ function EventDetails() {
 
                                                 <i
                                                     className={`fa-${item.quantity <= 0
-                                                            ? "solid fa-circle-xmark text-gray-400"
-                                                            : selectedTicket === index
-                                                                ? "solid fa-circle-check text-[#B18D58]"
-                                                                : "regular fa-circle text-[#AAAAAA]"
+                                                        ? "solid fa-circle-xmark text-gray-400"
+                                                        : selectedTicket === index
+                                                            ? "solid fa-circle-check text-[#B18D58]"
+                                                            : "regular fa-circle text-[#AAAAAA]"
                                                         } text-[11px]`}
                                                 />
 
@@ -371,7 +375,7 @@ function EventDetails() {
                                             </p>
 
                                             <p className="text-[9px] text-[#999999]">
-                                                Log in to see if you can enjoy the benefits.
+                                                Download app to see if you can enjoy the benefits.
                                             </p>
 
                                         </div>
@@ -408,8 +412,8 @@ function EventDetails() {
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id)}
                                     className={`info-tab shrink-0 py-4 text-sm border-b-2 transition-colors duration-300 ${activeTab === tab.id
-                                            ? "font-semibold text-[#587795] border-[#B18D58]"
-                                            : "font-medium text-[#999999] border-transparent hover:text-[#587795]"
+                                        ? "font-semibold text-[#587795] border-[#B18D58]"
+                                        : "font-medium text-[#999999] border-transparent hover:text-[#587795]"
                                         }`}
                                 >
                                     {tab.label}

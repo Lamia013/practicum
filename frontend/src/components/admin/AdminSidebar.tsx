@@ -33,7 +33,7 @@ function AdminSidebar() {
         },
         {
             name: "Bookings",
-            path: "/admin/bookings",
+            path: "/admin/tickets",
             icon: "fa-ticket"
         },
         {
@@ -81,7 +81,7 @@ function AdminSidebar() {
                 ))}
             </nav>
 
-            <div className="p-4 border-t border-white/10">
+            <div className="p-4 border-t mt-auto border-white/10">
                 <button
                     onClick={handleLogout}
                     className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-red-500/20 hover:text-white transition text-sm"

@@ -408,8 +408,6 @@ function Payment() {
                                             </p>
                                         </div>
                                     </div>
-
-                                    <i className="fa-solid fa-check-circle text-[#587795]" />
                                 </div>
 
                                 {/* NAGAD */}
@@ -428,8 +426,6 @@ function Payment() {
                                             </p>
                                         </div>
                                     </div>
-
-                                    <i className="fa-solid fa-check-circle text-[#587795]" />
                                 </div>
 
                                 {/* CARD */}
@@ -448,8 +444,6 @@ function Payment() {
                                             </p>
                                         </div>
                                     </div>
-
-                                    <i className="fa-solid fa-check-circle text-[#587795]" />
                                 </div>
 
                             </div>
@@ -461,7 +455,6 @@ function Payment() {
 
                                 <p className="text-[10px] text-[#777777] leading-5">
                                     You will be redirected to the secure SSLCommerz checkout page.
-                                    Select bKash, Nagad, or card payment there.
                                 </p>
                             </div>
 

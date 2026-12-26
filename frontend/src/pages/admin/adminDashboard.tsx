@@ -19,6 +19,20 @@ interface Statistics {
     successfulPayments: number;
 }
 
+interface MonthlyRevenue {
+    monthKey: string;
+    monthLabel: string;
+    revenue: number;
+    paymentCount: number;
+}
+
+interface DailyRevenue {
+    day: number;
+    label: string;
+    revenue: number;
+    paymentCount: number;
+}
+
 interface Payment {
     _id: string;
     user?: {
@@ -51,6 +65,10 @@ interface UpcomingEvent {
 interface DashboardData {
     success: boolean;
     statistics: Statistics;
+    revenueYear: number;
+    revenueMonth: number;
+    yearlyRevenue: MonthlyRevenue[];
+    dailyRevenue: DailyRevenue[];
     recentPayments: Payment[];
     upcomingEvents: UpcomingEvent[];
 }
@@ -58,15 +76,33 @@ interface DashboardData {
 function AdminDashboard() {
     const navigate = useNavigate();
 
+    const currentDate = new Date();
+
     const [data, setData] = useState<DashboardData | null>(null);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+    const [revenueView, setRevenueView] = useState<"yearly" | "monthly">(
+        "yearly"
+    );
+
+    const [selectedYear, setSelectedYear] = useState(
+        currentDate.getFullYear()
+    );
+
+    const [selectedMonth, setSelectedMonth] = useState(
+        currentDate.getMonth() + 1
+    );
 
     const adminUser = JSON.parse(
         localStorage.getItem("adminUser") || "{}"
     );
 
+    // Fetch dashboard data whenever selected year/month changes.
     useEffect(() => {
+        let cancelled = false;
+
         const fetchDashboard = async () => {
             const token = localStorage.getItem("adminToken");
 
@@ -76,8 +112,16 @@ function AdminDashboard() {
             }
 
             try {
+                setLoading(true);
+                setError("");
+
+                const params = new URLSearchParams({
+                    year: String(selectedYear),
+                    month: String(selectedMonth)
+                });
+
                 const response = await fetch(
-                    `${API_URL}/api/admin/dashboard`,
+                    `${API_URL}/api/admin/dashboard?${params.toString()}`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`
@@ -90,6 +134,7 @@ function AdminDashboard() {
                 if (response.status === 401 || response.status === 403) {
                     localStorage.removeItem("adminToken");
                     localStorage.removeItem("adminUser");
+
                     navigate("/admin/login", { replace: true });
                     return;
                 }
@@ -100,21 +145,31 @@ function AdminDashboard() {
                     );
                 }
 
-                setData(result);
+                if (!cancelled) {
+                    setData(result);
+                }
 
             } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : "Something went wrong."
-                );
+                if (!cancelled) {
+                    setError(
+                        err instanceof Error
+                            ? err.message
+                            : "Something went wrong."
+                    );
+                }
             } finally {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         };
 
         fetchDashboard();
-    }, [navigate]);
+
+        return () => {
+            cancelled = true;
+        };
+    }, [navigate, selectedYear, selectedMonth]);
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("en-BD", {
@@ -125,7 +180,13 @@ function AdminDashboard() {
     };
 
     const formatDate = (date: string) => {
-        return new Date(date).toLocaleDateString("en-GB", {
+        const parsedDate = new Date(date);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+            return "Not available";
+        }
+
+        return parsedDate.toLocaleDateString("en-GB", {
             day: "2-digit",
             month: "short",
             year: "numeric"
@@ -186,12 +247,70 @@ function AdminDashboard() {
         }
     ];
 
-    if (loading) {
+    const monthNames = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+    ];
+
+    const availableYears = Array.from(
+        { length: 10 },
+        (_, index) => currentDate.getFullYear() - index
+    );
+
+    // Revenue chart data.
+    const chartData =
+        revenueView === "yearly"
+            ? (data?.yearlyRevenue || []).map(item => ({
+                key: item.monthKey,
+                label: item.monthLabel,
+                revenue: item.revenue,
+                paymentCount: item.paymentCount
+            }))
+            : (data?.dailyRevenue || []).map(item => ({
+                key: String(item.day),
+                label: item.label,
+                revenue: item.revenue,
+                paymentCount: item.paymentCount
+            }));
+
+    const maxRevenue = Math.max(
+        ...chartData.map(item => item.revenue),
+        0
+    );
+
+    const chartTotal = chartData.reduce(
+        (total, item) => total + item.revenue,
+        0
+    );
+
+    const chartPayments = chartData.reduce(
+        (total, item) => total + item.paymentCount,
+        0
+    );
+
+    const chartPeriod =
+        revenueView === "yearly"
+            ? `Revenue during ${selectedYear}`
+            : `Daily revenue during ${monthNames[selectedMonth - 1]} ${selectedYear}`;
+
+    if (loading && !data) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-[#E8E7E3]">
                 <div className="text-center">
                     <i className="fa-solid fa-spinner fa-spin text-3xl text-[#587795]" />
-                    <p className="mt-4 text-gray-600">Loading dashboard...</p>
+                    <p className="mt-4 text-gray-600">
+                        Loading dashboard...
+                    </p>
                 </div>
             </div>
         );
@@ -277,49 +396,195 @@ function AdminDashboard() {
 
                     {/* Revenue Overview */}
                     <section className="mt-8 bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-                        <div className="flex items-center justify-between mb-5">
+
+                        {/* Heading and toggle */}
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
                             <div>
                                 <h3 className="font-semibold text-[#302447] text-lg">
                                     Revenue Overview
                                 </h3>
                                 <p className="text-sm text-gray-500 mt-1">
-                                    Total revenue from successful payments
+                                    Actual revenue from successful payments
+                                </p>
+                            </div>
+
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <div className="flex bg-[#F5F5F2] rounded-lg p-1">
+                                    <button
+                                        onClick={() => setRevenueView("yearly")}
+                                        className={`px-4 py-2 text-sm rounded-md transition ${
+                                            revenueView === "yearly"
+                                                ? "bg-[#302447] text-white shadow-sm"
+                                                : "text-gray-600 hover:text-[#302447]"
+                                        }`}
+                                    >
+                                        Yearly
+                                    </button>
+
+                                    <button
+                                        onClick={() => setRevenueView("monthly")}
+                                        className={`px-4 py-2 text-sm rounded-md transition ${
+                                            revenueView === "monthly"
+                                                ? "bg-[#302447] text-white shadow-sm"
+                                                : "text-gray-600 hover:text-[#302447]"
+                                        }`}
+                                    >
+                                        Monthly
+                                    </button>
+                                </div>
+
+                                {/* Year selector */}
+                                <select
+                                    value={selectedYear}
+                                    onChange={(e) => setSelectedYear(Number(e.target.value))}
+                                    className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-[#302447] outline-none focus:border-[#B18D58]"
+                                >
+                                    {availableYears.map(year => (
+                                        <option key={year} value={year}>
+                                            {year}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                {/* Month selector */}
+                                {revenueView === "monthly" && (
+                                    <select
+                                        value={selectedMonth}
+                                        onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-[#302447] outline-none focus:border-[#B18D58]"
+                                    >
+                                        {monthNames.map((month, index) => (
+                                            <option
+                                                key={month}
+                                                value={index + 1}
+                                            >
+                                                {month}
+                                            </option>
+                                        ))}
+                                    </select>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Chart description */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <div>
+                                <p className="text-sm font-medium text-[#302447]">
+                                    {chartPeriod}
+                                </p>
+                                <p className="text-xs text-gray-400 mt-1">
+                                    {revenueView === "yearly"
+                                        ? "Each bar represents one month."
+                                        : "Each bar represents one day."}
                                 </p>
                             </div>
 
                             <span className="text-xs bg-green-50 text-green-700 px-3 py-2 rounded-full">
+                                <i className="fa-solid fa-circle-check mr-1" />
                                 Successful payments only
                             </span>
                         </div>
 
-                        <div className="flex items-end justify-between gap-3 h-36 border-b border-gray-200 pb-2">
-                            {[20, 35, 28, 55, 42, 70, 60, 85, 75, 100, 90, 100].map(
-                                (height, index) => (
-                                    <div
-                                        key={index}
-                                        className="flex-1 h-full flex items-end"
-                                    >
-                                        <div
-                                            className="w-full rounded-t-md bg-[#587795] opacity-80"
-                                            style={{ height: `${height}%` }}
-                                        />
-                                    </div>
-                                )
-                            )}
+                        {/* Chart */}
+                        <div className="overflow-x-auto">
+                            <div className={`${
+                                revenueView === "monthly"
+                                    ? "min-w-[750px]"
+                                    : "min-w-[600px]"
+                            }`}>
+
+                                <div className="flex items-end gap-2 sm:gap-3 h-64 border-b border-gray-200 pb-2">
+
+                                    {chartData.map((item) => {
+                                        const height =
+                                            maxRevenue > 0
+                                                ? (item.revenue / maxRevenue) * 100
+                                                : 0;
+
+                                        return (
+                                            <div
+                                                key={item.key}
+                                                className="flex-1 h-full min-w-0 flex flex-col items-center justify-end group"
+                                                title={`${item.label}: ${formatCurrency(item.revenue)} | ${item.paymentCount} successful payments`}
+                                            >
+                                                <div className="text-[10px] text-gray-500 mb-2 whitespace-nowrap">
+                                                    {item.revenue > 0
+                                                        ? formatCurrency(item.revenue)
+                                                        : ""}
+                                                </div>
+
+                                                <div className="w-full flex-1 flex items-end">
+                                                    <div
+                                                        className="w-full rounded-t-md bg-[#587795] opacity-85 transition-all duration-300 group-hover:bg-[#302447]"
+                                                        style={{
+                                                            height: `${height}%`,
+                                                            minHeight: item.revenue > 0 ? "4px" : "0px"
+                                                        }}
+                                                    />
+                                                </div>
+
+                                                <span className="text-[11px] text-gray-500 mt-3 whitespace-nowrap">
+                                                    {item.label}
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+
+                                </div>
+                            </div>
                         </div>
 
-                        <p className="text-xs text-gray-400 mt-3">
-                            This is a visual placeholder, not historical monthly revenue data.
-                        </p>
+                        {/* Empty state */}
+                        {maxRevenue === 0 && (
+                            <div className="text-center py-5">
+                                <i className="fa-solid fa-chart-column text-2xl text-gray-300" />
+                                <p className="text-sm text-gray-400 mt-2">
+                                    No successful payment revenue recorded for this period.
+                                </p>
+                            </div>
+                        )}
 
-                        <div className="mt-5">
-                            <p className="text-sm text-gray-500">
-                                Recorded revenue
-                            </p>
-                            <p className="text-2xl font-bold text-[#302447] mt-1">
-                                {formatCurrency(stats?.totalRevenue ?? 0)}
-                            </p>
+                        {/* Revenue summary */}
+                        <div className="mt-6 pt-5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-5">
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    {revenueView === "yearly"
+                                        ? "Total revenue this year"
+                                        : "Total revenue this month"}
+                                </p>
+                                <p className="text-xl md:text-2xl font-bold text-[#302447] mt-1">
+                                    {formatCurrency(chartTotal)}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    Successful transactions
+                                </p>
+                                <p className="text-xl md:text-2xl font-bold text-[#302447] mt-1">
+                                    {chartPayments}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    All-time recorded revenue
+                                </p>
+                                <p className="text-xl md:text-2xl font-bold text-[#302447] mt-1">
+                                    {formatCurrency(stats?.totalRevenue ?? 0)}
+                                </p>
+                            </div>
+
                         </div>
+
+                        {loading && (
+                            <p className="text-xs text-[#587795] mt-4">
+                                <i className="fa-solid fa-spinner fa-spin mr-2" />
+                                Updating revenue data...
+                            </p>
+                        )}
+
                     </section>
 
                     {/* Recent Payments */}

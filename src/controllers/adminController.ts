@@ -135,16 +135,61 @@ export const getAdminProfile = async (
 };
 
 
-// ==========================================
 // DASHBOARD ANALYTICS
-// GET /api/admin/dashboard
-// ==========================================
 
 export const getAdminDashboard = async (
     req: AdminRequest,
     res: Response
 ) => {
     try {
+        const now = new Date();
+
+        const requestedYear = Number(req.query.year);
+        const requestedMonth = Number(req.query.month);
+
+        const year =
+            Number.isInteger(requestedYear) &&
+            requestedYear >= 2000 &&
+            requestedYear <= 2100
+                ? requestedYear
+                : now.getFullYear();
+
+        const month =
+            Number.isInteger(requestedMonth) &&
+            requestedMonth >= 1 &&
+            requestedMonth <= 12
+                ? requestedMonth
+                : now.getMonth() + 1;
+
+        // Bangladesh is UTC+6.
+        const TIMEZONE = "Asia/Dhaka";
+        const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
+
+        // Convert Bangladesh calendar boundaries into UTC dates.
+        const makeBDDate = (
+            selectedYear: number,
+            selectedMonth: number,
+            day: number
+        ) => {
+            return new Date(
+                Date.UTC(
+                    selectedYear,
+                    selectedMonth - 1,
+                    day
+                ) - BD_OFFSET_MS
+            );
+        };
+
+        const yearStart = makeBDDate(year, 1, 1);
+        const yearEnd = makeBDDate(year + 1, 1, 1);
+
+        const monthStart = makeBDDate(year, month, 1);
+        const monthEnd = makeBDDate(year, month + 1, 1);
+
+        const daysInMonth = new Date(
+            Date.UTC(year, month, 0)
+        ).getUTCDate();
+
         const [
             totalUsers,
             totalOrganizations,
@@ -152,6 +197,8 @@ export const getAdminDashboard = async (
             totalTickets,
             totalFeedback,
             successfulPayments,
+            yearlyAggregation,
+            dailyAggregation,
             recentPayments,
             upcomingEvents
         ] = await Promise.all([
@@ -166,6 +213,7 @@ export const getAdminDashboard = async (
 
             Feedback.countDocuments(),
 
+            // All-time successful revenue
             Payment.aggregate([
                 {
                     $match: {
@@ -185,15 +233,89 @@ export const getAdminDashboard = async (
                 }
             ]),
 
+            // Revenue grouped by month for selected year
+            Payment.aggregate([
+                {
+                    $match: {
+                        status: "SUCCESS",
+                        date: {
+                            $gte: yearStart,
+                            $lt: yearEnd
+                        }
+                    }
+                },
+                {
+                    $group: {
+                        _id: {
+                            $dateToString: {
+                                format: "%Y-%m",
+                                date: "$date",
+                                timezone: TIMEZONE
+                            }
+                        },
+                        revenue: {
+                            $sum: "$amount"
+                        },
+                        paymentCount: {
+                            $sum: 1
+                        }
+                    }
+                },
+                {
+                    $sort: {
+                        _id: 1
+                    }
+                }
+            ]),
+
+            // Revenue grouped by day for selected month
+            Payment.aggregate([
+                {
+                    $match: {
+                        status: "SUCCESS",
+                        date: {
+                            $gte: monthStart,
+                            $lt: monthEnd
+                        }
+                    }
+                },
+                {
+                    $group: {
+                        _id: {
+                            $dateToString: {
+                                format: "%d",
+                                date: "$date",
+                                timezone: TIMEZONE
+                            }
+                        },
+                        revenue: {
+                            $sum: "$amount"
+                        },
+                        paymentCount: {
+                            $sum: 1
+                        }
+                    }
+                },
+                {
+                    $sort: {
+                        _id: 1
+                    }
+                }
+            ]),
+
+            // Latest payments
             Payment.find()
-                .sort({ createdAt: -1 })
+                .sort({ date: -1 })
                 .limit(5)
                 .populate("user", "firstName lastName email")
                 .populate("event", "title")
                 .select("-valId"),
 
+            // Upcoming events
             Event.find({
-                eventDate: { $gte: new Date() }
+                eventDate: {
+                    $gte: now
+                }
             })
                 .sort({ eventDate: 1 })
                 .limit(5)
@@ -205,6 +327,54 @@ export const getAdminDashboard = async (
             totalRevenue: 0,
             totalPayments: 0
         };
+
+        // Create all 12 months, including months with zero revenue.
+        const yearlyRevenue = Array.from(
+            { length: 12 },
+            (_, index) => {
+                const monthNumber = index + 1;
+
+                const monthKey =
+                    `${year}-${String(monthNumber).padStart(2, "0")}`;
+
+                const found = yearlyAggregation.find(
+                    (item: any) => item._id === monthKey
+                );
+
+                return {
+                    monthKey,
+                    monthLabel: new Date(
+                        Date.UTC(year, index, 1)
+                    ).toLocaleDateString("en-US", {
+                        month: "short",
+                        timeZone: "UTC"
+                    }),
+                    revenue: found?.revenue || 0,
+                    paymentCount: found?.paymentCount || 0
+                };
+            }
+        );
+
+        // Create every day of the selected month.
+        const dailyRevenue = Array.from(
+            { length: daysInMonth },
+            (_, index) => {
+                const dayNumber = index + 1;
+
+                const dayKey = String(dayNumber).padStart(2, "0");
+
+                const found = dailyAggregation.find(
+                    (item: any) => item._id === dayKey
+                );
+
+                return {
+                    day: dayNumber,
+                    label: String(dayNumber),
+                    revenue: found?.revenue || 0,
+                    paymentCount: found?.paymentCount || 0
+                };
+            }
+        );
 
         return res.status(200).json({
             success: true,
@@ -219,8 +389,13 @@ export const getAdminDashboard = async (
                 successfulPayments: revenueData.totalPayments
             },
 
-            recentPayments,
+            revenueYear: year,
+            revenueMonth: month,
 
+            yearlyRevenue,
+            dailyRevenue,
+
+            recentPayments,
             upcomingEvents
         });
 
@@ -233,3 +408,4 @@ export const getAdminDashboard = async (
         });
     }
 };
+

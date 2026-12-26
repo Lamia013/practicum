@@ -182,7 +182,7 @@ function FeaturedEventCard({ event }: FeaturedEventCardProps) {
                 <i
                     className={`fa-heart text-base drop-shadow-md transition duration-300 ${
                         isFavorite
-                            ? "fa-solid text-red-500"
+                            ? "fa-solid text-white"
                             : "fa-regular text-white"
                     }`}
                 ></i>
