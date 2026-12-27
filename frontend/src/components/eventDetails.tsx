@@ -20,6 +20,15 @@ interface EventData {
     ticketTypes: TicketType[];
 }
 
+const isEventExpired = (eventDate: string) => {
+    const eventDay = new Date(eventDate);
+    const today = new Date();
+
+    eventDay.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+
+    return eventDay < today;
+};
 function EventDetails() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -387,11 +396,11 @@ function EventDetails() {
 
                                         <button
                                             onClick={handleBooking}
-                                            disabled={ticket.quantity <= 0}
-                                            className="bg-[#587795] hover:bg-[#45647F] text-white px-5 py-3 rounded-full transition duration-300 disabled:opacity-50"
+                                            disabled={ticket.quantity <= 0 || isEventExpired(event.eventDate)}
+                                            className="bg-[#587795] hover:bg-[#45647F] text-white px-5 py-3 rounded-full transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             <i className="fa-solid fa-ticket mr-1" />
-                                            Book
+                                            {isEventExpired(event.eventDate) ? "Event Ended" : "Book"}
                                         </button>
 
                                     </div>
