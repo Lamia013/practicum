@@ -1,8 +1,8 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IOrganization extends Document {
-    firstName: string;
-    lastName: string;
+    orgName: string;
+    shortName: string;
     password: string;
     location: {
         city: string;
@@ -16,13 +16,13 @@ export interface IOrganization extends Document {
 
 const organizationSchema = new Schema<IOrganization>(
     {
-        firstName: {
+        orgName: {
             type: String,
             required: true,
             trim: true
         },
 
-        lastName: {
+        shortName: {
             type: String,
             required: true,
             trim: true

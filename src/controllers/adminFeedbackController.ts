@@ -86,7 +86,7 @@ export const getAllFeedback = async (
             Feedback.find(filter)
                 .populate("user", "firstName lastName email")
                 .populate("event", "title venue eventDate")
-                .populate("organization", "firstName lastName email")
+                .populate("organization", "orgName shortName email")
                 .sort({ date: -1 })
                 .skip(skip)
                 .limit(limit)
@@ -133,7 +133,7 @@ export const getFeedbackById = async (
         const feedback = await Feedback.findById(feedbackId)
             .populate("user", "firstName lastName email phoneNumbers")
             .populate("event", "title venue location eventDate")
-            .populate("organization", "firstName lastName email");
+            .populate("organization", "orgName shortName email");
 
         if (!feedback) {
             return res.status(404).json({

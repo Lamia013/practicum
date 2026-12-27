@@ -6,6 +6,9 @@ import profileRoutes from "./routes/profileRoutes.js";
 import seatRoutes from "./routes/seatRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js"; 
 import adminRoutes from "./routes/adminRoutes.js";
+import organizationRoutes from "./routes/organizationRoutes.js";
+import feedbackRoutes from "./routes/feedbackRoutes.js";
+
 
 const app: Application = express();
 
@@ -22,7 +25,8 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/seats", seatRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin", adminRoutes);
-
+app.use("/api/organization", organizationRoutes);
+app.use("/api/feedback", feedbackRoutes);
 
 app.get("/", (req: Request, res: Response) => {
     res.send("Hello World");

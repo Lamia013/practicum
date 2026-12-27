@@ -40,7 +40,7 @@ export const getAllEvents = async (
 
         const [events, total] = await Promise.all([
             Event.find(filter)
-                .populate("organization", "firstName lastName email")
+                .populate("organization", "orgName shortName email")
                 .sort({ eventDate: -1 })
                 .skip(skip)
                 .limit(limit)
@@ -84,7 +84,7 @@ export const getEventById = async (
         }
 
         const event = await Event.findById(eventId)
-            .populate("organization", "firstName lastName email phoneNumbers");
+            .populate("organization", "orgName shortName email phoneNumbers");
 
         if (!event) {
             return res.status(404).json({
@@ -217,7 +217,7 @@ export const createEvent = async (
         });
 
         const populatedEvent = await Event.findById(event._id)
-            .populate("organization", "firstName lastName email");
+            .populate("organization", "orgName shortName email");
 
         return res.status(201).json({
             success: true,
@@ -410,7 +410,7 @@ export const updateEvent = async (
             eventId,
             { $set: updates },
             { new: true, runValidators: true }
-        ).populate("organization", "firstName lastName email");
+        ).populate("organization", "orgName shortName email");
 
         return res.status(200).json({
             success: true,

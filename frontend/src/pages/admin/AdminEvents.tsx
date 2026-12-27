@@ -22,8 +22,8 @@ const TICKET_TYPES = ["Early Bird", "Regular", "Premium"];
 
 interface Organization {
     _id: string;
-    firstName: string;
-    lastName: string;
+    orgName: string;
+    shortName: string;
     email: string;
 }
 
@@ -79,9 +79,20 @@ const emptyForm: EventForm = {
     ]
 };
 
-const getOrganizationName = (organization: Organization | string) => {
-    if (typeof organization === "string") return organization;
-    return `${organization.firstName} ${organization.lastName}`.trim();
+const getOrganizationName = (
+    organization: Organization | string | null | undefined
+): string => {
+    if (!organization) return "Unknown Organization";
+
+    if (typeof organization === "string") {
+        return organization;
+    }
+
+    return (
+        organization.orgName ||
+        organization.shortName ||
+        "Unknown Organization"
+    );
 };
 
 const formatDate = (date: string) => {
@@ -581,9 +592,7 @@ const AdminEvents = () => {
                                                 </td>
 
                                                 <td className="px-5 py-4 text-sm text-gray-600">
-                                                    {typeof event.organization === "string"
-                                                        ? "Organization"
-                                                        : getOrganizationName(event.organization)}
+                                                    {getOrganizationName(event.organization)}
                                                 </td>
 
                                                 <td className="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">
@@ -782,7 +791,7 @@ const AdminEvents = () => {
                                             <option value="">Select organization</option>
                                             {organizations.map(org => (
                                                 <option key={org._id} value={org._id}>
-                                                    {org.firstName} {org.lastName} ({org.email})
+                                                    {org.orgName} {org.shortName} ({org.email})
                                                 </option>
                                             ))}
                                         </select>

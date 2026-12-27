@@ -13,18 +13,36 @@ interface Event {
 function Navbar() {
     const navigate = useNavigate();
 
-    const [isLoggedIn, setIsLoggedIn] = useState(
-        !!localStorage.getItem("token")
-    );
-
     const [search, setSearch] = useState("");
     const [results, setResults] = useState<Event[]>([]);
     const [searchLoading, setSearchLoading] = useState(false);
     const [showResults, setShowResults] = useState(false);
 
+    const getProfileDestination = () => {
+        if (localStorage.getItem("adminToken")) {
+            return "/admin";
+        }
+
+        if (localStorage.getItem("orgToken")) {
+            return "/organization";
+        }
+
+        if (localStorage.getItem("token")) {
+            return "/profile";
+        }
+
+        return "/authentication";
+    };
+
+    const [profileDestination, setProfileDestination] = useState(
+        getProfileDestination()
+    );
+
+    const isLoggedIn = profileDestination !== "/authentication";
+
     useEffect(() => {
         const checkLogin = () => {
-            setIsLoggedIn(!!localStorage.getItem("token"));
+            setProfileDestination(getProfileDestination());
         };
 
         window.addEventListener("authChanged", checkLogin);
@@ -241,25 +259,33 @@ function Navbar() {
                     <div className="flex items-center gap-5 text-sm">
 
                         <Link
-                            to={isLoggedIn ? "/profile" : "/authentication"}
+                            to={profileDestination}
                             className="hover:text-[#587795]"
                         >
                             <i className="fa-regular fa-user mr-1"></i>
                             Profile
                         </Link>
 
-                        <Link to="/profile?tab=favorites" className="hover:text-[#587795]">
-                            <i className="fa-regular fa-heart mr-1"></i>
-                            Favorites
-                        </Link>
+                        {profileDestination === "/profile" && (
+                            <>
+                                <Link
+                                    to="/profile?tab=favorites"
+                                    className="hover:text-[#587795]"
+                                >
+                                    <i className="fa-regular fa-heart mr-1"></i>
+                                    Favorites
+                                </Link>
 
-                        <Link
-                            to="/profile?tab=bookings"
-                            className="hover:text-[#587795]"
-                        >
-                            <i className="fa-solid fa-ticket mr-1" />
-                            Tickets
-                        </Link>
+                                <Link
+                                    to="/profile?tab=bookings"
+                                    className="hover:text-[#587795]"
+                                >
+                                    <i className="fa-solid fa-ticket mr-1"></i>
+                                    Tickets
+                                </Link>
+                            </>
+                        )}
+
                     </div>
 
                 </div>
@@ -272,10 +298,9 @@ export default Navbar;
 
 
 // ================= VENUE =================
-
 export function Venue() {
     return (
-        <div id="venue" className="min-h-screen w-11/12 mx-auto mt-8">
+        <div id="venue" className="min-h-screen w-11/12 mx-auto mt-8 pb-12">
 
             <h2 className="text-2xl font-semibold text-[#302b43] mb-3">
                 Our Venues
@@ -333,6 +358,26 @@ export function Venue() {
                 </div>
 
             </div>
+
+            {/* JOIN US SECTION */}
+            <div className="mt-12 bg-[#F5F5F2] border border-[#E8E7E3] rounded-2xl p-8 text-center">
+                <h3 className="text-2xl font-semibold text-[#302b43]">
+                    Want to Host Events with ShiGuang?
+                </h3>
+
+                <p className="text-[#81788e] mt-3 max-w-2xl mx-auto">
+                    Join our event organizer community. Register your organization
+                    and start creating events for your audience.
+                </p>
+
+                <Link
+                    to="/authentication?type=organization&mode=register"
+                    className="inline-block mt-6 px-8 py-3 rounded-full bg-[#302447] text-white font-medium hover:bg-[#587795] transition duration-300"
+                >
+                    Join Us
+                </Link>
+            </div>
+
         </div>
     );
 }

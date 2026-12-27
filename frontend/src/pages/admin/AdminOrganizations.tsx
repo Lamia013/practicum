@@ -6,8 +6,8 @@ const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replac
 
 interface Organization {
     _id: string;
-    firstName: string;
-    lastName: string;
+    orgName: string;
+    shortName: string;
     email: string;
     website?: string;
     phoneNumbers: string[];
@@ -26,8 +26,8 @@ interface OrganizationActivity {
 }
 
 interface OrganizationForm {
-    firstName: string;
-    lastName: string;
+    orgName: string;
+    shortName: string;
     email: string;
     password: string;
     website: string;
@@ -38,8 +38,8 @@ interface OrganizationForm {
 }
 
 const emptyForm: OrganizationForm = {
-    firstName: "",
-    lastName: "",
+    orgName: "",
+    shortName: "",
     email: "",
     password: "",
     website: "",
@@ -152,8 +152,8 @@ export default function AdminOrganizations() {
         setEditingOrganization(organization);
 
         setForm({
-            firstName: organization.firstName || "",
-            lastName: organization.lastName || "",
+            orgName: organization.orgName || "",
+            shortName: organization.shortName || "",
             email: organization.email || "",
             password: "",
             website: organization.website || "",
@@ -180,8 +180,8 @@ export default function AdminOrganizations() {
             .filter(Boolean);
 
         const body: Record<string, unknown> = {
-            firstName: form.firstName.trim(),
-            lastName: form.lastName.trim(),
+            orgName: form.orgName.trim(),
+            shortName: form.shortName.trim(),
             email: form.email.trim().toLowerCase(),
             website: form.website.trim(),
             location: {
@@ -419,7 +419,7 @@ export default function AdminOrganizations() {
                                             <tr key={organization._id} className="transition hover:bg-gray-50">
                                                 <td className="px-5 py-4">
                                                     <p className="font-semibold text-[#302447]">
-                                                        {organization.firstName} {organization.lastName}
+                                                        {organization.orgName} {organization.shortName}
                                                     </p>
                                                     {organization.website && (
                                                         <a
@@ -525,22 +525,22 @@ export default function AdminOrganizations() {
                         <form onSubmit={handleSubmit} className="space-y-5 p-6">
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label className={labelClass}>First Name *</label>
+                                    <label className={labelClass}>Organization Name *</label>
                                     <input
                                         required
                                         className={inputClass}
-                                        value={form.firstName}
-                                        onChange={(e) => updateField("firstName", e.target.value)}
+                                        value={form.orgName}
+                                        onChange={(e) => updateField("orgName", e.target.value)}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className={labelClass}>Last Name *</label>
+                                    <label className={labelClass}>Short Name *</label>
                                     <input
                                         required
                                         className={inputClass}
-                                        value={form.lastName}
-                                        onChange={(e) => updateField("lastName", e.target.value)}
+                                        value={form.shortName}
+                                        onChange={(e) => updateField("shortName", e.target.value)}
                                     />
                                 </div>
 
@@ -680,7 +680,7 @@ export default function AdminOrganizations() {
                             <div>
                                 <p className="text-xs text-gray-500">Organization</p>
                                 <p className="font-semibold text-[#302447]">
-                                    {selectedOrganization.firstName} {selectedOrganization.lastName}
+                                    {selectedOrganization.orgName} {selectedOrganization.shortName}
                                 </p>
                             </div>
 
@@ -761,7 +761,7 @@ export default function AdminOrganizations() {
                         <p className="mt-3 text-sm leading-6 text-gray-600">
                             Are you sure you want to delete{" "}
                             <strong>
-                                {deleteTarget.firstName} {deleteTarget.lastName}
+                                {deleteTarget.orgName} {deleteTarget.shortName}
                             </strong>
                             ? This action cannot be undone. Organizations with linked
                             events, tickets, payments, or feedback cannot be deleted.

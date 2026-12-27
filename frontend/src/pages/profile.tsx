@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useSearchParams, Link } from "react-router-dom";
@@ -6,6 +7,7 @@ import {
     updateMyProfile,
     getMyTickets,
     getMyPayments,
+    changeMyPassword
 } from "../services/profileService";
 
 import History from "../components/history";
@@ -15,7 +17,6 @@ interface ProfileData {
     lastName: string;
     email: string;
     phone: string;
-    birthDate: string;
     address: string;
 }
 
@@ -45,21 +46,26 @@ interface Payment {
     status: string;
     paymentDate?: string;
 }
+
 interface FavouriteEvent {
     _id: string;
     title: string;
     image?: string;
-    price?: number;
+    ticketTypes?: {
+        name: string;
+        price: number;
+        quantity: number;
+    }[];
     eventDate?: string;
     venue?: string;
     location?: string;
 }
+
 const emptyProfile: ProfileData = {
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
-    birthDate: "",
     address: "",
 };
 
@@ -69,8 +75,10 @@ function Profile() {
     const [activeTab, setActiveTab] = useState(
         searchParams.get("tab") || "personal"
     );
+
     const [favorites, setFavorites] = useState<FavouriteEvent[]>([]);
     const [loadingFavorites, setLoadingFavorites] = useState(false);
+
     const [profile, setProfile] = useState<ProfileData>(emptyProfile);
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [payments, setPayments] = useState<Payment[]>([]);
@@ -79,6 +87,54 @@ function Profile() {
     const [saving, setSaving] = useState(false);
     const [editing, setEditing] = useState(false);
     const [message, setMessage] = useState("");
+
+    // Password states
+    const [newPassword, setNewPassword] = useState("");
+    const [savingPassword, setSavingPassword] = useState(false);
+    const [passwordMessage, setPasswordMessage] = useState("");
+    const [passwordMessageType, setPasswordMessageType] = useState<
+        "success" | "error" | ""
+    >("");
+
+    const handlePasswordChange = async () => {
+        setPasswordMessage("");
+        setPasswordMessageType("");
+
+        if (!newPassword.trim()) {
+            setPasswordMessage("Please enter your new password.");
+            setPasswordMessageType("error");
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            setPasswordMessage("Password must be at least 8 characters long.");
+            setPasswordMessageType("error");
+            return;
+        }
+
+        try {
+            setSavingPassword(true);
+
+            const response = await changeMyPassword({
+                newPassword
+            });
+
+            setPasswordMessage(
+                response?.message || "Password changed successfully."
+            );
+            setPasswordMessageType("success");
+            setNewPassword("");
+        } catch (error) {
+            setPasswordMessage(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to change your password."
+            );
+            setPasswordMessageType("error");
+        } finally {
+            setSavingPassword(false);
+        }
+    };
 
     // Load profile, tickets and payments
     useEffect(() => {
@@ -101,7 +157,6 @@ function Profile() {
                         lastName: user.lastName || "",
                         email: user.email || "",
                         phone: user.phoneNumbers?.[0] || "",
-                        birthDate: user.birthDate || "",
                         address: user.address || "",
                     });
                 }
@@ -118,6 +173,7 @@ function Profile() {
 
         loadData();
     }, []);
+
     // Load favourite events from MongoDB
     useEffect(() => {
         if (activeTab !== "favorites") return;
@@ -163,6 +219,7 @@ function Profile() {
 
         loadFavorites();
     }, [activeTab]);
+
     // Keep tabs synced with URL
     useEffect(() => {
         const tab = searchParams.get("tab") || "personal";
@@ -243,7 +300,6 @@ function Profile() {
                     lastName: user.lastName || "",
                     email: user.email || "",
                     phone: user.phoneNumbers?.[0] || "",
-                    birthDate: user.birthDate || "",
                     address: user.address || "",
                 });
             }
@@ -315,6 +371,7 @@ function Profile() {
         },
     ];
 
+    // Loading screen
     if (loading) {
         return (
             <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#F5F6F6]">
@@ -325,6 +382,7 @@ function Profile() {
             </div>
         );
     }
+
     // Remove an event from favourites
     const handleRemoveFavorite = async (eventId: string) => {
         const token = localStorage.getItem("token");
@@ -373,6 +431,7 @@ function Profile() {
             );
         }
     };
+
     return (
         <div className="bg-[#F4F5F5] text-[#424B56] border-t-2 border-[#E8E7E3] -mb-8">
 
@@ -492,192 +551,124 @@ function Profile() {
                     {activeTab === "personal" && (
                         <div className="max-w-6xl mx-auto">
 
-                            <div className="grid grid-cols-1 xl:grid-cols-[220px_minmax(0,1fr)] gap-5 xl:gap-6">
+                            <div className="bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
 
-                                {/* Profile picture panel */}
-                                <div className="bg-white rounded-xl p-5 h-fit border border-[#EEEEEA]">
-
-                                    <div className="border border-dashed border-[#D7D9D9] bg-[#F5F6F6] rounded-lg min-h-[190px] flex flex-col items-center justify-center">
-
-                                        <div className="w-20 h-20 rounded-full bg-[#E2E5E6] flex items-center justify-center text-5xl text-[#92999D]">
-                                            <i className="fa-solid fa-user" />
-                                        </div>
-
-                                        <p className="text-xs text-[#999] mt-4">
-                                            Profile picture
-                                        </p>
-
-                                        <p className="text-[10px] text-[#AAA] mt-1">
-                                            Image upload not enabled
-                                        </p>
-                                    </div>
-
-                                    <div className="mt-5 text-center">
-                                        <h3 className="font-semibold text-[#302B43]">
-                                            {displayName}
-                                        </h3>
+                                <div className="px-6 py-5 border-b border-[#E8E7E3] flex items-center justify-between">
+                                    <div>
+                                        <h1 className="text-lg font-semibold text-[#302B43]">
+                                            My Profile
+                                        </h1>
 
                                         <p className="text-xs text-[#999] mt-1">
-                                            ShiGuang Account
+                                            Manage your account information
                                         </p>
                                     </div>
 
-                                    <div className="border-t border-[#EEEEEA] mt-5 pt-4 space-y-3">
-
-                                        <div className="flex justify-between text-xs">
-                                            <span className="text-[#999]">
-                                                Total bookings
-                                            </span>
-                                            <span className="font-semibold text-[#424B56]">
-                                                {bookings.length}
-                                            </span>
-                                        </div>
-
-                                        <div className="flex justify-between text-xs">
-                                            <span className="text-[#999]">
-                                                Total spent
-                                            </span>
-                                            <span className="font-semibold text-[#424B56]">
-                                                {formatPrice(totalSpent)}
-                                            </span>
-                                        </div>
-                                    </div>
+                                    {!editing && (
+                                        <button
+                                            onClick={() => {
+                                                setEditing(true);
+                                                setMessage("");
+                                            }}
+                                            className="flex items-center gap-2 text-sm font-medium text-[#587795] hover:text-[#B18D58] transition"
+                                        >
+                                            <i className="fa-solid fa-pen" />
+                                            Edit Profile
+                                        </button>
+                                    )}
                                 </div>
 
-                                {/* Profile form */}
-                                <div className="bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
+                                <div className="p-6 md:p-8 space-y-6">
 
-                                    <div className="px-6 py-5 border-b border-[#E8E7E3] flex items-center justify-between">
-                                        <div>
-                                            <h1 className="text-lg font-semibold text-[#302B43]">
-                                                My Profile
-                                            </h1>
+                                    {/* First name */}
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#777] mb-3">
+                                            First Name
+                                        </label>
 
-                                            <p className="text-xs text-[#999] mt-1">
-                                                Manage your account information
-                                            </p>
-                                        </div>
+                                        <input
+                                            name="firstName"
+                                            value={profile.firstName}
+                                            onChange={handleChange}
+                                            disabled={!editing}
+                                            placeholder="Enter your first name"
+                                            className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
+                                        />
+                                    </div>
 
-                                        {!editing && (
+                                    {/* Last name */}
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#777] mb-3">
+                                            Last Name
+                                        </label>
+
+                                        <input
+                                            name="lastName"
+                                            value={profile.lastName}
+                                            onChange={handleChange}
+                                            disabled={!editing}
+                                            placeholder="Enter your last name"
+                                            className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
+                                        />
+                                    </div>
+
+                                    {/* Email */}
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#777] mb-3">
+                                            Email Address
+                                        </label>
+
+                                        <input
+                                            name="email"
+                                            type="email"
+                                            value={profile.email}
+                                            onChange={handleChange}
+                                            disabled={!editing}
+                                            className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
+                                        />
+                                    </div>
+
+                                    {/* Phone */}
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#777] mb-3">
+                                            Phone Number
+                                        </label>
+
+                                        <input
+                                            name="phone"
+                                            value={profile.phone}
+                                            onChange={handleChange}
+                                            disabled={!editing}
+                                            placeholder="Enter your phone number"
+                                            className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
+                                        />
+                                    </div>
+
+                                    {editing && (
+                                        <div className="flex flex-wrap gap-3 pt-3">
                                             <button
-                                                onClick={() => {
-                                                    setEditing(true);
-                                                    setMessage("");
-                                                }}
-                                                className="flex items-center gap-2 text-sm font-medium text-[#587795] hover:text-[#B18D58] transition"
+                                                onClick={handleSave}
+                                                disabled={saving}
+                                                className="bg-[#587795] hover:bg-[#466580] text-white px-7 py-3 rounded-md text-sm font-medium transition disabled:opacity-60"
                                             >
-                                                <i className="fa-solid fa-pen" />
-                                                Edit Profile
+                                                {saving ? "Saving..." : "Save Changes"}
                                             </button>
-                                        )}
-                                    </div>
 
-                                    <div className="p-6 md:p-8 space-y-6">
-
-                                        {/* First name */}
-                                        <div>
-                                            <label className="block text-xs font-medium text-[#777] mb-3">
-                                                First Name
-                                            </label>
-
-                                            <input
-                                                name="firstName"
-                                                value={profile.firstName}
-                                                onChange={handleChange}
-                                                disabled={!editing}
-                                                placeholder="Enter your first name"
-                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
-                                            />
+                                            <button
+                                                onClick={handleCancel}
+                                                disabled={saving}
+                                                className="bg-[#F1F2F2] hover:bg-[#E8E9E9] text-[#555] px-7 py-3 rounded-md text-sm font-medium transition"
+                                            >
+                                                Cancel
+                                            </button>
                                         </div>
+                                    )}
 
-                                        {/* Last name */}
-                                        <div>
-                                            <label className="block text-xs font-medium text-[#777] mb-3">
-                                                Last Name
-                                            </label>
-
-                                            <input
-                                                name="lastName"
-                                                value={profile.lastName}
-                                                onChange={handleChange}
-                                                disabled={!editing}
-                                                placeholder="Enter your last name"
-                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
-                                            />
-                                        </div>
-                                        {/* Email */}
-                                        <div>
-                                            <label className="block text-xs font-medium text-[#777] mb-3">
-                                                Email Address
-                                            </label>
-
-                                            <input
-                                                name="email"
-                                                type="email"
-                                                value={profile.email}
-                                                onChange={handleChange}
-                                                disabled={!editing}
-                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
-                                            />
-                                        </div>
-
-
-                                        {/* Phone */}
-                                        <div>
-                                            <label className="block text-xs font-medium text-[#777] mb-3">
-                                                Phone Number
-                                            </label>
-
-                                            <input
-                                                name="phone"
-                                                value={profile.phone}
-                                                onChange={handleChange}
-                                                disabled={!editing}
-                                                placeholder="Enter your phone number"
-                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
-                                            />
-                                        </div>
-
-                                        {/* Birth date */}
-                                        <div>
-                                            <label className="block text-xs font-medium text-[#777] mb-3">
-                                                Birth Date
-                                            </label>
-
-                                            <input
-                                                value={profile.birthDate}
-                                                disabled
-                                                placeholder="Not provided"
-                                                className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#999] outline-none bg-transparent"
-                                            />
-                                        </div>
-
-                                        {editing && (
-                                            <div className="flex flex-wrap gap-3 pt-3">
-                                                <button
-                                                    onClick={handleSave}
-                                                    disabled={saving}
-                                                    className="bg-[#587795] hover:bg-[#466580] text-white px-7 py-3 rounded-md text-sm font-medium transition disabled:opacity-60"
-                                                >
-                                                    {saving ? "Saving..." : "Save Changes"}
-                                                </button>
-
-                                                <button
-                                                    onClick={handleCancel}
-                                                    disabled={saving}
-                                                    className="bg-[#F1F2F2] hover:bg-[#E8E9E9] text-[#555] px-7 py-3 rounded-md text-sm font-medium transition"
-                                                >
-                                                    Cancel
-                                                </button>
-                                            </div>
-                                        )}
-
-                                        {!editing && (
-                                            <p className="text-[11px] text-[#AAA] pt-2">
-                                                Select Edit Profile to update your account details.
-                                            </p>
-                                        )}
-                                    </div>
+                                    {!editing && (
+                                        <p className="text-[11px] text-[#AAA] pt-2">
+                                            Select Edit Profile to update your account details.
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -813,12 +804,10 @@ function Profile() {
                         </div>
                     )}
 
-
                     {/* FAVOURITES */}
                     {activeTab === "favorites" && (
                         <div className="max-w-6xl mx-auto bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
 
-                            {/* Header */}
                             <div className="px-6 py-5 border-b border-[#E8E7E3]">
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -839,7 +828,6 @@ function Profile() {
 
                             <div className="p-5 md:p-7">
 
-                                {/* Loading */}
                                 {loadingFavorites ? (
                                     <div className="text-center py-16">
                                         <div className="w-9 h-9 border-4 border-[#DCE4EA] border-t-[#587795] rounded-full animate-spin mx-auto" />
@@ -850,100 +838,110 @@ function Profile() {
                                     </div>
                                 ) : favorites.length > 0 ? (
 
-                                    /* Favourite event cards */
                                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                                        {favorites.map((event) => {
+                                            const cheapestPrice = event.ticketTypes?.length
+                                                ? Math.min(
+                                                    ...event.ticketTypes
+                                                        .filter((ticket) => ticket.quantity > 0)
+                                                        .map((ticket) => Number(ticket.price))
+                                                )
+                                                : null;
 
-                                        {favorites.map((event) => (
-                                            <div
-                                                key={event._id}
-                                                className="group relative bg-white border border-[#EEEEEA] rounded-xl overflow-hidden hover:shadow-lg transition duration-300"
-                                            >
-
-                                                {/* Event image */}
-                                                <Link to={`/event/${event._id}`}>
-                                                    <div className="h-52 overflow-hidden bg-[#F3F5F5]">
-                                                        <img
-                                                            src={
-                                                                event.image ||
-                                                                "/assets/default-event.jpg"
-                                                            }
-                                                            alt={event.title}
-                                                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                                                        />
-                                                    </div>
-                                                </Link>
-
-                                                {/* Remove favourite */}
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleRemoveFavorite(event._id)
-                                                    }
-                                                    title="Remove from favourites"
-                                                    aria-label="Remove from favourites"
-                                                    className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 text-red-400 flex items-center justify-center hover:bg-white hover:text-red-500 transition"
+                                            return (
+                                                <div
+                                                    key={event._id}
+                                                    className="group relative bg-white border border-[#EEEEEA] rounded-xl overflow-hidden hover:shadow-lg transition duration-300"
                                                 >
-                                                    <i className="fa-solid fa-heart" />
-                                                </button>
-
-                                                {/* Event information */}
-                                                <div className="p-4">
 
                                                     <Link to={`/event/${event._id}`}>
-                                                        <h3 className="font-semibold text-[#302B43] text-base hover:text-[#587795] transition line-clamp-2">
-                                                            {event.title}
-                                                        </h3>
+                                                        <div className="h-52 overflow-hidden bg-[#F3F5F5]">
+                                                            <img
+                                                                src={
+                                                                    event.image ||
+                                                                    "/assets/default-event.jpg"
+                                                                }
+                                                                alt={event.title}
+                                                                className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                                                            />
+                                                        </div>
                                                     </Link>
 
-                                                    {event.eventDate && (
-                                                        <p className="text-xs text-[#999] mt-3">
-                                                            <i className="fa-regular fa-calendar mr-2 text-[#B18D58]" />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleRemoveFavorite(event._id)
+                                                        }
+                                                        title="Remove from favourites"
+                                                        aria-label="Remove from favourites"
+                                                        className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 text-red-400 flex items-center justify-center hover:bg-white hover:text-red-500 transition"
+                                                    >
+                                                        <i className="fa-solid fa-heart" />
+                                                    </button>
 
-                                                            {new Date(
-                                                                event.eventDate
-                                                            ).toLocaleDateString("en-GB", {
-                                                                day: "numeric",
-                                                                month: "short",
-                                                                year: "numeric",
-                                                            })}
-                                                        </p>
-                                                    )}
+                                                    <div className="p-4">
 
-                                                    {(event.venue || event.location) && (
-                                                        <p className="text-xs text-[#999] mt-2">
-                                                            <i className="fa-solid fa-location-dot mr-2 text-[#B18D58]" />
-
-                                                            {event.venue || event.location}
-                                                        </p>
-                                                    )}
-
-                                                    <div className="flex items-center justify-between mt-5 pt-4 border-t border-[#EEEEEA]">
-
-                                                        <p className="text-sm font-semibold text-[#302B43]">
-                                                            ৳{Number(event.price || 0).toLocaleString("en-BD")}
-                                                            <span className="text-[10px] text-[#999] font-normal">
-                                                                {" "}onwards
-                                                            </span>
-                                                        </p>
-
-                                                        <Link
-                                                            to={`/event/${event._id}`}
-                                                            className="text-xs font-medium text-[#587795] hover:text-[#B18D58] transition"
-                                                        >
-                                                            View Event
-                                                            <i className="fa-solid fa-arrow-right ml-2" />
+                                                        <Link to={`/event/${event._id}`}>
+                                                            <h3 className="font-semibold text-[#302B43] text-base hover:text-[#587795] transition line-clamp-2">
+                                                                {event.title}
+                                                            </h3>
                                                         </Link>
 
+                                                        {event.eventDate && (
+                                                            <p className="text-xs text-[#999] mt-3">
+                                                                <i className="fa-regular fa-calendar mr-2 text-[#B18D58]" />
+
+                                                                {new Date(
+                                                                    event.eventDate
+                                                                ).toLocaleDateString("en-GB", {
+                                                                    day: "numeric",
+                                                                    month: "short",
+                                                                    year: "numeric",
+                                                                })}
+                                                            </p>
+                                                        )}
+
+                                                        {(event.venue || event.location) && (
+                                                            <p className="text-xs text-[#999] mt-2">
+                                                                <i className="fa-solid fa-location-dot mr-2 text-[#B18D58]" />
+
+                                                                {event.venue || event.location}
+                                                            </p>
+                                                        )}
+
+                                                        <div className="flex items-center justify-between mt-5 pt-4 border-t border-[#EEEEEA]">
+
+                                                            <p className="text-sm font-semibold text-[#302B43]">
+                                                                {cheapestPrice !== null && Number.isFinite(cheapestPrice)
+                                                                    ? (
+                                                                        <>
+                                                                            ৳{cheapestPrice.toLocaleString("en-BD")}
+                                                                            <span className="text-[10px] text-[#999] font-normal">
+                                                                                {" "}onwards
+                                                                            </span>
+                                                                        </>
+                                                                    )
+                                                                    : "Sold Out"}
+                                                            </p>
+
+                                                            <Link
+                                                                to={`/event/${event._id}`}
+                                                                className="text-xs font-medium text-[#587795] hover:text-[#B18D58] transition"
+                                                            >
+                                                                View Event
+                                                                <i className="fa-solid fa-arrow-right ml-2" />
+                                                            </Link>
+
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        ))}
+                                            );
+                                        })}
 
                                     </div>
 
                                 ) : (
 
-                                    /* Empty state */
                                     <div className="text-center py-16 px-5">
 
                                         <i className="fa-regular fa-heart text-4xl text-[#B7C5D0]" />
@@ -970,7 +968,6 @@ function Profile() {
                         </div>
                     )}
 
-
                     {/* SETTINGS */}
                     {activeTab === "settings" && (
                         <div className="max-w-6xl mx-auto bg-white rounded-xl border border-[#EEEEEA] overflow-hidden">
@@ -979,30 +976,89 @@ function Profile() {
                                 <h1 className="text-lg font-semibold text-[#302B43]">
                                     Account Settings
                                 </h1>
+
                                 <p className="text-xs text-[#999] mt-1">
-                                    Manage your account
+                                    Manage your account security
                                 </p>
                             </div>
 
                             <div className="p-6 md:p-8">
+
+                                {/* Change Password */}
                                 <div className="flex items-start gap-4">
                                     <div className="w-11 h-11 shrink-0 rounded-lg bg-[#EEF1F3] text-[#587795] flex items-center justify-center">
-                                        <i className="fa-solid fa-shield-halved" />
+                                        <i className="fa-solid fa-lock" />
                                     </div>
 
                                     <div>
                                         <h3 className="font-semibold text-[#302B43]">
-                                            Account Security
+                                            Change Password
                                         </h3>
+
                                         <p className="text-sm text-[#999] mt-1">
-                                            Keep your login credentials private and secure.
+                                            Update your password to keep your account secure.
                                         </p>
                                     </div>
                                 </div>
 
-                                <div className="border-t border-[#EEEEEA] my-7" />
+                                <div className="mt-7 max-w-xl space-y-5">
 
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#777] mb-2">
+                                            New Password
+                                        </label>
+
+                                        <input
+                                            type="password"
+                                            autoComplete="new-password"
+                                            value={newPassword}
+                                            onChange={(e) => {
+                                                setNewPassword(e.target.value);
+                                                setPasswordMessage("");
+                                                setPasswordMessageType("");
+                                            }}
+                                            placeholder="Enter your new password"
+                                            className="w-full border border-[#E3E3E0] rounded-md px-4 py-3 text-sm text-[#424B56] outline-none focus:border-[#587795] transition"
+                                        />
+
+                                        <p className="text-[11px] text-[#AAA] mt-2">
+                                            Password must contain at least 8 characters.
+                                        </p>
+                                    </div>
+
+                                    {passwordMessage && (
+                                        <div
+                                            className={`rounded-md px-4 py-3 text-sm ${passwordMessageType === "success"
+                                                ? "bg-[#EAF4ED] text-[#43815C]"
+                                                : "bg-[#FBEDEC] text-[#BB625A]"
+                                                }`}
+                                        >
+                                            <i
+                                                className={`fa-solid ${passwordMessageType === "success"
+                                                    ? "fa-circle-check"
+                                                    : "fa-circle-exclamation"
+                                                    } mr-2`}
+                                            />
+
+                                            {passwordMessage}
+                                        </div>
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        onClick={handlePasswordChange}
+                                        disabled={savingPassword}
+                                        className="bg-[#587795] hover:bg-[#466580] text-white px-7 py-3 rounded-md text-sm font-medium transition disabled:opacity-60"
+                                    >
+                                        {savingPassword ? "Updating..." : "Update Password"}
+                                    </button>
+                                </div>
+
+                                <div className="border-t border-[#EEEEEA] my-8" />
+
+                                {/* Sign Out */}
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
                                     <div className="flex items-start gap-4">
                                         <div className="w-11 h-11 shrink-0 rounded-lg bg-[#F9ECEB] text-[#C46B65] flex items-center justify-center">
                                             <i className="fa-solid fa-right-from-bracket" />
@@ -1012,6 +1068,7 @@ function Profile() {
                                             <h3 className="font-semibold text-[#302B43]">
                                                 Sign Out
                                             </h3>
+
                                             <p className="text-sm text-[#999] mt-1">
                                                 Log out from your ShiGuang account.
                                             </p>
@@ -1025,6 +1082,7 @@ function Profile() {
                                         Sign Out
                                     </button>
                                 </div>
+
                             </div>
                         </div>
                     )}

@@ -11,7 +11,10 @@ import Feedback from "../models/Feedback.js";
 
 import { AdminRequest } from "../middleware/adminMiddleware.js";
 
+// ==========================================
 // GET ALL ORGANIZATIONS
+// ==========================================
+
 export const getAllOrganizations = async (
     req: AdminRequest,
     res: Response
@@ -26,7 +29,10 @@ export const getAllOrganizations = async (
 
         const limit = Math.min(
             100,
-            Math.max(1, parseInt(String(req.query.limit || "10"), 10) || 10)
+            Math.max(
+                1,
+                parseInt(String(req.query.limit || "10"), 10) || 10
+            )
         );
 
         const filter: Record<string, unknown> = {};
@@ -36,8 +42,8 @@ export const getAllOrganizations = async (
             const regex = new RegExp(safeSearch, "i");
 
             filter.$or = [
-                { firstName: regex },
-                { lastName: regex },
+                { orgName: regex },
+                { shortName: regex },
                 { email: regex },
                 { "location.city": regex }
             ];
@@ -64,6 +70,7 @@ export const getAllOrganizations = async (
                 limit
             }
         });
+
     } catch (error) {
         console.error("Get organizations error:", error);
 
@@ -74,7 +81,10 @@ export const getAllOrganizations = async (
     }
 };
 
+// ==========================================
 // GET ONE ORGANIZATION
+// ==========================================
+
 export const getOrganizationById = async (
     req: AdminRequest,
     res: Response
@@ -117,6 +127,7 @@ export const getOrganizationById = async (
                 feedback
             }
         });
+
     } catch (error) {
         console.error("Get organization error:", error);
 
@@ -127,15 +138,18 @@ export const getOrganizationById = async (
     }
 };
 
+// ==========================================
 // CREATE ORGANIZATION
+// ==========================================
+
 export const createOrganization = async (
     req: AdminRequest,
     res: Response
 ) => {
     try {
         const {
-            firstName,
-            lastName,
+            orgName,
+            shortName,
             email,
             password,
             phoneNumbers,
@@ -144,10 +158,10 @@ export const createOrganization = async (
         } = req.body;
 
         if (
-            typeof firstName !== "string" ||
-            !firstName.trim() ||
-            typeof lastName !== "string" ||
-            !lastName.trim() ||
+            typeof orgName !== "string" ||
+            !orgName.trim() ||
+            typeof shortName !== "string" ||
+            !shortName.trim() ||
             typeof email !== "string" ||
             !email.trim() ||
             typeof password !== "string" ||
@@ -155,7 +169,7 @@ export const createOrganization = async (
         ) {
             return res.status(400).json({
                 success: false,
-                message: "First name, last name, email, and a password of at least 8 characters are required."
+                message: "Organization name, short name, email, and a password of at least 8 characters are required."
             });
         }
 
@@ -176,8 +190,12 @@ export const createOrganization = async (
 
         if (
             phoneNumbers !== undefined &&
-            (!Array.isArray(phoneNumbers) ||
-                !phoneNumbers.every((phone: unknown) => typeof phone === "string"))
+            (
+                !Array.isArray(phoneNumbers) ||
+                !phoneNumbers.every(
+                    (phone: unknown) => typeof phone === "string"
+                )
+            )
         ) {
             return res.status(400).json({
                 success: false,
@@ -201,8 +219,8 @@ export const createOrganization = async (
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const organization = await Organization.create({
-            firstName: firstName.trim(),
-            lastName: lastName.trim(),
+            orgName: orgName.trim(),
+            shortName: shortName.trim(),
             email: normalizedEmail,
             password: hashedPassword,
             phoneNumbers: phoneNumbers || [],
@@ -214,7 +232,9 @@ export const createOrganization = async (
             website: typeof website === "string" ? website.trim() : ""
         });
 
-        const safeOrganization = await Organization.findById(organization._id)
+        const safeOrganization = await Organization.findById(
+            organization._id
+        )
             .select("-password")
             .lean();
 
@@ -223,6 +243,7 @@ export const createOrganization = async (
             message: "Organization created successfully.",
             organization: safeOrganization
         });
+
     } catch (error) {
         console.error("Create organization error:", error);
 
@@ -233,7 +254,10 @@ export const createOrganization = async (
     }
 };
 
+// ==========================================
 // UPDATE ORGANIZATION
+// ==========================================
+
 export const updateOrganization = async (
     req: AdminRequest,
     res: Response
@@ -249,8 +273,8 @@ export const updateOrganization = async (
         }
 
         const {
-            firstName,
-            lastName,
+            orgName,
+            shortName,
             email,
             phoneNumbers,
             location,
@@ -269,24 +293,26 @@ export const updateOrganization = async (
 
         const updates: Record<string, unknown> = {};
 
-        if (firstName !== undefined) {
-            if (typeof firstName !== "string" || !firstName.trim()) {
+        if (orgName !== undefined) {
+            if (typeof orgName !== "string" || !orgName.trim()) {
                 return res.status(400).json({
                     success: false,
-                    message: "First name cannot be empty."
+                    message: "Organization name cannot be empty."
                 });
             }
-            updates.firstName = firstName.trim();
+
+            updates.orgName = orgName.trim();
         }
 
-        if (lastName !== undefined) {
-            if (typeof lastName !== "string" || !lastName.trim()) {
+        if (shortName !== undefined) {
+            if (typeof shortName !== "string" || !shortName.trim()) {
                 return res.status(400).json({
                     success: false,
-                    message: "Last name cannot be empty."
+                    message: "Short name cannot be empty."
                 });
             }
-            updates.lastName = lastName.trim();
+
+            updates.shortName = shortName.trim();
         }
 
         if (email !== undefined) {
@@ -317,7 +343,9 @@ export const updateOrganization = async (
         if (phoneNumbers !== undefined) {
             if (
                 !Array.isArray(phoneNumbers) ||
-                !phoneNumbers.every((phone: unknown) => typeof phone === "string")
+                !phoneNumbers.every(
+                    (phone: unknown) => typeof phone === "string"
+                )
             ) {
                 return res.status(400).json({
                     success: false,
@@ -386,6 +414,7 @@ export const updateOrganization = async (
             message: "Organization updated successfully.",
             organization: updatedOrganization
         });
+
     } catch (error) {
         console.error("Update organization error:", error);
 
@@ -396,7 +425,10 @@ export const updateOrganization = async (
     }
 };
 
+// ==========================================
 // DELETE ORGANIZATION
+// ==========================================
+
 export const deleteOrganization = async (
     req: AdminRequest,
     res: Response
@@ -446,6 +478,7 @@ export const deleteOrganization = async (
             success: true,
             message: "Organization deleted successfully."
         });
+
     } catch (error) {
         console.error("Delete organization error:", error);
 

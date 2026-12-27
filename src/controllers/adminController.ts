@@ -319,7 +319,7 @@ export const getAdminDashboard = async (
             })
                 .sort({ eventDate: 1 })
                 .limit(5)
-                .populate("organization", "firstName lastName")
+                .populate("organization", "orgName shortName email")
                 .select("title eventDate venue location category")
         ]);
 

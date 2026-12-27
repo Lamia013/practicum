@@ -6,7 +6,8 @@ import {
     getMyPayments,
     updateProfile,
     getMyFavorites,
-    toggleFavorite
+    toggleFavorite,
+    changePassword
 } from "../controllers/profileController.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -34,5 +35,6 @@ router.patch("/", updateProfile);
 // Favourites
 router.get("/favorites", getMyFavorites);
 router.post("/favorites/:eventId", toggleFavorite);
+router.patch("/change-password", changePassword);
 
 export default router;

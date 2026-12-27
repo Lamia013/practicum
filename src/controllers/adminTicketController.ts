@@ -88,7 +88,7 @@ export const getAllTickets = async (
             Ticket.find(filter)
                 .populate("user", "firstName lastName email phoneNumbers")
                 .populate("event", "title venue location eventDate")
-                .populate("organization", "firstName lastName email")
+                .populate("organization", "orgName shortName email")
                 .sort({ date: -1 })
                 .skip(skip)
                 .limit(limit)
@@ -135,7 +135,7 @@ export const getTicketById = async (
         const ticket = await Ticket.findById(ticketId)
             .populate("user", "firstName lastName email phoneNumbers")
             .populate("event", "title venue location eventDate totalSeats")
-            .populate("organization", "firstName lastName email")
+            .populate("organization", "orgName shortName email")
             .populate("overseenBy", "firstName lastName email");
 
         if (!ticket) {
@@ -222,7 +222,7 @@ export const updateTicketStatus = async (
         const updatedTicket = await Ticket.findById(ticketId)
             .populate("user", "firstName lastName email phoneNumbers")
             .populate("event", "title venue location eventDate")
-            .populate("organization", "firstName lastName email");
+            .populate("organization", "orgName shortName email");
 
         return res.status(200).json({
             success: true,

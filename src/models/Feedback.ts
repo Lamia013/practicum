@@ -1,3 +1,4 @@
+
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IFeedback extends Document {
@@ -44,12 +45,20 @@ const feedbackSchema = new Schema<IFeedback>(
         comment: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
+            minlength: 3,
+            maxlength: 1000
         }
     },
     {
         timestamps: true
     }
+);
+
+// One feedback per user per event.
+feedbackSchema.index(
+    { user: 1, event: 1 },
+    { unique: true }
 );
 
 const Feedback = mongoose.model<IFeedback>(

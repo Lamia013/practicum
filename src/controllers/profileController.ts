@@ -1,4 +1,4 @@
-
+import bcrypt from "bcryptjs";
 import { Response } from "express";
 import mongoose from "mongoose";
 
@@ -205,7 +205,7 @@ export const getMyFavorites = async (
         const user = await User.findById(req.userId)
             .populate({
                 path: "favoriteEvents",
-                select: "title image price eventDate venue"
+                select: "title image ticketTypes eventDate venue location"
             });
 
         if (!user) {
@@ -297,6 +297,83 @@ export const toggleFavorite = async (
         return res.status(500).json({
             success: false,
             message: "Failed to update favourite."
+        });
+    }
+};
+// ================= CHANGE PASSWORD =================
+
+export const changePassword = async (
+    req: AuthRequest,
+    res: Response
+) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Current password and new password are required."
+            });
+        }
+
+        if (typeof currentPassword !== "string" ||
+            typeof newPassword !== "string") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid password format."
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be at least 8 characters long."
+            });
+        }
+
+        if (currentPassword === newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Your new password must be different from your current password."
+            });
+        }
+
+        const user = await User.findById(req.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        const isCurrentPasswordValid = await bcrypt.compare(
+            currentPassword,
+            user.password
+        );
+
+        if (!isCurrentPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: "Your current password is incorrect."
+            });
+        }
+
+        user.password = await bcrypt.hash(newPassword, 10);
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password changed successfully."
+        });
+
+    } catch (error) {
+        console.error("Change password error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not change your password. Please try again."
         });
     }
 };

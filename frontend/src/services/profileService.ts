@@ -27,3 +27,10 @@ export const getMyPayments = () =>
 // Get dashboard summary
 export const getProfileSummary = () =>
     apiRequest("/api/profile/summary");
+// Change account password
+export const changeMyPassword = (passwordData: {
+    newPassword: string;
+}) => apiRequest("/api/profile/change-password", {
+    method: "PATCH",
+    body: JSON.stringify(passwordData)
+});
