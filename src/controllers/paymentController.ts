@@ -770,7 +770,12 @@ export const paymentIPN = async (
 
 
 // Handle browser success callback
-export const successPayment = handleSuccessfulPayment;
+export const successPayment = (
+    req: ExpressRequest,
+    res: Response
+) => {
+    return handleSuccessfulPayment(req, res, false);
+};
 
 
 // Retrieve tickets belonging to the logged-in customer
@@ -790,7 +795,7 @@ export const getPaymentTickets = async (
 
         const payment = await Payment.findOne({
             tranId,
-            user: userId,
+            user: userId, 
             status: "SUCCESS"
         }).populate({
             path: "tickets",
