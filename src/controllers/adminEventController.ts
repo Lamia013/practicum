@@ -126,7 +126,10 @@ export const getEventById = async (
         }
 
         const [ticketCount, paymentCount, feedbackCount] = await Promise.all([
-            Ticket.countDocuments({ event: eventId }),
+            Ticket.countDocuments({
+                event: eventId,
+                status: "Confirmed"
+            }),
             Payment.countDocuments({ event: eventId }),
             Feedback.countDocuments({ event: eventId })
         ]);

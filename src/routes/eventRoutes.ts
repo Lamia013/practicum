@@ -19,8 +19,7 @@ router.get("/home", async (_req: Request, res: Response) => {
     try {
         const today = getTodayStart();
 
-        // Find the four categories with the highest confirmed ticket sales
-        // across all upcoming events.
+        // Find the four categories with the highest confirmed ticket sales.
         const categoryCounts = await Event.aggregate([
             {
                 $match: {
@@ -78,7 +77,7 @@ router.get("/home", async (_req: Request, res: Response) => {
             (item) => item._id
         );
 
-        // Fetch all upcoming events for ranking.
+        // Fetch all upcoming events.
         const upcomingEvents = await Event.find({
             eventDate: { $gte: today }
         });
@@ -127,10 +126,10 @@ router.get("/home", async (_req: Request, res: Response) => {
             ])
         );
 
-        // Rank upcoming events:
+        // Rank upcoming events for the image slider.
         // 1. Most confirmed tickets.
         // 2. Most favourites.
-        // 3. Newest event.
+        // 3. Newest event ID.
         const rankedEvents = upcomingEvents
             .map((event) => {
                 const eventId = event._id.toString();
@@ -150,15 +149,13 @@ router.get("/home", async (_req: Request, res: Response) => {
                     return b.favoriteCount - a.favoriteCount;
                 }
 
-                // Final tie-breaker: event ID.
                 return b.event._id.toString().localeCompare(
                     a.event._id.toString()
                 );
             });
 
-        // Get the top 5 events for the image slider.
+        // Top 5 events for the image slider.
         const top5Events = rankedEvents.slice(0, 5);
-
 
         const featuredEvents = top5Events.map((item) => ({
             ...item.event.toObject(),
@@ -166,12 +163,40 @@ router.get("/home", async (_req: Request, res: Response) => {
             favoriteCount: item.favoriteCount
         }));
 
-        // Do not exclude the featured event.
-        const events = await Event.find({
+        // Fetch events belonging to the selected homepage categories.
+        const categoryEvents = await Event.find({
             category: { $in: selectedCategories },
             eventDate: { $gte: today }
-        }).sort({
-            createdAt: -1
+        });
+
+        // Sort events independently within each category.
+        // 1. Most confirmed tickets sold.
+        // 2. Earliest upcoming event date.
+        // 3. Newest event ID if both values are equal.
+        const events = categoryEvents.sort((a, b) => {
+            // Compare ticket sales.
+            const aTicketCount =
+                ticketCountMap.get(a._id.toString()) || 0;
+
+            const bTicketCount =
+                ticketCountMap.get(b._id.toString()) || 0;
+
+            if (bTicketCount !== aTicketCount) {
+                return bTicketCount - aTicketCount;
+            }
+
+            // Compare event dates when ticket sales are equal.
+            const aDate = new Date(a.eventDate).getTime();
+            const bDate = new Date(b.eventDate).getTime();
+
+            if (aDate !== bDate) {
+                return aDate - bDate;
+            }
+
+            // Final tie-breaker: newest event ID.
+            return b._id.toString().localeCompare(
+                a._id.toString()
+            );
         });
 
         return res.status(200).json({
@@ -192,7 +217,7 @@ router.get("/home", async (_req: Request, res: Response) => {
 });
 
 // Get upcoming events by category.
-// Includes featured events.
+// Includes all events, sorted by popularity.
 router.get(
     "/category/:category",
     async (req: Request, res: Response) => {
@@ -200,14 +225,61 @@ router.get(
             const category = req.params.category;
             const today = getTodayStart();
 
-            const events = await Event.find({
+            const categoryEvents = await Event.find({
                 category: {
                     $regex: `^${category}$`,
                     $options: "i"
                 },
                 eventDate: { $gte: today }
-            }).sort({
-                createdAt: -1
+            });
+
+            // Count confirmed tickets for these events.
+            const ticketCounts = await Ticket.aggregate([
+                {
+                    $match: {
+                        status: "Confirmed",
+                        event: {
+                            $in: categoryEvents.map((event) => event._id)
+                        }
+                    }
+                },
+                {
+                    $group: {
+                        _id: "$event",
+                        ticketCount: { $sum: 1 }
+                    }
+                }
+            ]);
+
+            const ticketCountMap = new Map<string, number>(
+                ticketCounts.map((item) => [
+                    item._id.toString(),
+                    item.ticketCount
+                ])
+            );
+
+            // Most sold first, earliest event date for ties.
+            const events = categoryEvents.sort((a, b) => {
+                const aCount =
+                    ticketCountMap.get(a._id.toString()) || 0;
+
+                const bCount =
+                    ticketCountMap.get(b._id.toString()) || 0;
+
+                if (bCount !== aCount) {
+                    return bCount - aCount;
+                }
+
+                const aDate = new Date(a.eventDate).getTime();
+                const bDate = new Date(b.eventDate).getTime();
+
+                if (aDate !== bDate) {
+                    return aDate - bDate;
+                }
+
+                return b._id.toString().localeCompare(
+                    a._id.toString()
+                );
             });
 
             return res.status(200).json({
