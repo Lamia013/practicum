@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import AdminSidebar from "../../components/admin/AdminSidebar";
 
@@ -7,6 +6,15 @@ const API_URL = (
 ).replace(/\/$/, "");
 
 type TicketStatus = "Pending" | "Confirmed" | "Cancelled";
+type SortKey =
+    | "ticket"
+    | "attendee"
+    | "event"
+    | "type"
+    | "price"
+    | "status";
+
+type SortDirection = "asc" | "desc";
 
 interface Person {
     _id: string;
@@ -113,6 +121,11 @@ const AdminTickets = () => {
     const [totalPages, setTotalPages] = useState(1);
     const [totalTickets, setTotalTickets] = useState(0);
 
+    // Table sorting
+    const [sortKey, setSortKey] = useState<SortKey>("ticket");
+    const [sortDirection, setSortDirection] =
+        useState<SortDirection>("asc");
+
     const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
     const [payments, setPayments] = useState<Payment[]>([]);
     const [detailsLoading, setDetailsLoading] = useState(false);
@@ -147,8 +160,10 @@ const AdminTickets = () => {
             setLoading(true);
             setError("");
 
+            // Fetch every matching page before sorting. Sorting only the 10
+            // records returned for the current server page gives an incomplete result.
             const params = new URLSearchParams({
-                page: String(page),
+                page: "1",
                 limit: "10",
                 search
             });
@@ -157,22 +172,53 @@ const AdminTickets = () => {
                 params.set("status", statusFilter);
             }
 
-            const response = await fetch(
+            const firstResponse = await fetch(
                 `${API_URL}/api/admin/tickets?${params.toString()}`,
                 { headers: getHeaders() }
             );
 
-            handleUnauthorized(response.status);
+            handleUnauthorized(firstResponse.status);
 
-            const data = await response.json();
+            const firstData = await firstResponse.json();
 
-            if (!response.ok || !data.success) {
-                throw new Error(data.message || "Could not load tickets.");
+            if (!firstResponse.ok || !firstData.success) {
+                throw new Error(firstData.message || "Could not load tickets.");
             }
 
-            setTickets(data.tickets || []);
-            setTotalTickets(data.pagination?.total || 0);
-            setTotalPages(Math.max(1, data.pagination?.totalPages || 1));
+            const pageCount = Math.max(1, firstData.pagination?.totalPages || 1);
+            const allTickets: Ticket[] = [...(firstData.tickets || [])];
+
+            if (pageCount > 1) {
+                const remainingPages = await Promise.all(
+                    Array.from({ length: pageCount - 1 }, (_, index) => index + 2)
+                        .map(async pageNumber => {
+                            const pageParams = new URLSearchParams(params);
+                            pageParams.set("page", String(pageNumber));
+
+                            const response = await fetch(
+                                `${API_URL}/api/admin/tickets?${pageParams.toString()}`,
+                                { headers: getHeaders() }
+                            );
+
+                            handleUnauthorized(response.status);
+
+                            const data = await response.json();
+
+                            if (!response.ok || !data.success) {
+                                throw new Error(data.message || `Could not load ticket page ${pageNumber}.`);
+                            }
+
+                            return (data.tickets || []) as Ticket[];
+                        })
+                );
+
+                remainingPages.forEach(pageTickets => allTickets.push(...pageTickets));
+            }
+
+            setTickets(allTickets);
+            setTotalTickets(firstData.pagination?.total ?? allTickets.length);
+            setTotalPages(Math.max(1, Math.ceil(allTickets.length / 10)));
+            setPage(1);
         } catch (err) {
             setError(
                 err instanceof Error ? err.message : "Could not load tickets."
@@ -180,11 +226,83 @@ const AdminTickets = () => {
         } finally {
             setLoading(false);
         }
-    }, [page, search, statusFilter]);
+    }, [search, statusFilter]);
 
     useEffect(() => {
         loadTickets();
     }, [loadTickets]);
+
+    // Toggle ascending and descending when the same header is clicked.
+    const handleSort = (key: SortKey) => {
+        if (sortKey === key) {
+            setSortDirection(prev =>
+                prev === "asc" ? "desc" : "asc"
+            );
+        } else {
+            setSortKey(key);
+            setSortDirection("asc");
+        }
+
+        // Show the first page of the newly sorted full result set.
+        setPage(1);
+    };
+
+    // Sort the complete filtered ticket collection, then paginate the result.
+    const sortedTickets = [...tickets].sort((a, b) => {
+        let comparison = 0;
+
+        switch (sortKey) {
+            case "ticket":
+                comparison = a._id.localeCompare(b._id);
+                break;
+
+            case "attendee":
+                comparison = getPersonName(a.user).localeCompare(
+                    getPersonName(b.user),
+                    undefined,
+                    { sensitivity: "base" }
+                );
+                break;
+
+            case "event":
+                comparison = getEventName(a.event).localeCompare(
+                    getEventName(b.event),
+                    undefined,
+                    { sensitivity: "base" }
+                );
+                break;
+
+            case "type":
+                comparison = `${a.ticketType} ${a.seat || ""}`.localeCompare(
+                    `${b.ticketType} ${b.seat || ""}`,
+                    undefined,
+                    { sensitivity: "base" }
+                );
+                break;
+
+            case "price":
+                comparison = Number(a.price || 0) - Number(b.price || 0);
+                break;
+
+            case "status":
+                comparison = a.status.localeCompare(b.status);
+                break;
+        }
+
+        return sortDirection === "asc" ? comparison : -comparison;
+    });
+
+    const paginatedTickets = sortedTickets.slice((page - 1) * 10, page * 10);
+
+    const getSortIcon = (key: SortKey) => {
+        if (sortKey !== key) {
+            return <i className="fas fa-sort ml-1 text-gray-400" />;
+        }
+
+        return sortDirection === "asc"
+            ? <i className="fas fa-sort-up ml-1 text-[#B18D58]" />
+            : <i className="fas fa-sort-down ml-1 text-[#B18D58]" />;
+    };
 
     const openTicketDetails = async (ticket: Ticket) => {
         setSelectedTicket(ticket);
@@ -292,7 +410,7 @@ const AdminTickets = () => {
                     {/* Heading */}
                     <div className="mb-8">
                         <p className="text-sm text-[#B18D58] font-semibold tracking-wider uppercase">
-                            Administration
+                            Administration12
                         </p>
 
                         <h1 className="text-3xl font-bold text-[#302447] mt-1">
@@ -400,13 +518,51 @@ const AdminTickets = () => {
                             <table className="w-full text-left">
                                 <thead className="bg-[#F5F5F2] text-gray-600 text-sm">
                                     <tr>
-                                        <th className="px-5 py-4 font-semibold">Ticket</th>
-                                        <th className="px-5 py-4 font-semibold">Attendee</th>
-                                        <th className="px-5 py-4 font-semibold">Event</th>
-                                        <th className="px-5 py-4 font-semibold">Type / Seat</th>
-                                        <th className="px-5 py-4 font-semibold">Price</th>
-                                        <th className="px-5 py-4 font-semibold">Status</th>
-                                        <th className="px-5 py-4 font-semibold text-center">Actions</th>
+                                        <th
+                                            onClick={() => handleSort("ticket")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Ticket {getSortIcon("ticket")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("attendee")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Attendee {getSortIcon("attendee")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("event")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Event {getSortIcon("event")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("type")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Type / Seat {getSortIcon("type")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("price")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Price {getSortIcon("price")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("status")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Status {getSortIcon("status")}
+                                        </th>
+
+                                        <th className="px-5 py-4 font-semibold text-center">
+                                            Actions
+                                        </th>
                                     </tr>
                                 </thead>
 
@@ -425,7 +581,7 @@ const AdminTickets = () => {
                                             </td>
                                         </tr>
                                     ) : (
-                                        tickets.map(ticket => (
+                                        paginatedTickets.map(ticket => (
                                             <tr key={ticket._id} className="hover:bg-gray-50">
                                                 <td className="px-5 py-4">
                                                     <p className="font-semibold text-[#302447]">
@@ -563,36 +719,34 @@ const AdminTickets = () => {
                         </div>
 
                         <div className="p-6 space-y-5">
-                            {error && (
-                                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-                                    {error}
-                                </div>
-                            )}
-
                             {detailsLoading ? (
-                                <div className="text-center py-8 text-gray-500">
+                                <div className="py-10 text-center text-gray-500">
                                     <i className="fas fa-spinner fa-spin mr-2"></i>
                                     Loading ticket details...
                                 </div>
                             ) : (
                                 <>
-                                    <div className="flex items-center justify-between gap-3">
+                                    {error && (
+                                        <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">
+                                            {error}
+                                        </div>
+                                    )}
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                         <div>
-                                            <p className="text-sm text-gray-500">Ticket Status</p>
-                                            <span className={`inline-block mt-2 px-3 py-1 rounded-full text-sm font-medium ${getStatusStyle(selectedTicket.status)}`}>
+                                            <p className="text-gray-500">Ticket ID</p>
+                                            <p className="font-medium text-gray-800 break-all">
+                                                {selectedTicket._id}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <p className="text-gray-500">Status</p>
+                                            <span className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(selectedTicket.status)}`}>
                                                 {selectedTicket.status}
                                             </span>
                                         </div>
 
-                                        <div className="text-right">
-                                            <p className="text-sm text-gray-500">Ticket Price</p>
-                                            <p className="text-2xl font-bold text-[#302447]">
-                                                ৳{Number(selectedTicket.price || 0).toLocaleString()}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                         <div>
                                             <p className="text-gray-500">Attendee</p>
                                             <p className="font-medium text-gray-800">

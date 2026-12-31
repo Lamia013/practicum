@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import AdminSidebar from "../../components/admin/AdminSidebar";
 
@@ -19,6 +18,8 @@ const CATEGORIES = [
 
 // Keep these values consistent with TICKET_TYPES in your Ticket model.
 const TICKET_TYPES = ["Early Bird", "Regular", "Premium"];
+
+type SortKey = "title" | "category" | "organization" | "eventDate" | "totalSeats";
 
 interface Organization {
     _id: string;
@@ -45,6 +46,7 @@ interface EventData {
     image: string;
     eventDate: string;
     totalSeats: number;
+    occupiedSeats: number;
     ticketTypes: TicketType[];
     organization: Organization | string;
 }
@@ -143,6 +145,93 @@ const AdminEvents = () => {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    // Sorting state
+    const [sortConfig, setSortConfig] = useState<{
+        key: SortKey;
+        direction: "asc" | "desc";
+    } | null>(null);
+
+    // Toggle ascending / descending when a table header is clicked.
+    const handleSort = (key: SortKey) => {
+        setSortConfig(previous => ({
+            key,
+            direction:
+                previous?.key === key && previous.direction === "asc"
+                    ? "desc"
+                    : "asc"
+        }));
+        setPage(1);
+    };
+
+    // Sort every matching event, then show the requested page.
+    const sortedEvents = [...events].sort((a, b) => {
+        if (!sortConfig) return 0;
+
+        let valueA: string | number;
+        let valueB: string | number;
+
+        switch (sortConfig.key) {
+            case "title":
+                valueA = a.title || "";
+                valueB = b.title || "";
+                break;
+
+            case "category":
+                valueA = a.category || "";
+                valueB = b.category || "";
+                break;
+
+            case "organization":
+                valueA = getOrganizationName(a.organization);
+                valueB = getOrganizationName(b.organization);
+                break;
+
+            case "eventDate":
+                valueA = new Date(a.eventDate).getTime();
+                valueB = new Date(b.eventDate).getTime();
+                break;
+
+            case "totalSeats":
+                valueA = a.totalSeats ?? 0;
+                valueB = b.totalSeats ?? 0;
+                break;
+        }
+
+        let comparison: number;
+
+        if (typeof valueA === "string" && typeof valueB === "string") {
+            comparison = valueA.localeCompare(valueB, undefined, {
+                numeric: true,
+                sensitivity: "base"
+            });
+        } else {
+            comparison = Number(valueA) - Number(valueB);
+        }
+
+        return sortConfig.direction === "asc"
+            ? comparison
+            : -comparison;
+    });
+
+    const paginatedEvents = sortedEvents.slice((page - 1) * 10, page * 10);
+
+    // Display sorting arrow on the currently selected column.
+    const getSortIcon = (key: SortKey) => {
+        if (sortConfig?.key !== key) {
+            return null;
+        }
+
+        return (
+            <i
+                className={`fas ${
+                    sortConfig.direction === "asc"
+                        ? "fa-sort-up"
+                        : "fa-sort-down"
+                } ml-2`}
+            ></i>
+        );
+    };
+
     const getHeaders = () => {
         const token = localStorage.getItem("adminToken");
 
@@ -170,28 +259,58 @@ const AdminEvents = () => {
             setLoading(true);
             setError("");
 
-            const response = await fetch(
-                `${API_URL}/api/admin/events?page=${page}&limit=10&search=${encodeURIComponent(search)}`,
+            // Load all matching events first. The table is paginated only
+            // after the full result set has been sorted.
+            const firstResponse = await fetch(
+                `${API_URL}/api/admin/events?page=1&limit=10&search=${encodeURIComponent(search)}`,
                 { headers: getHeaders() }
             );
 
-            handleUnauthorized(response.status);
+            handleUnauthorized(firstResponse.status);
 
-            const data = await response.json();
+            const firstData = await firstResponse.json();
 
-            if (!response.ok || !data.success) {
-                throw new Error(data.message || "Could not load events.");
+            if (!firstResponse.ok || !firstData.success) {
+                throw new Error(firstData.message || "Could not load events.");
             }
 
-            setEvents(data.events || []);
-            setTotalPages(data.pagination?.totalPages || 1);
-            setTotalEvents(data.pagination?.total || 0);
+            const pageCount = Math.max(1, firstData.pagination?.totalPages || 1);
+            const allEvents: EventData[] = [...(firstData.events || [])];
+
+            if (pageCount > 1) {
+                const remainingPages = await Promise.all(
+                    Array.from({ length: pageCount - 1 }, (_, index) => index + 2)
+                        .map(async pageNumber => {
+                            const response = await fetch(
+                                `${API_URL}/api/admin/events?page=${pageNumber}&limit=10&search=${encodeURIComponent(search)}`,
+                                { headers: getHeaders() }
+                            );
+
+                            handleUnauthorized(response.status);
+
+                            const data = await response.json();
+
+                            if (!response.ok || !data.success) {
+                                throw new Error(data.message || `Could not load event page ${pageNumber}.`);
+                            }
+
+                            return (data.events || []) as EventData[];
+                        })
+                );
+
+                remainingPages.forEach(pageEvents => allEvents.push(...pageEvents));
+            }
+
+            setEvents(allEvents);
+            setTotalPages(Math.max(1, Math.ceil(allEvents.length / 10)));
+            setTotalEvents(firstData.pagination?.total ?? allEvents.length);
+            setPage(1);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Something went wrong.");
         } finally {
             setLoading(false);
         }
-    }, [page, search]);
+    }, [search]);
 
     const loadOrganizations = async () => {
         try {
@@ -550,12 +669,49 @@ const AdminEvents = () => {
                             <table className="w-full text-left">
                                 <thead className="bg-[#F5F5F2] text-gray-600 text-sm">
                                     <tr>
-                                        <th className="px-5 py-4 font-semibold">Event</th>
-                                        <th className="px-5 py-4 font-semibold">Category</th>
-                                        <th className="px-5 py-4 font-semibold">Organization</th>
-                                        <th className="px-5 py-4 font-semibold">Date</th>
-                                        <th className="px-5 py-4 font-semibold">Seats</th>
-                                        <th className="px-5 py-4 font-semibold text-center">Actions</th>
+                                        <th
+                                            onClick={() => handleSort("title")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Event
+                                            {getSortIcon("title")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("category")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Category
+                                            {getSortIcon("category")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("organization")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Organization
+                                            {getSortIcon("organization")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("eventDate")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Date
+                                            {getSortIcon("eventDate")}
+                                        </th>
+
+                                        <th
+                                            onClick={() => handleSort("totalSeats")}
+                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
+                                        >
+                                            Seats
+                                            {getSortIcon("totalSeats")}
+                                        </th>
+
+                                        <th className="px-5 py-4 font-semibold text-center">
+                                            Actions
+                                        </th>
                                     </tr>
                                 </thead>
 
@@ -574,7 +730,7 @@ const AdminEvents = () => {
                                             </td>
                                         </tr>
                                     ) : (
-                                        events.map(event => (
+                                        paginatedEvents.map(event => (
                                             <tr key={event._id} className="hover:bg-gray-50">
                                                 <td className="px-5 py-4">
                                                     <p className="font-semibold text-[#302447]">
@@ -600,7 +756,7 @@ const AdminEvents = () => {
                                                 </td>
 
                                                 <td className="px-5 py-4 text-sm text-gray-600">
-                                                    {event.totalSeats}
+                                                    {event.occupiedSeats ?? 0} / {event.totalSeats}
                                                 </td>
 
                                                 <td className="px-5 py-4">
@@ -990,8 +1146,10 @@ const AdminEvents = () => {
                                     <p className="font-medium text-gray-800">{formatDate(selectedEvent.eventDate)}</p>
                                 </div>
                                 <div>
-                                    <p className="text-gray-500">Total Seats</p>
-                                    <p className="font-medium text-gray-800">{selectedEvent.totalSeats}</p>
+                                    <p className="text-gray-500">Occupied / Total Seats</p>
+                                    <p className="font-medium text-gray-800">
+                                        {activity.tickets} / {selectedEvent.totalSeats}
+                                    </p>
                                 </div>
                                 <div>
                                     <p className="text-gray-500">Organization</p>

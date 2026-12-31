@@ -18,7 +18,6 @@ import Payment from "./pages/payment";
 import PaymentResult from "./pages/PaymentResult";
 
 import AdminUsers from "./pages/admin/AdminUsers";
-import AdminLogin from "./pages/admin/adminLogin";
 import AdminDashboard from "./pages/admin/adminDashboard";
 import AdminOrganizations from "./pages/admin/AdminOrganizations";
 import AdminEvents from "./pages/admin/AdminEvents";
@@ -55,7 +54,7 @@ function AppContent() {
                 <Route path="/authentication" element={<Authentication />} />
 
                 {/* ADMIN PAGES */}
-                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin/login" element={<Authentication />} />
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/users" element={<AdminUsers />} />
                 <Route path="/admin/organizations" element={<AdminOrganizations />} />

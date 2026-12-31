@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import EventCategory from "../components/eventCategory";
 import EventCard from "../components/eventCard";
 
@@ -19,6 +20,14 @@ interface Event {
     price: number;
 }
 
+interface HomeResponse {
+    success: boolean;
+    categories: string[];
+    events: Event[];
+    featuredEvents: Event[];
+    message?: string;
+}
+
 function Home() {
     const [events, setEvents] = useState<Event[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
@@ -29,11 +38,23 @@ function Home() {
     const [categoryEvents, setCategoryEvents] = useState<Event[]>([]);
     const [categoryLoading, setCategoryLoading] = useState(false);
 
-    // Image slider states
-    const [sliderImages, setSliderImages] = useState<string[]>([]);
+    // Image slider states.
+    const [sliderEvents, setSliderEvents] = useState<Event[]>([]);
     const [currentSlide, setCurrentSlide] = useState(0);
 
-    // Fetch events from MongoDB
+    // Format event prices.
+    const formatEvent = (event: Event): Event => ({
+        ...event,
+        price: event.ticketTypes?.length
+            ? Math.min(
+                ...event.ticketTypes.map(
+                    (ticket) => ticket.price
+                )
+            )
+            : 0
+    });
+
+    // Fetch homepage events from MongoDB.
     useEffect(() => {
         const fetchEvents = async () => {
             try {
@@ -41,39 +62,29 @@ function Home() {
                     `${import.meta.env.VITE_API_URL}/api/events/home`
                 );
 
-                const data = await response.json();
+                const data: HomeResponse = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(data.message || "Failed to load events.");
+                    throw new Error(
+                        data.message || "Failed to load events."
+                    );
                 }
 
+                // Normal homepage events.
+                // The backend already excludes the number 1 featured event.
                 const formattedEvents: Event[] = data.events.map(
-                    (event: Event) => ({
-                        ...event,
-                        price: event.ticketTypes?.length
-                            ? Math.min(
-                                ...event.ticketTypes.map(
-                                    (ticket) => ticket.price
-                                )
-                            )
-                            : 0
-                    })
+                    formatEvent
                 );
 
                 setEvents(formattedEvents);
                 setCategories(data.categories);
 
-                // Retrieve unique image URLs from database events
-                const images = formattedEvents
-                    .map((event) => event.image)
-                    .filter(
-                        (image): image is string =>
-                            typeof image === "string" &&
-                            image.trim() !== ""
-                    );
+                // Top 5 ranked events for the image slider.
+                const formattedFeaturedEvents: Event[] =
+                    data.featuredEvents.map(formatEvent);
 
-                // Use up to 5 unique images
-                setSliderImages([...new Set(images)].slice(0, 5));
+                setSliderEvents(formattedFeaturedEvents);
+                setCurrentSlide(0);
 
             } catch (error) {
                 console.error(error);
@@ -86,49 +97,20 @@ function Home() {
         fetchEvents();
     }, []);
 
-    // Automatic image slider
+    // Automatic image slider.
     useEffect(() => {
-        if (sliderImages.length <= 1) return;
+        if (sliderEvents.length <= 1) return;
 
         const timer = setInterval(() => {
             setCurrentSlide((prev) =>
-                (prev + 1) % sliderImages.length
+                (prev + 1) % sliderEvents.length
             );
         }, 4000);
 
         return () => clearInterval(timer);
-    }, [sliderImages]);
+    }, [sliderEvents]);
 
-    // Favorites
-    const [favorites, setFavorites] = useState<string[]>([]);
-
-    const toggleFavorite = (eventId: string) => {
-        setFavorites((prev) =>
-            prev.includes(eventId)
-                ? prev.filter((id) => id !== eventId)
-                : [...prev, eventId]
-        );
-    };
-
-    const favoriteButton = (eventId: string, featured = false) => (
-        <button
-            type="button"
-            onClick={() => toggleFavorite(eventId)}
-            className={`favorite-btn absolute ${
-                featured ? "top-3 right-3" : "top-2 right-2"
-            } z-10 text-white/80 hover:text-red-300 transition duration-300`}
-        >
-            <i
-                className={`fa-heart ${
-                    favorites.includes(eventId)
-                        ? "fa-solid text-red-400"
-                        : "fa-regular"
-                } ${featured ? "text-lg" : ""} drop-shadow-md`}
-            ></i>
-        </button>
-    );
-
-    // Category selection
+    // Category selection.
     const handleCategoryClick = async (category: string) => {
         setSelectedCategory(category);
         setCategoryLoading(true);
@@ -149,18 +131,10 @@ function Home() {
             }
 
             const formattedEvents: Event[] = data.events.map(
-                (event: Event) => ({
-                    ...event,
-                    price: event.ticketTypes?.length
-                        ? Math.min(
-                            ...event.ticketTypes.map(
-                                (ticket) => ticket.price
-                            )
-                        )
-                        : 0
-                })
+                (event: Event) => formatEvent(event)
             );
 
+            // Category results include the featured event.
             setCategoryEvents(formattedEvents);
 
         } catch (error) {
@@ -171,7 +145,7 @@ function Home() {
         }
     };
 
-    // Back to home
+    // Back to home.
     const handleBackToHome = () => {
         setSelectedCategory("");
         setCategoryEvents([]);
@@ -183,7 +157,7 @@ function Home() {
         <div id="home" className="tab-content">
 
             {/* Image slider */}
-            {sliderImages.length > 0 && (
+            {sliderEvents.length > 0 && (
                 <div className="w-11/12 mx-auto overflow-hidden">
 
                     <div className="relative w-full h-[50vh] flex items-center justify-center -mt-7">
@@ -191,11 +165,11 @@ function Home() {
                         {/* Images */}
                         <div className="relative w-11/12 h-full flex items-center justify-center">
 
-                            {sliderImages.map((image, index) => {
+                            {sliderEvents.map((event, index) => {
 
                                 const position =
-                                    (index - currentSlide + sliderImages.length) %
-                                    sliderImages.length;
+                                    (index - currentSlide + sliderEvents.length) %
+                                    sliderEvents.length;
 
                                 let transform = "translateX(0) scale(0.65)";
                                 let width = "25%";
@@ -213,7 +187,7 @@ function Home() {
                                     opacity = 0.8;
                                     zIndex = 20;
                                 } else if (
-                                    position === sliderImages.length - 1
+                                    position === sliderEvents.length - 1
                                 ) {
                                     transform = "translateX(-145%) scale(0.85)";
                                     width = "30%";
@@ -222,11 +196,12 @@ function Home() {
                                 }
 
                                 return (
-                                    <img
-                                        key={image}
-                                        src={image}
-                                        alt={`Slide ${index + 1}`}
-                                        className="absolute object-cover rounded-2xl shadow-xl transition-all duration-[600ms] ease-in-out"
+                                    <Link
+                                        key={event._id}
+                                        to={`/event/${event._id}`}
+                                        aria-label={`View ${event.title} details`}
+                                        tabIndex={position === 0 ? 0 : -1}
+                                        className="absolute block cursor-pointer rounded-2xl overflow-hidden"
                                         style={{
                                             width,
                                             height: "65%",
@@ -236,23 +211,33 @@ function Home() {
                                             filter:
                                                 position === 0
                                                     ? "brightness(1)"
-                                                    : "brightness(0.75)"
+                                                    : "brightness(0.75)",
+                                            pointerEvents:
+                                                position === 0
+                                                    ? "auto"
+                                                    : "none"
                                         }}
-                                    />
+                                    >
+                                        <img
+                                            src={event.image}
+                                            alt={event.title}
+                                            className="w-full h-full object-cover rounded-2xl shadow-xl transition-transform duration-500 hover:scale-105"
+                                        />
+                                    </Link>
                                 );
                             })}
 
                         </div>
 
                         {/* Previous */}
-                        {sliderImages.length > 1 && (
+                        {sliderEvents.length > 1 && (
                             <button
                                 type="button"
                                 onClick={() =>
                                     setCurrentSlide(
                                         (prev) =>
-                                            (prev - 1 + sliderImages.length) %
-                                            sliderImages.length
+                                            (prev - 1 + sliderEvents.length) %
+                                            sliderEvents.length
                                     )
                                 }
                                 className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-40 bg-white/70 hover:bg-white text-gray-800 w-10 h-10 rounded-full shadow-md transition"
@@ -262,13 +247,13 @@ function Home() {
                         )}
 
                         {/* Next */}
-                        {sliderImages.length > 1 && (
+                        {sliderEvents.length > 1 && (
                             <button
                                 type="button"
                                 onClick={() =>
                                     setCurrentSlide(
                                         (prev) =>
-                                            (prev + 1) % sliderImages.length
+                                            (prev + 1) % sliderEvents.length
                                     )
                                 }
                                 className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-40 bg-white/70 hover:bg-white text-gray-800 w-10 h-10 rounded-full shadow-md transition"
@@ -280,14 +265,15 @@ function Home() {
                     </div>
 
                     {/* Dots */}
-                    {sliderImages.length > 1 && (
+                    {sliderEvents.length > 1 && (
                         <div className="flex justify-center gap-3 -mt-7 relative z-50">
 
-                            {sliderImages.map((_, index) => (
+                            {sliderEvents.map((event, index) => (
                                 <button
-                                    key={index}
+                                    key={event._id}
                                     type="button"
                                     onClick={() => setCurrentSlide(index)}
+                                    aria-label={`Go to slide ${index + 1}`}
                                     className={`h-1 rounded-full transition-all duration-300 ${
                                         currentSlide === index
                                             ? "w-6 bg-[#587795]"

@@ -49,9 +49,40 @@ export const getAllEvents = async (
             Event.countDocuments(filter)
         ]);
 
+        // Get the number of purchased tickets for the events on this page.
+        const eventIds = events.map(event => event._id);
+
+        const ticketCounts = await Ticket.aggregate([
+            {
+                $match: {
+                    event: { $in: eventIds },
+                    status: "Confirmed"
+                }
+            },
+            {
+                $group: {
+                    _id: "$event",
+                    count: { $sum: 1 }
+                }
+            }
+        ]);
+
+        const ticketCountMap = new Map(
+            ticketCounts.map(item => [
+                String(item._id),
+                item.count
+            ])
+        );
+
+        // Add occupiedSeats to every event.
+        const eventsWithOccupiedSeats = events.map(event => ({
+            ...event,
+            occupiedSeats: ticketCountMap.get(String(event._id)) ?? 0
+        }));
+
         return res.status(200).json({
             success: true,
-            events,
+            events: eventsWithOccupiedSeats,
             pagination: {
                 total,
                 page,
@@ -61,6 +92,7 @@ export const getAllEvents = async (
         });
     } catch (error) {
         console.error("Get all events error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to retrieve events."

@@ -628,7 +628,7 @@ function EventDetails() {
 
                                 </div>
 
-                                {/* Invoice */}
+                                {/* Invoice Info */}
                                 <div className="flex gap-2">
 
                                     <i className="fa-solid fa-circle-check text-[#B18D58]" />
@@ -646,26 +646,6 @@ function EventDetails() {
                                     </div>
 
                                 </div>
-
-                                {/* Booking QR */}
-                                <div className="bg-white">
-
-                                    <div className="border border-[#E8E7E3] flex items-center text-justify leading-3">
-
-                                        <p className="text-[10px] text-[#999999] px-2">
-                                            Scan the QR code with your mobile phone for a convenient ticket booking experience.
-                                        </p>
-
-                                        <img
-                                            src="/assets/react.svg"
-                                            alt="Booking QR Code"
-                                            className="w-28 h-28 border border-[#E8E7E3]"
-                                        />
-
-                                    </div>
-
-                                </div>
-
                             </div>
 
                         </div>
