@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import RecommendedEvents from "../components/RecommendedEvents";
 import EventCategory from "../components/eventCategory";
 import EventCard from "../components/eventCard";
 
@@ -318,7 +317,6 @@ function Home() {
                 ))}
 
             </div>
-            {!selectedCategory && <RecommendedEvents />}
             {/* Selected category events */}
             {selectedCategory && (
                 <div className="mx-auto w-11/12 mt-8">

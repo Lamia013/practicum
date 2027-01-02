@@ -150,6 +150,7 @@ function EventCard({ event }: EventCardProps) {
 
             <Link
                 to={`/event/${event._id}`}
+                reloadDocument
                 className="flex w-full min-w-0"
             >
 

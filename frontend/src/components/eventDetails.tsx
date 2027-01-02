@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import RecommendedEvents from "../components/RecommendedEvents";
 
 interface TicketType {
     name: string;
@@ -652,80 +652,9 @@ function EventDetails() {
 
                     </div>
 
-                    {/* RECOMMENDATIONS */}
+                    {/* AI RECOMMENDATIONS */}
                     <div className="mt-8">
-
-                        <h5 className="px-2 py-2 text-sm font-semibold text-[#302447]">
-                            Recommended for you
-                        </h5>
-
-                        <div className="flex flex-col gap-3 px-2 py-2">
-
-                            {recommendations.map((item) => (
-                                <div
-                                    key={item._id}
-                                    onClick={() => navigate(`/events/${item._id}`)}
-                                    className="flex gap-2 cursor-pointer group"
-                                >
-
-                                    {/* Recommendation image */}
-                                    <div className="w-24 h-32 shrink-0 overflow-hidden">
-
-                                        <img
-                                            src={item.image}
-                                            alt={item.title}
-                                            className="w-full h-full object-cover rounded-xl transition-transform duration-500 ease-out group-hover:scale-110"
-                                        />
-
-                                    </div>
-
-                                    {/* Recommendation information */}
-                                    <div className="flex flex-col justify-between font-semibold text-[10px] pl-1 min-w-0 py-1">
-
-                                        <h5 className="text-[12px] leading-4 text-[#302447]">
-                                            {item.title}
-                                        </h5>
-
-                                        <p className="leading-4 text-[#9b9b9b] font-light">
-                                            {item.venue}
-                                        </p>
-
-                                        <div className="leading-4 text-[#9b9b9b] font-light">
-
-                                            <p>
-                                                {new Date(item.eventDate).toLocaleDateString()}
-                                            </p>
-
-                                            <p>
-                                                {item.location}
-                                            </p>
-
-                                        </div>
-
-                                        <p className="text-[12px] text-[#424B56]">
-                                            ৳
-                                            {Math.min(
-                                                ...(item.ticketTypes || [])
-                                                    .filter((t) => t.quantity > 0)
-                                                    .map((t) => t.price)
-                                                    .concat([0])
-                                            ).toLocaleString()}
-                                            {" "}onwards
-                                        </p>
-
-                                    </div>
-
-                                </div>
-                            ))}
-
-                            {recommendations.length === 0 && (
-                                <p className="text-xs text-[#999999] px-2">
-                                    No recommendations available.
-                                </p>
-                            )}
-
-                        </div>
-
+                        <RecommendedEvents />
                     </div>
 
                 </div>

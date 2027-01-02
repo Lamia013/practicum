@@ -91,28 +91,22 @@ function RecommendedEvents() {
     return (
         <section className="w-11/12 mx-auto mt-12 mb-10">
 
-            <div className="flex items-center justify-between mb-6">
+            <div className="mb-5">
+                <h2 className="text-2xl font-bold text-[#424B56]">
+                    Recommended For You
+                </h2>
 
-                <div>
-                    <h2 className="text-2xl font-bold text-[#424B56]">
-                        Recommended For You
-                    </h2>
-
-                    <p className="text-sm text-gray-500 mt-1">
-                        Events selected based on your interests and activity.
-                    </p>
-                </div>
-
-                <i className="fa-solid fa-wand-magic-sparkles text-2xl text-[#B18D58]"></i>
-
+                <p className="text-sm text-gray-500 mt-1">
+                    Events selected based on your interests and activity.
+                </p>
             </div>
 
             {loading ? (
                 <p className="text-gray-500">
                     Finding events for you...
                 </p>
-            ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            ) : events.length > 0 ? (
+                <div className="flex flex-col gap-4">
 
                     {events.map((event) => (
                         <EventCard
@@ -122,6 +116,10 @@ function RecommendedEvents() {
                     ))}
 
                 </div>
+            ) : (
+                <p className="text-sm text-gray-500">
+                    No recommended events available.
+                </p>
             )}
 
         </section>

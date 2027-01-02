@@ -1,3 +1,4 @@
+
 import type { Response } from "express";
 import axios from "axios";
 
@@ -27,8 +28,26 @@ const getEventText = (event: any): string => {
     ].join(". ");
 };
 
+// Add preference weight to an event category.
+const addCategoryWeight = (
+    weights: Map<string, number>,
+    category: string,
+    weight: number
+) => {
+    const normalizedCategory = category.trim();
+
+    if (!normalizedCategory) return;
+
+    weights.set(
+        normalizedCategory,
+        (weights.get(normalizedCategory) || 0) + weight
+    );
+};
+
+// Fallback recommendation system.
 const getFallbackRecommendations = async (
-    excludedIds: Set<string>
+    excludedIds: Set<string>,
+    categoryWeights: Map<string, number>
 ) => {
     const today = getTodayStart();
 
@@ -86,10 +105,19 @@ const getFallbackRecommendations = async (
             return {
                 event,
                 ticketCount: ticketCountMap.get(eventId) || 0,
-                favoriteCount: favoriteCountMap.get(eventId) || 0
+                favoriteCount: favoriteCountMap.get(eventId) || 0,
+                categoryWeight:
+                    categoryWeights.get(event.category) || 0
             };
         })
         .sort((a, b) => {
+
+            // Personal category preferences come first.
+            if (b.categoryWeight !== a.categoryWeight) {
+                return b.categoryWeight - a.categoryWeight;
+            }
+
+            // Popularity breaks ties.
             if (b.ticketCount !== a.ticketCount) {
                 return b.ticketCount - a.ticketCount;
             }
@@ -102,7 +130,7 @@ const getFallbackRecommendations = async (
                 a.event._id.toString()
             );
         })
-        .slice(0, 5)
+        .slice(0, 8)
         .map((item) => ({
             ...item.event.toObject(),
             ticketCount: item.ticketCount,
@@ -131,7 +159,7 @@ export const getRecommendations = async (
             });
         }
 
-        // 1. Get the user's selected interests.
+        // 1. Get selected interests.
         const interests = Array.isArray(user.interests)
             ? user.interests.filter(
                 (interest): interest is string =>
@@ -139,7 +167,7 @@ export const getRecommendations = async (
             )
             : [];
 
-        // 2. Get only confirmed purchases.
+        // 2. Get confirmed purchases.
         const purchasedEventIds = await Ticket.distinct(
             "event",
             {
@@ -148,7 +176,7 @@ export const getRecommendations = async (
             }
         );
 
-        // 3. Get favourited events.
+        // 3. Get favourites.
         const favoriteEventIds = Array.isArray(user.favoriteEvents)
             ? user.favoriteEvents
             : [];
@@ -161,13 +189,13 @@ export const getRecommendations = async (
             (id) => id.toString()
         );
 
-        // Exclude purchased and favourited events from recommendations.
+        // 4. Exclude previously purchased and favourited events.
         const excludedIds = new Set<string>([
             ...purchasedIds,
             ...favoriteIds
         ]);
 
-        // Get the actual event details for the user's activity history.
+        // 5. Fetch event history.
         const historyIds = Array.from(excludedIds);
 
         const historyEvents = historyIds.length > 0
@@ -176,7 +204,48 @@ export const getRecommendations = async (
             })
             : [];
 
-        // 4. Build the user's AI profile using whichever signals exist.
+        // 6. Calculate category preference weights.
+        const categoryWeights = new Map<string, number>();
+
+        // Explicit interests: weight 5.
+        interests.forEach((category) => {
+            addCategoryWeight(
+                categoryWeights,
+                category,
+                5
+            );
+        });
+
+        const purchasedSet = new Set(purchasedIds);
+        const favoriteSet = new Set(favoriteIds);
+
+        // Favourited events: weight 3.
+        const favoriteEvents = historyEvents.filter(
+            (event) => favoriteSet.has(event._id.toString())
+        );
+
+        favoriteEvents.forEach((event) => {
+            addCategoryWeight(
+                categoryWeights,
+                event.category,
+                3
+            );
+        });
+
+        // Purchased events: weight 1.
+        const purchasedEvents = historyEvents.filter(
+            (event) => purchasedSet.has(event._id.toString())
+        );
+
+        purchasedEvents.forEach((event) => {
+            addCategoryWeight(
+                categoryWeights,
+                event.category,
+                1
+            );
+        });
+
+        // 7. Build semantic AI profile.
         const profileParts: string[] = [];
 
         if (interests.length > 0) {
@@ -185,41 +254,32 @@ export const getRecommendations = async (
             );
         }
 
-        if (purchasedIds.length > 0) {
-            const purchasedSet = new Set(purchasedIds);
-
-            const purchasedEvents = historyEvents.filter(
-                (event) => purchasedSet.has(event._id.toString())
-            );
-
-            profileParts.push(
-                "The user has previously purchased tickets for these events: " +
-                purchasedEvents.map(getEventText).join(" ")
-            );
-        }
-
-        if (favoriteIds.length > 0) {
-            const favoriteSet = new Set(favoriteIds);
-
-            const favoriteEvents = historyEvents.filter(
-                (event) => favoriteSet.has(event._id.toString())
-            );
-
+        if (favoriteEvents.length > 0) {
             profileParts.push(
                 "The user has favourited these events: " +
                 favoriteEvents.map(getEventText).join(" ")
             );
         }
 
-        // 5. No usable preference information.
-        // Use the existing homepage popularity ranking as fallback.
+        if (purchasedEvents.length > 0) {
+            profileParts.push(
+                "The user has previously purchased tickets for these events: " +
+                purchasedEvents.map(getEventText).join(" ")
+            );
+        }
+
+        // 8. Use fallback if there are no preferences
+        // or AI service configuration is unavailable.
         if (
-            profileParts.length === 0 ||
+            categoryWeights.size === 0 ||
             !AI_SERVICE_URL ||
             !AI_SERVICE_API_KEY
         ) {
             const recommendations =
-                await getFallbackRecommendations(excludedIds);
+                await getFallbackRecommendations(
+                    excludedIds,
+                    categoryWeights
+                );
 
             return res.status(200).json({
                 success: true,
@@ -228,8 +288,7 @@ export const getRecommendations = async (
             });
         }
 
-        // 6. Find upcoming events that the user has not purchased
-        // or favourited.
+        // 9. Fetch eligible upcoming events.
         const today = getTodayStart();
 
         const candidateEvents = await Event.find({
@@ -247,16 +306,18 @@ export const getRecommendations = async (
             });
         }
 
-        const profileText = profileParts.join("\n\n");
-
-        // 7. Ask the Python AI service to rank the candidates.
+        // 10. Send profile, categories and events to Python AI.
         try {
             const response = await axios.post(
                 `${AI_SERVICE_URL.replace(/\/$/, "")}/recommend`,
                 {
-                    profile_text: profileText,
+                    profile_text: profileParts.join("\n\n"),
+                    category_weights: Object.fromEntries(
+                        categoryWeights
+                    ),
                     events: candidateEvents.map((event) => ({
                         id: event._id.toString(),
+                        category: event.category,
                         text: getEventText(event)
                     })),
                     limit: 8
@@ -296,7 +357,10 @@ export const getRecommendations = async (
             );
 
             const recommendations =
-                await getFallbackRecommendations(excludedIds);
+                await getFallbackRecommendations(
+                    excludedIds,
+                    categoryWeights
+                );
 
             return res.status(200).json({
                 success: true,
@@ -306,7 +370,10 @@ export const getRecommendations = async (
         }
 
     } catch (error) {
-        console.error("Recommendation controller error:", error);
+        console.error(
+            "Recommendation controller error:",
+            error
+        );
 
         return res.status(500).json({
             success: false,
