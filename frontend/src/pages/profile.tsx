@@ -12,6 +12,19 @@ import {
 
 import History from "../components/history";
 
+const EVENT_CATEGORIES = [
+    "Exhibition",
+    "Technology",
+    "Academic",
+    "Cultural",
+    "Children",
+    "Anime",
+    "Concert",
+    "Drama",
+    "Sports",
+    "Other"
+];
+
 interface ProfileData {
     firstName: string;
     lastName: string;
@@ -80,6 +93,7 @@ function Profile() {
     const [loadingFavorites, setLoadingFavorites] = useState(false);
 
     const [profile, setProfile] = useState<ProfileData>(emptyProfile);
+    const [interests, setInterests] = useState<string[]>([]);
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [payments, setPayments] = useState<Payment[]>([]);
 
@@ -159,6 +173,7 @@ function Profile() {
                         phone: user.phoneNumbers?.[0] || "",
                         address: user.address || "",
                     });
+                    setInterests(Array.isArray(user.interests) ? user.interests : []);
                 }
 
                 setBookings(ticketData?.tickets || []);
@@ -263,6 +278,7 @@ function Profile() {
                 phoneNumbers: profile.phone.trim()
                     ? [profile.phone.trim()]
                     : [],
+                interests,
             });
 
             if (response?.user) {
@@ -275,6 +291,7 @@ function Profile() {
                     email: user.email || "",
                     phone: user.phoneNumbers?.[0] || "",
                 }));
+                setInterests(Array.isArray(user.interests) ? user.interests : []);
             }
 
             setEditing(false);
@@ -302,6 +319,7 @@ function Profile() {
                     phone: user.phoneNumbers?.[0] || "",
                     address: user.address || "",
                 });
+                setInterests(Array.isArray(user.interests) ? user.interests : []);
             }
         } catch (error) {
             console.error("Failed to reload profile:", error);
@@ -642,6 +660,50 @@ function Profile() {
                                             placeholder="Enter your phone number"
                                             className="w-full border-b border-[#DADADA] pb-3 text-sm text-[#424B56] outline-none bg-transparent focus:border-[#587795] disabled:text-[#777] transition"
                                         />
+                                    </div>
+
+                                    {/* Event interests */}
+                                    <div className="pt-2">
+                                        <div className="mb-3">
+                                            <label className="block text-xs font-medium text-[#777]">
+                                                Event Interests
+                                            </label>
+                                            <p className="text-xs text-[#999] mt-1">
+                                                Choose the types of events you enjoy. These help personalise your recommendations.
+                                            </p>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                            {EVENT_CATEGORIES.map((category) => {
+                                                const selected = interests.includes(category);
+
+                                                return (
+                                                    <label
+                                                        key={category}
+                                                        className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition ${
+                                                            selected
+                                                                ? "border-[#587795] bg-[#EEF2F5] text-[#425F7B]"
+                                                                : "border-[#E8E7E3] text-[#777]"
+                                                        } ${editing ? "cursor-pointer hover:border-[#587795]" : "cursor-default opacity-80"}`}
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={selected}
+                                                            disabled={!editing}
+                                                            onChange={() => {
+                                                                setInterests((previous) =>
+                                                                    selected
+                                                                        ? previous.filter((item) => item !== category)
+                                                                        : [...previous, category]
+                                                                );
+                                                            }}
+                                                            className="accent-[#587795]"
+                                                        />
+                                                        <span>{category}</span>
+                                                    </label>
+                                                );
+                                            })}
+                                        </div>
                                     </div>
 
                                     {editing && (

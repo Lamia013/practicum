@@ -17,6 +17,7 @@ interface FormData {
     zipCode: string;
     website: string;
     phoneNumbers: string;
+    interests: string[];
 }
 
 interface LoginResponse {
@@ -39,6 +40,7 @@ interface LoginResponse {
         };
         website?: string;
         phoneNumbers?: string[];
+        interests?: string[];
     };
 }
 
@@ -70,7 +72,8 @@ function Authentication() {
         road: "",
         zipCode: "",
         website: "",
-        phoneNumbers: ""
+        phoneNumbers: "",
+        interests: []
     });
 
     const [message, setMessage] = useState("");
@@ -84,6 +87,15 @@ function Authentication() {
             ...formData,
             [e.target.name]: e.target.value
         });
+    };
+
+    const toggleInterest = (category: string) => {
+        setFormData((previous) => ({
+            ...previous,
+            interests: previous.interests.includes(category)
+                ? previous.interests.filter((item) => item !== category)
+                : [...previous.interests, category]
+        }));
     };
 
     const handleSubmit = async (
@@ -128,7 +140,8 @@ function Authentication() {
                     firstName: formData.firstName.trim(),
                     lastName: formData.lastName.trim(),
                     email: formData.email.trim(),
-                    password: formData.password
+                    password: formData.password,
+                    interests: formData.interests
                 };
             }
         }
@@ -238,7 +251,8 @@ function Authentication() {
                 road: "",
                 zipCode: "",
                 website: "",
-                phoneNumbers: ""
+                phoneNumbers: "",
+                interests: []
             });
 
             setIsLogin(true);
@@ -371,6 +385,57 @@ function Authentication() {
                                         />
                                     </div>
 
+                                </div>
+                            )}
+
+                            {/* USER EVENT INTERESTS */}
+                            {!isLogin && registrationType === "user" && (
+                                <div>
+                                    <div className="mb-3">
+                                        <label className="block text-sm font-medium text-[#424B56]">
+                                            Event Interests
+                                            <span className="text-[#999] font-normal"> (Optional)</span>
+                                        </label>
+                                        <p className="text-xs text-[#999] mt-1">
+                                            Select the event categories you enjoy. You can change these later from your profile.
+                                        </p>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {[
+                                            "Exhibition",
+                                            "Technology",
+                                            "Academic",
+                                            "Cultural",
+                                            "Children",
+                                            "Anime",
+                                            "Concert",
+                                            "Drama",
+                                            "Sports",
+                                            "Other"
+                                        ].map((category) => {
+                                            const selected = formData.interests.includes(category);
+
+                                            return (
+                                                <label
+                                                    key={category}
+                                                    className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs transition cursor-pointer ${
+                                                        selected
+                                                            ? "border-[#587795] bg-[#EEF2F5] text-[#425F7B]"
+                                                            : "border-[#E8E7E3] bg-[#FDFDFC] text-[#777] hover:border-[#587795]"
+                                                    }`}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={selected}
+                                                        onChange={() => toggleInterest(category)}
+                                                        className="accent-[#587795]"
+                                                    />
+                                                    <span>{category}</span>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             )}
 

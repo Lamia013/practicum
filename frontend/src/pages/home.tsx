@@ -1,6 +1,6 @@
-
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import RecommendedEvents from "../components/RecommendedEvents";
 import EventCategory from "../components/eventCategory";
 import EventCard from "../components/eventCard";
 
@@ -274,11 +274,10 @@ function Home() {
                                     type="button"
                                     onClick={() => setCurrentSlide(index)}
                                     aria-label={`Go to slide ${index + 1}`}
-                                    className={`h-1 rounded-full transition-all duration-300 ${
-                                        currentSlide === index
+                                    className={`h-1 rounded-full transition-all duration-300 ${currentSlide === index
                                             ? "w-6 bg-[#587795]"
                                             : "w-6 bg-gray-300"
-                                    }`}
+                                        }`}
                                 />
                             ))}
 
@@ -319,7 +318,7 @@ function Home() {
                 ))}
 
             </div>
-
+            {!selectedCategory && <RecommendedEvents />}
             {/* Selected category events */}
             {selectedCategory && (
                 <div className="mx-auto w-11/12 mt-8">

@@ -1,25 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ChangeEvent, DragEvent, FormEvent } from "react";
 import AdminSidebar from "../../components/admin/AdminSidebar";
 
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
 
 const CATEGORIES = [
-    "Exhibition",
-    "Technology",
-    "Academic",
-    "Cultural",
-    "Children",
-    "Anime",
-    "Concert",
-    "Drama",
-    "Sports",
-    "Other"
+    "Exhibition", "Technology", "Academic", "Cultural", "Children",
+    "Anime", "Concert", "Drama", "Sports", "Other"
 ];
 
-// Keep these values consistent with TICKET_TYPES in your Ticket model.
 const TICKET_TYPES = ["Early Bird", "Regular", "Premium"];
-
-type SortKey = "title" | "category" | "organization" | "eventDate" | "totalSeats";
 
 interface Organization {
     _id: string;
@@ -76,25 +67,16 @@ const emptyForm: EventForm = {
     eventDate: "",
     totalSeats: "100",
     organization: "",
-    ticketTypes: [
-        { name: "Regular", price: 300, quantity: 100 }
-    ]
+    ticketTypes: [{ name: "Regular", price: 300, quantity: 100 }]
 };
 
 const getOrganizationName = (
     organization: Organization | string | null | undefined
 ): string => {
     if (!organization) return "Unknown Organization";
+    if (typeof organization === "string") return organization;
 
-    if (typeof organization === "string") {
-        return organization;
-    }
-
-    return (
-        organization.orgName ||
-        organization.shortName ||
-        "Unknown Organization"
-    );
+    return organization.orgName || organization.shortName || "Unknown Organization";
 };
 
 const formatDate = (date: string) => {
@@ -115,9 +97,7 @@ const toDateTimeLocal = (date: string) => {
     const value = new Date(date);
     const offset = value.getTimezoneOffset() * 60000;
 
-    return new Date(value.getTime() - offset)
-        .toISOString()
-        .slice(0, 16);
+    return new Date(value.getTime() - offset).toISOString().slice(0, 16);
 };
 
 const AdminEvents = () => {
@@ -126,6 +106,8 @@ const AdminEvents = () => {
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [imageUploading, setImageUploading] = useState(false);
+    const [isDragging, setIsDragging] = useState(false);
 
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
@@ -136,6 +118,9 @@ const AdminEvents = () => {
     const [selectedEvent, setSelectedEvent] = useState<EventData | null>(null);
     const [form, setForm] = useState<EventForm>(emptyForm);
 
+    const [imagePreview, setImagePreview] = useState("");
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const [activity, setActivity] = useState({
         tickets: 0,
         payments: 0,
@@ -145,92 +130,10 @@ const AdminEvents = () => {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    // Sorting state
     const [sortConfig, setSortConfig] = useState<{
-        key: SortKey;
+        key: "title" | "category" | "organization" | "eventDate" | "totalSeats";
         direction: "asc" | "desc";
     } | null>(null);
-
-    // Toggle ascending / descending when a table header is clicked.
-    const handleSort = (key: SortKey) => {
-        setSortConfig(previous => ({
-            key,
-            direction:
-                previous?.key === key && previous.direction === "asc"
-                    ? "desc"
-                    : "asc"
-        }));
-        setPage(1);
-    };
-
-    // Sort every matching event, then show the requested page.
-    const sortedEvents = [...events].sort((a, b) => {
-        if (!sortConfig) return 0;
-
-        let valueA: string | number;
-        let valueB: string | number;
-
-        switch (sortConfig.key) {
-            case "title":
-                valueA = a.title || "";
-                valueB = b.title || "";
-                break;
-
-            case "category":
-                valueA = a.category || "";
-                valueB = b.category || "";
-                break;
-
-            case "organization":
-                valueA = getOrganizationName(a.organization);
-                valueB = getOrganizationName(b.organization);
-                break;
-
-            case "eventDate":
-                valueA = new Date(a.eventDate).getTime();
-                valueB = new Date(b.eventDate).getTime();
-                break;
-
-            case "totalSeats":
-                valueA = a.totalSeats ?? 0;
-                valueB = b.totalSeats ?? 0;
-                break;
-        }
-
-        let comparison: number;
-
-        if (typeof valueA === "string" && typeof valueB === "string") {
-            comparison = valueA.localeCompare(valueB, undefined, {
-                numeric: true,
-                sensitivity: "base"
-            });
-        } else {
-            comparison = Number(valueA) - Number(valueB);
-        }
-
-        return sortConfig.direction === "asc"
-            ? comparison
-            : -comparison;
-    });
-
-    const paginatedEvents = sortedEvents.slice((page - 1) * 10, page * 10);
-
-    // Display sorting arrow on the currently selected column.
-    const getSortIcon = (key: SortKey) => {
-        if (sortConfig?.key !== key) {
-            return null;
-        }
-
-        return (
-            <i
-                className={`fas ${
-                    sortConfig.direction === "asc"
-                        ? "fa-sort-up"
-                        : "fa-sort-down"
-                } ml-2`}
-            ></i>
-        );
-    };
 
     const getHeaders = () => {
         const token = localStorage.getItem("adminToken");
@@ -259,8 +162,6 @@ const AdminEvents = () => {
             setLoading(true);
             setError("");
 
-            // Load all matching events first. The table is paginated only
-            // after the full result set has been sorted.
             const firstResponse = await fetch(
                 `${API_URL}/api/admin/events?page=1&limit=10&search=${encodeURIComponent(search)}`,
                 { headers: getHeaders() }
@@ -291,14 +192,16 @@ const AdminEvents = () => {
                             const data = await response.json();
 
                             if (!response.ok || !data.success) {
-                                throw new Error(data.message || `Could not load event page ${pageNumber}.`);
+                                throw new Error(
+                                    data.message || `Could not load event page ${pageNumber}.`
+                                );
                             }
 
                             return (data.events || []) as EventData[];
                         })
                 );
 
-                remainingPages.forEach(pageEvents => allEvents.push(...pageEvents));
+                remainingPages.forEach(items => allEvents.push(...items));
             }
 
             setEvents(allEvents);
@@ -341,11 +244,180 @@ const AdminEvents = () => {
         loadOrganizations();
     }, []);
 
-    const updateForm = (field: keyof EventForm, value: any) => {
-        setForm(previous => ({
-            ...previous,
-            [field]: value
+    const handleSort = (key: typeof sortConfig extends infer T
+        ? T extends { key: infer K } | null ? K : never
+        : never) => {
+        setSortConfig(previous => ({
+            key,
+            direction:
+                previous?.key === key && previous.direction === "asc"
+                    ? "desc"
+                    : "asc"
         }));
+        setPage(1);
+    };
+
+    const sortedEvents = [...events].sort((a, b) => {
+        if (!sortConfig) return 0;
+
+        let valueA: string | number;
+        let valueB: string | number;
+
+        switch (sortConfig.key) {
+            case "title":
+                valueA = a.title || "";
+                valueB = b.title || "";
+                break;
+            case "category":
+                valueA = a.category || "";
+                valueB = b.category || "";
+                break;
+            case "organization":
+                valueA = getOrganizationName(a.organization);
+                valueB = getOrganizationName(b.organization);
+                break;
+            case "eventDate":
+                valueA = new Date(a.eventDate).getTime();
+                valueB = new Date(b.eventDate).getTime();
+                break;
+            case "totalSeats":
+                valueA = a.totalSeats ?? 0;
+                valueB = b.totalSeats ?? 0;
+                break;
+        }
+
+        const comparison =
+            typeof valueA === "string" && typeof valueB === "string"
+                ? valueA.localeCompare(valueB, undefined, {
+                    numeric: true,
+                    sensitivity: "base"
+                })
+                : Number(valueA) - Number(valueB);
+
+        return sortConfig.direction === "asc" ? comparison : -comparison;
+    });
+
+    const paginatedEvents = sortedEvents.slice((page - 1) * 10, page * 10);
+
+    const getSortIcon = (key: NonNullable<typeof sortConfig>["key"]) => {
+        if (sortConfig?.key !== key) return null;
+
+        return (
+            <i className={`fas ${
+                sortConfig.direction === "asc" ? "fa-sort-up" : "fa-sort-down"
+            } ml-2`}></i>
+        );
+    };
+
+    const updateForm = (field: keyof EventForm, value: any) => {
+        setForm(previous => ({ ...previous, [field]: value }));
+    };
+
+    // Validate and upload the selected image.
+    const handleImageFile = async (file: File) => {
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/gif"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            setError("Only JPG, PNG, WEBP, and GIF images are allowed.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError("Image size must be 5 MB or less.");
+            return;
+        }
+
+        setError("");
+        setSuccess("");
+
+        // Show the selected image immediately.
+        const localPreview = URL.createObjectURL(file);
+        setImagePreview(localPreview);
+        setImageUploading(true);
+
+        try {
+            const formData = new FormData();
+            formData.append("image", file);
+
+            const token = localStorage.getItem("adminToken");
+
+            if (!token) {
+                throw new Error("Session not found. Please log in again.");
+            }
+
+            const response = await fetch(
+                `${API_URL}/api/admin/events/upload-image`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: formData
+                }
+            );
+
+            handleUnauthorized(response.status);
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success || !data.image) {
+                throw new Error(data.message || "Image upload failed.");
+            }
+
+            // Save the permanent Cloudinary URL in the form.
+            updateForm("image", data.image);
+            setImagePreview(data.image);
+            setSuccess("Image uploaded successfully.");
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not upload image.");
+        } finally {
+            setImageUploading(false);
+        }
+    };
+
+    const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+
+        if (file) {
+            void handleImageFile(file);
+        }
+
+        e.target.value = "";
+    };
+
+    const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setIsDragging(false);
+
+        if (imageUploading || saving) return;
+
+        const file = e.dataTransfer.files?.[0];
+
+        if (file) {
+            void handleImageFile(file);
+        }
+    };
+
+    const removeImage = () => {
+        setImagePreview("");
+        updateForm("image", "");
+        setError("");
+        setSuccess("");
     };
 
     const openAddModal = () => {
@@ -354,6 +426,7 @@ const AdminEvents = () => {
             ...emptyForm,
             organization: organizations[0]?._id || ""
         });
+        setImagePreview(emptyForm.image);
         setError("");
         setSuccess("");
         setModal("add");
@@ -387,6 +460,7 @@ const AdminEvents = () => {
                 : [{ name: "Regular", price: 300, quantity: 100 }]
         });
 
+        setImagePreview(event.image || "");
         setError("");
         setSuccess("");
         setModal("edit");
@@ -452,18 +526,21 @@ const AdminEvents = () => {
         setForm(previous => ({
             ...previous,
             ticketTypes: previous.ticketTypes.map((ticket, i) =>
-                i === index
-                    ? { ...ticket, [field]: value }
-                    : ticket
+                i === index ? { ...ticket, [field]: value } : ticket
             )
         }));
     };
 
-    const saveEvent = async (e: React.FormEvent) => {
+    const saveEvent = async (e: FormEvent) => {
         e.preventDefault();
 
         setError("");
         setSuccess("");
+
+        if (imageUploading) {
+            setError("Please wait until the image upload is complete.");
+            return;
+        }
 
         if (!form.organization) {
             setError("Please select an organization.");
@@ -486,6 +563,11 @@ const AdminEvents = () => {
             return;
         }
 
+        if (!form.eventDate || Number.isNaN(new Date(form.eventDate).getTime())) {
+            setError("Please enter a valid event date and time.");
+            return;
+        }
+
         const payload = {
             title: form.title.trim(),
             venue: form.venue.trim(),
@@ -504,9 +586,14 @@ const AdminEvents = () => {
             }))
         };
 
-        if (!payload.title || !payload.venue || !payload.location ||
-            !payload.description || !form.eventDate ||
-            !Number.isInteger(payload.totalSeats) || payload.totalSeats < 1) {
+        if (
+            !payload.title ||
+            !payload.venue ||
+            !payload.location ||
+            !payload.description ||
+            !Number.isInteger(payload.totalSeats) ||
+            payload.totalSeats < 1
+        ) {
             setError("Please complete all required fields with valid values.");
             return;
         }
@@ -535,7 +622,9 @@ const AdminEvents = () => {
 
             setSuccess(data.message || "Event saved successfully.");
             setModal(null);
+            setImagePreview("");
             setPage(1);
+
             await loadEvents();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Could not save event.");
@@ -545,11 +634,9 @@ const AdminEvents = () => {
     };
 
     const deleteEvent = async (event: EventData) => {
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${event.title}"?`
-        );
-
-        if (!confirmed) return;
+        if (!window.confirm(`Are you sure you want to delete "${event.title}"?`)) {
+            return;
+        }
 
         setError("");
         setSuccess("");
@@ -581,6 +668,7 @@ const AdminEvents = () => {
     const closeModal = () => {
         setModal(null);
         setSelectedEvent(null);
+        setImagePreview("");
         setError("");
     };
 
@@ -614,8 +702,7 @@ const AdminEvents = () => {
                         </button>
                     </div>
 
-                    {/* Messages */}
-                    {success && (
+                    {success && !modal && (
                         <div className="mb-5 p-4 rounded-lg bg-green-50 border border-green-200 text-green-700">
                             <i className="fas fa-check-circle mr-2"></i>
                             {success}
@@ -628,7 +715,7 @@ const AdminEvents = () => {
                         </div>
                     )}
 
-                    {/* Summary */}
+                    {/* Total events */}
                     <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm mb-6">
                         <div className="flex items-center gap-4">
                             <div className="w-12 h-12 rounded-xl bg-[#E8E7E3] text-[#302447] flex items-center justify-center text-xl">
@@ -643,7 +730,7 @@ const AdminEvents = () => {
                         </div>
                     </div>
 
-                    {/* Search and table */}
+                    {/* Events table */}
                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                         <div className="p-5 border-b border-gray-200 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
                             <h2 className="text-lg font-semibold text-[#302447]">
@@ -669,46 +756,21 @@ const AdminEvents = () => {
                             <table className="w-full text-left">
                                 <thead className="bg-[#F5F5F2] text-gray-600 text-sm">
                                     <tr>
-                                        <th
-                                            onClick={() => handleSort("title")}
-                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
-                                        >
-                                            Event
-                                            {getSortIcon("title")}
+                                        <th onClick={() => handleSort("title")} className="px-5 py-4 font-semibold cursor-pointer select-none">
+                                            Event {getSortIcon("title")}
                                         </th>
-
-                                        <th
-                                            onClick={() => handleSort("category")}
-                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
-                                        >
-                                            Category
-                                            {getSortIcon("category")}
+                                        <th onClick={() => handleSort("category")} className="px-5 py-4 font-semibold cursor-pointer select-none">
+                                            Category {getSortIcon("category")}
                                         </th>
-
-                                        <th
-                                            onClick={() => handleSort("organization")}
-                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
-                                        >
-                                            Organization
-                                            {getSortIcon("organization")}
+                                        <th onClick={() => handleSort("organization")} className="px-5 py-4 font-semibold cursor-pointer select-none">
+                                            Organization {getSortIcon("organization")}
                                         </th>
-
-                                        <th
-                                            onClick={() => handleSort("eventDate")}
-                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
-                                        >
-                                            Date
-                                            {getSortIcon("eventDate")}
+                                        <th onClick={() => handleSort("eventDate")} className="px-5 py-4 font-semibold cursor-pointer select-none">
+                                            Date {getSortIcon("eventDate")}
                                         </th>
-
-                                        <th
-                                            onClick={() => handleSort("totalSeats")}
-                                            className="px-5 py-4 font-semibold cursor-pointer select-none"
-                                        >
-                                            Seats
-                                            {getSortIcon("totalSeats")}
+                                        <th onClick={() => handleSort("totalSeats")} className="px-5 py-4 font-semibold cursor-pointer select-none">
+                                            Seats {getSortIcon("totalSeats")}
                                         </th>
-
                                         <th className="px-5 py-4 font-semibold text-center">
                                             Actions
                                         </th>
@@ -733,32 +795,23 @@ const AdminEvents = () => {
                                         paginatedEvents.map(event => (
                                             <tr key={event._id} className="hover:bg-gray-50">
                                                 <td className="px-5 py-4">
-                                                    <p className="font-semibold text-[#302447]">
-                                                        {event.title}
-                                                    </p>
-                                                    <p className="text-sm text-gray-500">
-                                                        {event.venue}
-                                                    </p>
+                                                    <p className="font-semibold text-[#302447]">{event.title}</p>
+                                                    <p className="text-sm text-gray-500">{event.venue}</p>
                                                 </td>
-
                                                 <td className="px-5 py-4">
                                                     <span className="px-3 py-1 rounded-full text-xs bg-[#E8E7E3] text-[#302447]">
                                                         {event.category}
                                                     </span>
                                                 </td>
-
                                                 <td className="px-5 py-4 text-sm text-gray-600">
                                                     {getOrganizationName(event.organization)}
                                                 </td>
-
                                                 <td className="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">
                                                     {formatDate(event.eventDate)}
                                                 </td>
-
                                                 <td className="px-5 py-4 text-sm text-gray-600">
                                                     {event.occupiedSeats ?? 0} / {event.totalSeats}
                                                 </td>
-
                                                 <td className="px-5 py-4">
                                                     <div className="flex items-center justify-center gap-2">
                                                         <button
@@ -768,7 +821,6 @@ const AdminEvents = () => {
                                                         >
                                                             <i className="fas fa-eye"></i>
                                                         </button>
-
                                                         <button
                                                             onClick={() => openEditModal(event)}
                                                             title="Edit"
@@ -776,7 +828,6 @@ const AdminEvents = () => {
                                                         >
                                                             <i className="fas fa-edit"></i>
                                                         </button>
-
                                                         <button
                                                             onClick={() => deleteEvent(event)}
                                                             title="Delete"
@@ -793,12 +844,10 @@ const AdminEvents = () => {
                             </table>
                         </div>
 
-                        {/* Pagination */}
                         <div className="p-5 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                             <p className="text-sm text-gray-500">
                                 Page {page} of {totalPages} · {totalEvents} events
                             </p>
-
                             <div className="flex gap-2">
                                 <button
                                     disabled={page <= 1 || loading}
@@ -807,7 +856,6 @@ const AdminEvents = () => {
                                 >
                                     Previous
                                 </button>
-
                                 <button
                                     disabled={page >= totalPages || loading}
                                     onClick={() => setPage(p => p + 1)}
@@ -821,10 +869,11 @@ const AdminEvents = () => {
                 </div>
             </main>
 
-            {/* Add / Edit modal */}
+            {/* Add / Edit event modal */}
             {(modal === "add" || modal === "edit") && (
                 <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto shadow-2xl">
+
                         <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-5 flex items-center justify-between">
                             <div>
                                 <h2 className="text-xl font-bold text-[#302447]">
@@ -834,7 +883,6 @@ const AdminEvents = () => {
                                     Enter the event information below.
                                 </p>
                             </div>
-
                             <button onClick={closeModal} className="text-gray-400 hover:text-gray-700 text-xl">
                                 <i className="fas fa-times"></i>
                             </button>
@@ -844,6 +892,12 @@ const AdminEvents = () => {
                             {error && (
                                 <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
                                     {error}
+                                </div>
+                            )}
+
+                            {success && (
+                                <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm">
+                                    {success}
                                 </div>
                             )}
 
@@ -900,9 +954,7 @@ const AdminEvents = () => {
                                             className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-[#587795]"
                                         >
                                             {CATEGORIES.map(category => (
-                                                <option key={category} value={category}>
-                                                    {category}
-                                                </option>
+                                                <option key={category} value={category}>{category}</option>
                                             ))}
                                         </select>
                                     </div>
@@ -953,16 +1005,128 @@ const AdminEvents = () => {
                                         </select>
                                     </div>
 
+                                    {/* Image upload */}
                                     <div className="md:col-span-2">
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                                            Image URL
+                                        <label className="block text-sm font-semibold text-[#302447] mb-3">
+                                            Event Image
                                         </label>
+
+                                        <div
+                                            onDragOver={handleDragOver}
+                                            onDragLeave={handleDragLeave}
+                                            onDrop={handleDrop}
+                                            className={`rounded-2xl border-2 border-dashed transition-all duration-200 p-6 sm:p-8 ${
+                                                isDragging
+                                                    ? "border-[#B18D58] bg-[#F5F1E9]"
+                                                    : "border-[#C9C5D0] bg-[#FAFAF9] hover:border-[#587795]"
+                                            }`}
+                                        >
+                                            {!imagePreview && !form.image ? (
+                                                <div className="text-center">
+                                                    <div className="w-14 h-14 mx-auto rounded-full bg-[#E8E7E3] text-[#302447] flex items-center justify-center text-2xl mb-4">
+                                                        <i className="fas fa-cloud-upload-alt"></i>
+                                                    </div>
+
+                                                    <h4 className="text-lg font-semibold text-[#302447]">
+                                                        Upload Event Image
+                                                    </h4>
+
+                                                    <p className="text-sm text-gray-500 mt-2">
+                                                        Drag and drop your image here, or browse your computer.
+                                                    </p>
+
+                                                    <p className="text-xs text-gray-400 mt-2">
+                                                        JPG, PNG, WEBP or GIF · Maximum 5 MB
+                                                    </p>
+
+                                                    <button
+                                                        type="button"
+                                                        disabled={imageUploading || saving}
+                                                        onClick={() => fileInputRef.current?.click()}
+                                                        className="mt-5 px-6 py-3 rounded-lg bg-[#302447] text-white hover:bg-[#44345F] transition disabled:opacity-50"
+                                                    >
+                                                        <i className="fas fa-folder-open mr-2"></i>
+                                                        Browse Files
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <div className="flex flex-col sm:flex-row items-center gap-5">
+                                                    <div className="w-full sm:w-48 h-36 flex-shrink-0 rounded-xl overflow-hidden border border-gray-200 bg-white">
+                                                        <img
+                                                            src={imagePreview || form.image}
+                                                            alt="Event image preview"
+                                                            className="w-full h-full object-cover"
+                                                        />
+                                                    </div>
+
+                                                    <div className="flex-1 min-w-0 text-center sm:text-left">
+                                                        <h4 className="font-semibold text-[#302447]">
+                                                            {imageUploading ? "Uploading image..." : "Image selected"}
+                                                        </h4>
+
+                                                        <p className="text-sm text-gray-500 mt-1">
+                                                            {imageUploading
+                                                                ? "Please wait while your image is uploaded."
+                                                                : "Your image preview is ready."}
+                                                        </p>
+
+                                                        {imageUploading && (
+                                                            <div className="mt-3 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                                                <div className="h-full w-2/3 bg-[#B18D58] rounded-full animate-pulse"></div>
+                                                            </div>
+                                                        )}
+
+                                                        {!imageUploading && form.image && (
+                                                            <p className="text-xs text-green-600 mt-2">
+                                                                <i className="fas fa-check-circle mr-1"></i>
+                                                                Image uploaded successfully
+                                                            </p>
+                                                        )}
+
+                                                        <div className="flex flex-wrap gap-2 mt-4 justify-center sm:justify-start">
+                                                            <button
+                                                                type="button"
+                                                                disabled={imageUploading || saving}
+                                                                onClick={() => fileInputRef.current?.click()}
+                                                                className="px-4 py-2 rounded-lg bg-[#302447] text-white text-sm hover:bg-[#44345F] disabled:opacity-50"
+                                                            >
+                                                                <i className="fas fa-sync-alt mr-2"></i>
+                                                                Change Image
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                disabled={imageUploading || saving}
+                                                                onClick={removeImage}
+                                                                className="px-4 py-2 rounded-lg border border-red-200 text-red-600 text-sm hover:bg-red-50 disabled:opacity-50"
+                                                            >
+                                                                <i className="fas fa-trash mr-2"></i>
+                                                                Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {isDragging && (
+                                                <p className="text-center text-sm text-[#302447] font-medium mt-4">
+                                                    Drop your image here
+                                                </p>
+                                            )}
+                                        </div>
+
                                         <input
-                                            value={form.image}
-                                            onChange={e => updateForm("image", e.target.value)}
-                                            placeholder="/assets/e2.webp or an image URL"
-                                            className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-[#587795]"
+                                            ref={fileInputRef}
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp,image/gif"
+                                            onChange={handleImageChange}
+                                            disabled={imageUploading || saving}
+                                            className="hidden"
                                         />
+
+                                        <p className="text-xs text-gray-400 mt-2">
+                                            Only image files are accepted. Maximum file size is 5 MB.
+                                        </p>
                                     </div>
 
                                     <div className="md:col-span-2">
@@ -996,9 +1160,7 @@ const AdminEvents = () => {
                             <section className="border-t border-gray-200 pt-5">
                                 <div className="flex items-center justify-between gap-3 mb-4">
                                     <div>
-                                        <h3 className="font-semibold text-[#302447]">
-                                            Ticket Types
-                                        </h3>
+                                        <h3 className="font-semibold text-[#302447]">Ticket Types</h3>
                                         <p className="text-xs text-gray-500 mt-1">
                                             Set the price and available quantity for each type.
                                         </p>
@@ -1030,9 +1192,7 @@ const AdminEvents = () => {
                                                     className="w-full border border-gray-300 rounded-lg p-2.5 bg-white"
                                                 >
                                                     {TICKET_TYPES.map(type => (
-                                                        <option key={type} value={type}>
-                                                            {type}
-                                                        </option>
+                                                        <option key={type} value={type}>{type}</option>
                                                     ))}
                                                 </select>
                                             </div>
@@ -1091,7 +1251,7 @@ const AdminEvents = () => {
 
                                 <button
                                     type="submit"
-                                    disabled={saving}
+                                    disabled={saving || imageUploading}
                                     className="px-6 py-3 rounded-lg bg-[#302447] text-white hover:bg-[#44345F] disabled:opacity-50"
                                 >
                                     {saving ? (
@@ -1099,9 +1259,12 @@ const AdminEvents = () => {
                                             <i className="fas fa-spinner fa-spin mr-2"></i>
                                             Saving...
                                         </>
-                                    ) : (
-                                        modal === "add" ? "Create Event" : "Save Changes"
-                                    )}
+                                    ) : imageUploading ? (
+                                        <>
+                                            <i className="fas fa-spinner fa-spin mr-2"></i>
+                                            Uploading image...
+                                        </>
+                                    ) : modal === "add" ? "Create Event" : "Save Changes"}
                                 </button>
                             </div>
                         </form>
@@ -1127,10 +1290,16 @@ const AdminEvents = () => {
                                 <h3 className="text-2xl font-bold text-[#302447]">
                                     {selectedEvent.title}
                                 </h3>
-                                <p className="text-gray-500 mt-1">
-                                    {selectedEvent.category}
-                                </p>
+                                <p className="text-gray-500 mt-1">{selectedEvent.category}</p>
                             </div>
+
+                            {selectedEvent.image && (
+                                <img
+                                    src={selectedEvent.image}
+                                    alt={selectedEvent.title}
+                                    className="w-full max-h-64 object-cover rounded-xl border border-gray-200"
+                                />
+                            )}
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                 <div>
@@ -1154,9 +1323,7 @@ const AdminEvents = () => {
                                 <div>
                                     <p className="text-gray-500">Organization</p>
                                     <p className="font-medium text-gray-800">
-                                        {typeof selectedEvent.organization === "string"
-                                            ? selectedEvent.organization
-                                            : getOrganizationName(selectedEvent.organization)}
+                                        {getOrganizationName(selectedEvent.organization)}
                                     </p>
                                 </div>
                             </div>
@@ -1172,7 +1339,10 @@ const AdminEvents = () => {
                                 <p className="text-gray-500 text-sm mb-2">Ticket Types</p>
                                 <div className="space-y-2">
                                     {selectedEvent.ticketTypes?.map((ticket, index) => (
-                                        <div key={index} className="flex justify-between bg-[#F5F5F2] p-3 rounded-lg text-sm">
+                                        <div
+                                            key={index}
+                                            className="flex justify-between bg-[#F5F5F2] p-3 rounded-lg text-sm"
+                                        >
                                             <span className="font-medium">{ticket.name}</span>
                                             <span>৳{ticket.price} · {ticket.quantity} available</span>
                                         </div>

@@ -41,7 +41,8 @@ import {
     getFeedbackById,
     deleteFeedback
 } from "../controllers/adminFeedbackController.js";
-
+import multer from "multer";
+import { uploadEventImage } from "../controllers/imageController.js";
 
 const router = express.Router();
 
@@ -50,7 +51,32 @@ router.post("/login", adminLogin);
 
 // All routes below require admin authentication
 router.use(adminMiddleware);
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+    fileFilter: (_req, file, callback) => {
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/gif"
+        ];
 
+        if (allowedTypes.includes(file.mimetype)) {
+            callback(null, true);
+        } else {
+            callback(new Error("Only JPG, PNG, WEBP, and GIF images are allowed."));
+        }
+    }
+});
+
+router.post(
+    "/events/upload-image",
+    upload.single("image"),
+    uploadEventImage
+);
 // Admin profile and dashboard
 router.get("/me", getAdminProfile);
 router.get("/dashboard", getAdminDashboard);

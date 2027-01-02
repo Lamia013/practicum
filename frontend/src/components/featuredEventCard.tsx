@@ -31,7 +31,7 @@ function FeaturedEventCard({ event }: FeaturedEventCardProps) {
     const [isFavorite, setIsFavorite] = useState(false);
     const [loading, setLoading] = useState(false);
 
-    // Check whether this event is already in the user's favourites
+    // Check whether this event is already in favourites
     useEffect(() => {
         let cancelled = false;
 
@@ -141,15 +141,20 @@ function FeaturedEventCard({ event }: FeaturedEventCardProps) {
     };
 
     return (
-        <div className="w-full relative">
+        <div className="relative w-full h-full min-h-[26vh] overflow-hidden rounded-xl">
 
-            <Link to={`/event/${event._id}`} className="block">
+            <Link
+                to={`/event/${event._id}`}
+                className="absolute inset-0 block w-full h-full overflow-hidden rounded-xl"
+            >
+                {/* Full-cover event image */}
                 <img
                     src={event.image}
                     alt={event.title}
-                    className="w-full h-full rounded-xl object-cover"
+                    className="absolute inset-0 w-full h-full object-cover object-center"
                 />
 
+                {/* Event information */}
                 <div className="absolute bottom-0 left-0 w-full bg-black/60 text-white p-4 rounded-b-xl">
                     <h3 className="text-base font-medium leading-5">
                         {event.title}
@@ -164,6 +169,7 @@ function FeaturedEventCard({ event }: FeaturedEventCardProps) {
                 </div>
             </Link>
 
+            {/* Favourite button */}
             <button
                 type="button"
                 onClick={handleFavorite}

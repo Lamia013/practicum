@@ -2,12 +2,27 @@ import bcrypt from "bcryptjs";
 import { Response } from "express";
 import mongoose from "mongoose";
 
-import User from "../models/User.js";
-import Ticket from "../models/Ticket.js";
+import User, { EVENT_CATEGORIES } from "../models/User.js";
 import Payment from "../models/Payment.js";
 
 import { AuthRequest } from "../middleware/authMiddleware.js";
 
+// ================= HELPER: VALIDATE INTERESTS =================
+
+const isValidInterests = (
+    value: unknown
+): value is string[] => {
+    return (
+        Array.isArray(value) &&
+        value.every(
+            (interest): interest is string =>
+                typeof interest === "string" &&
+                EVENT_CATEGORIES.includes(
+                    interest as typeof EVENT_CATEGORIES[number]
+                )
+        )
+    );
+};
 
 // ================= GET PROFILE =================
 
@@ -32,13 +47,14 @@ export const getProfile = async (
         });
 
     } catch (error) {
+        console.error("Get profile error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to retrieve profile."
         });
     }
 };
-
 
 // ================= PROFILE SUMMARY =================
 
@@ -65,13 +81,14 @@ export const getProfileSummary = async (
         });
 
     } catch (error) {
+        console.error("Profile summary error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to retrieve profile summary."
         });
     }
 };
-
 
 // ================= MY TICKETS =================
 
@@ -85,7 +102,7 @@ export const getMyTickets = async (
                 path: "bookedTickets",
                 populate: {
                     path: "event",
-                    select: "title image eventDate venue"
+                    select: "title image eventDate venue location"
                 }
             });
 
@@ -102,13 +119,14 @@ export const getMyTickets = async (
         });
 
     } catch (error) {
+        console.error("Get tickets error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to retrieve tickets."
         });
     }
 };
-
 
 // ================= MY PAYMENTS =================
 
@@ -127,6 +145,8 @@ export const getMyPayments = async (
         });
 
     } catch (error) {
+        console.error("Get payments error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to retrieve payments."
@@ -134,22 +154,68 @@ export const getMyPayments = async (
     }
 };
 
-
 // ================= UPDATE PROFILE =================
-export const updateProfile = async (req: AuthRequest, res: Response) => {
-    try {
-        const { firstName, lastName, email, phoneNumbers } = req.body;
 
-        if (!firstName?.trim() || !lastName?.trim() || !email?.trim()) {
+export const updateProfile = async (
+    req: AuthRequest,
+    res: Response
+) => {
+    try {
+        const {
+            firstName,
+            lastName,
+            email
+        } = req.body;
+
+        const phoneNumbers: unknown = req.body.phoneNumbers;
+        const interests: unknown = req.body.interests;
+
+        // Validate required information
+        if (
+            typeof firstName !== "string" ||
+            !firstName.trim() ||
+            typeof lastName !== "string" ||
+            !lastName.trim() ||
+            typeof email !== "string" ||
+            !email.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "First name, last name, and email are required."
             });
         }
 
+        // Validate phone numbers
+        if (
+            phoneNumbers !== undefined &&
+            (
+                !Array.isArray(phoneNumbers) ||
+                !phoneNumbers.every(
+                    (phone: unknown) =>
+                        typeof phone === "string"
+                )
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid phone numbers."
+            });
+        }
+
+        // Validate interests
+        if (
+            interests !== undefined &&
+            !isValidInterests(interests)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select valid event interests."
+            });
+        }
+
         const normalizedEmail = email.trim().toLowerCase();
 
-        // Check whether another account already uses this email
+        // Check duplicate email
         const existingUser = await User.findOne({
             email: normalizedEmail,
             _id: { $ne: req.userId }
@@ -171,19 +237,32 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
             });
         }
 
+        // Update basic information
         user.firstName = firstName.trim();
         user.lastName = lastName.trim();
         user.email = normalizedEmail;
-        user.phoneNumbers = Array.isArray(phoneNumbers)
-            ? phoneNumbers
-            : [];
+
+        // Update phone numbers only when supplied
+        if (phoneNumbers !== undefined) {
+            user.phoneNumbers = (phoneNumbers as string[])
+                .map(phone => phone.trim())
+                .filter(Boolean);
+        }
+
+        // Update interests only when supplied
+        if (interests !== undefined) {
+            user.interests = [...new Set(interests)];
+        }
 
         await user.save();
+
+        const updatedUser = await User.findById(req.userId)
+            .select("-password");
 
         return res.status(200).json({
             success: true,
             message: "Profile updated successfully.",
-            user: await User.findById(req.userId).select("-password")
+            user: updatedUser
         });
 
     } catch (error) {
@@ -195,6 +274,7 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
         });
     }
 };
+
 // ================= GET MY FAVORITE EVENTS =================
 
 export const getMyFavorites = async (
@@ -230,7 +310,6 @@ export const getMyFavorites = async (
     }
 };
 
-
 // ================= TOGGLE FAVORITE EVENT =================
 
 export const toggleFavorite = async (
@@ -240,15 +319,10 @@ export const toggleFavorite = async (
     try {
         const eventId = req.params.eventId;
 
-        if (typeof eventId !== "string") {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid event ID."
-            });
-        }
-
-        // Check whether the supplied ID is a valid MongoDB ObjectId
-        if (!mongoose.Types.ObjectId.isValid(eventId)) {
+        if (
+            typeof eventId !== "string" ||
+            !mongoose.Types.ObjectId.isValid(eventId)
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid event ID."
@@ -265,16 +339,14 @@ export const toggleFavorite = async (
         }
 
         const alreadyFavorite = user.favoriteEvents.some(
-            (id) => id.toString() === eventId
+            id => id.toString() === eventId
         );
 
         if (alreadyFavorite) {
-            // Remove from favourites
             user.favoriteEvents = user.favoriteEvents.filter(
-                (id) => id.toString() !== eventId
+                id => id.toString() !== eventId
             );
         } else {
-            // Add to favourites
             user.favoriteEvents.push(
                 new mongoose.Types.ObjectId(eventId)
             );
@@ -300,6 +372,7 @@ export const toggleFavorite = async (
         });
     }
 };
+
 // ================= CHANGE PASSWORD =================
 
 export const changePassword = async (
@@ -307,20 +380,20 @@ export const changePassword = async (
     res: Response
 ) => {
     try {
-        const { currentPassword, newPassword } = req.body;
+        const {
+            currentPassword,
+            newPassword
+        } = req.body;
 
-        if (!currentPassword || !newPassword) {
+        if (
+            typeof currentPassword !== "string" ||
+            typeof newPassword !== "string" ||
+            !currentPassword ||
+            !newPassword
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Current password and new password are required."
-            });
-        }
-
-        if (typeof currentPassword !== "string" ||
-            typeof newPassword !== "string") {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid password format."
             });
         }
 
