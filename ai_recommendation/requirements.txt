@@ -1,4 +1,9 @@
-fastapi
-uvicorn[standard]
-sentence-transformers
-numpy
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+fastapi==0.115.12
+uvicorn[standard]==0.34.0
+sentence-transformers==3.4.1
+transformers==4.49.0
+torch==2.6.0+cpu
+numpy==1.26.4
