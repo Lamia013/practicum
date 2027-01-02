@@ -789,29 +789,38 @@ export const getPaymentTickets = async (
 
         if (!userId) {
             return res.status(401).json({
+                success: false,
                 message: "Authentication required."
             });
         }
 
         const payment = await Payment.findOne({
             tranId,
-            user: userId, 
+            user: userId,
             status: "SUCCESS"
         }).populate({
             path: "tickets",
-            populate: {
-                path: "event",
-                select: "title venue location eventDate image"
-            }
+            populate: [
+                {
+                    path: "event",
+                    select: "title venue location eventDate image"
+                },
+                {
+                    path: "user",
+                    select: "firstName lastName email phoneNumbers"
+                }
+            ]
         });
 
         if (!payment) {
             return res.status(404).json({
+                success: false,
                 message: "Successful payment or its tickets were not found."
             });
         }
 
         return res.status(200).json({
+            success: true,
             message: "Tickets retrieved successfully.",
             tranId: payment.tranId,
             tickets: payment.tickets
@@ -821,6 +830,7 @@ export const getPaymentTickets = async (
         console.error("Get payment tickets error:", error);
 
         return res.status(500).json({
+            success: false,
             message: "Could not retrieve your tickets."
         });
     }

@@ -10,6 +10,13 @@ interface EventInfo {
     eventDate?: string;
 }
 
+interface UserInfo {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phoneNumbers?: string[];
+}
+
 interface TicketInfo {
     _id: string;
     ticketType: string;
@@ -17,6 +24,7 @@ interface TicketInfo {
     price: number;
     qrToken?: string;
     status: string;
+    user?: UserInfo;
     event?: EventInfo;
 }
 
@@ -86,6 +94,59 @@ function PaymentResult() {
 
         fetchTickets();
     }, [isSuccess, tranId]);
+
+    const formatPrice = (amount: number) => {
+        return `৳${amount.toLocaleString("en-BD", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })}`;
+    };
+
+    const formatEventDate = (date?: string) => {
+        if (!date) return "N/A";
+
+        return new Date(date).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+        });
+    };
+
+    // All ticket information is embedded directly inside the QR code.
+    const generateQRData = (ticket: TicketInfo) => {
+        const user = ticket.user;
+        const event = ticket.event;
+
+        return JSON.stringify({
+            system: "ShiGuang Event Ticket",
+
+            customer: {
+                name: user
+                    ? `${user.firstName || ""} ${user.lastName || ""}`.trim()
+                    : "N/A",
+
+                email: user?.email || "N/A",
+
+                phone: user?.phoneNumbers?.[0] || "N/A"
+            },
+
+            ticket: {
+                ticketId: ticket._id,
+                ticketType: ticket.ticketType,
+                seat: ticket.seat || "General Admission",
+                price: formatPrice(ticket.price),
+                status: ticket.status,
+                verificationToken: ticket.qrToken || null
+            },
+
+            event: {
+                title: event?.title || "N/A",
+                date: formatEventDate(event?.eventDate),
+                venue: event?.venue || "N/A",
+                location: event?.location || "N/A"
+            }
+        });
+    };
 
     const colors = isSuccess
         ? {
@@ -232,7 +293,7 @@ function PaymentResult() {
                     </button>
                 )}
 
-                {/* TICKET LOADING / ERROR */}
+                {/* LOADING */}
                 {isSuccess && loadingTickets && (
                     <div className="text-center mt-4">
                         <i className="fa-solid fa-spinner fa-spin text-[#587795]" />
@@ -242,6 +303,7 @@ function PaymentResult() {
                     </div>
                 )}
 
+                {/* ERROR */}
                 {isSuccess && ticketError && (
                     <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
                         <p className="text-xs text-red-600">
@@ -250,13 +312,14 @@ function PaymentResult() {
                     </div>
                 )}
 
+                {/* NO TICKETS */}
                 {isSuccess && !loadingTickets && !ticketError && tickets.length === 0 && (
                     <p className="text-xs text-[#999999] text-center mt-4">
                         No tickets were found for this transaction.
                     </p>
                 )}
 
-                {/* TICKET POPUP / OVERLAY */}
+                {/* TICKET POPUP */}
                 {showTickets && (
                     <div
                         className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
@@ -264,7 +327,7 @@ function PaymentResult() {
                     >
                         <div
                             className="bg-white w-full max-w-lg max-h-[90vh] rounded-2xl shadow-xl overflow-hidden flex flex-col"
-                            onClick={(e) => e.stopPropagation()}
+                            onClick={e => e.stopPropagation()}
                         >
 
                             {/* POPUP HEADER */}
@@ -276,7 +339,7 @@ function PaymentResult() {
                                     </h2>
 
                                     <p className="text-[11px] text-[#999999] mt-1">
-                                        Your confirmed tickets and unique QR codes
+                                        Your tickets with complete information in each QR code
                                     </p>
                                 </div>
 
@@ -290,7 +353,7 @@ function PaymentResult() {
 
                             </div>
 
-                            {/* POPUP CONTENT */}
+                            {/* TICKET CONTENT */}
                             <div className="overflow-y-auto p-5 flex flex-col gap-4">
 
                                 {tickets.map((ticket, index) => (
@@ -313,7 +376,7 @@ function PaymentResult() {
                                             </div>
 
                                             <span className="text-[10px] text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded">
-                                                Confirmed
+                                                {ticket.status}
                                             </span>
 
                                         </div>
@@ -342,11 +405,7 @@ function PaymentResult() {
                                             {ticket.event?.eventDate && (
                                                 <p className="text-xs text-[#777777] mt-2">
                                                     <i className="fa-regular fa-calendar mr-1" />
-                                                    {new Date(ticket.event.eventDate).toLocaleDateString("en-BD", {
-                                                        day: "numeric",
-                                                        month: "long",
-                                                        year: "numeric"
-                                                    })}
+                                                    {formatEventDate(ticket.event.eventDate)}
                                                 </p>
                                             )}
 
@@ -356,15 +415,18 @@ function PaymentResult() {
                                                 </p>
                                             )}
 
+                                            {/* COMPLETE QR CODE */}
                                             <div className="my-4">
                                                 {ticket.qrToken ? (
                                                     <div className="bg-white p-3 border border-[#E8E7E3] rounded-lg">
+
                                                         <QRCodeSVG
-                                                            value={ticket.qrToken}
-                                                            size={180}
+                                                            value={generateQRData(ticket)}
+                                                            size={220}
                                                             level="H"
                                                             includeMargin
                                                         />
+
                                                     </div>
                                                 ) : (
                                                     <p className="text-xs text-red-600">
@@ -373,12 +435,16 @@ function PaymentResult() {
                                                 )}
                                             </div>
 
+                                            <p className="text-[10px] text-[#999999] text-center mb-1">
+                                                Scan to view complete ticket information
+                                            </p>
+
                                             <p className="text-[10px] text-[#999999] break-all text-center">
                                                 Ticket ID: {ticket._id}
                                             </p>
 
                                             <p className="text-xs font-semibold text-[#587795] mt-2">
-                                                ৳{ticket.price.toLocaleString("en-BD")}
+                                                {formatPrice(ticket.price)}
                                             </p>
 
                                         </div>
