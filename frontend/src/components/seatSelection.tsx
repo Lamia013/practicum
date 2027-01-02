@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -47,6 +48,21 @@ function SeatSelection() {
 
     const rows = ["A", "B", "C", "D", "E", "F", "G"];
     const seatCount = 8;
+
+    // Determine which seat category is allowed.
+    const ticketName = state?.ticket?.name?.toLowerCase() || "";
+
+    const isPremiumTicket = ticketName.includes("premium");
+
+    // Premium tickets get A-D.
+    // Regular and Early Bird tickets get E-G.
+    const visibleRows = isPremiumTicket
+        ? rows.slice(0, 4)
+        : rows.slice(4);
+
+    const seatCategory = isPremiumTicket ? "Premium" : "Regular";
+
+    // Fetch sold seats.
     useEffect(() => {
         const fetchSoldSeats = async () => {
             try {
@@ -60,16 +76,18 @@ function SeatSelection() {
                 const data = await response.json();
 
                 if (!response.ok || !data.success) {
-                    throw new Error(data.message || "Failed to fetch sold seats.");
+                    throw new Error(
+                        data.message || "Failed to fetch sold seats."
+                    );
                 }
 
                 setSoldSeats(data.soldSeats || []);
 
-                console.log("Sold seats from database:", data.soldSeats);
-
             } catch (error) {
                 console.error("Sold seats error:", error);
-                setSeatsError("Unable to load seat availability. Please try again.");
+                setSeatsError(
+                    "Unable to load seat availability. Please try again."
+                );
             } finally {
                 setSeatsLoading(false);
             }
@@ -82,6 +100,7 @@ function SeatSelection() {
         }
 
     }, [API, state?.event?._id]);
+
     // Protect the page if someone opens it directly.
     if (!state?.event || !state?.ticket) {
         return (
@@ -102,16 +121,10 @@ function SeatSelection() {
 
     const { event, ticket, quantity, ticketTotal } = state;
 
-    const getSeatPrice = (row: string) => {
-        return rows.indexOf(row) < 4 ? 400 : 300;
-    };
+    // No additional seat charges.
+    const seatSurcharge = 0;
+    const total = ticketTotal;
 
-    const seatSurcharge = selectedSeats.reduce(
-        (sum, seat) => sum + seat.price,
-        0
-    );
-
-    const total = ticketTotal + seatSurcharge;
     const toggleSeat = (id: string) => {
         if (seatsLoading || seatsError) return;
 
@@ -137,7 +150,7 @@ function SeatSelection() {
             ...current,
             {
                 id,
-                price: getSeatPrice(id.charAt(0))
+                price: 0
             }
         ]);
     };
@@ -174,8 +187,8 @@ function SeatSelection() {
             quantity,
             ticketTotal,
             seats: selectedSeats,
-            seatSurcharge,
-            total
+            seatSurcharge: 0,
+            total: ticketTotal
         };
 
         navigate("/payment", {
@@ -253,7 +266,9 @@ function SeatSelection() {
                 </div>
 
                 <div className="flex justify-between mt-3 pt-3 border-t border-[#E8E7E3]">
-                    <p className="text-xs text-[#777777]">Quantity</p>
+                    <p className="text-xs text-[#777777]">
+                        Quantity
+                    </p>
 
                     <p className="text-xs font-semibold text-[#302447]">
                         {quantity} ticket(s)
@@ -265,9 +280,15 @@ function SeatSelection() {
             {/* SEAT CONTROLS */}
             <div className="flex justify-between items-center flex-wrap gap-3">
 
-                <h2 className="text-sm font-semibold text-[#302447]">
-                    Choose your seats
-                </h2>
+                <div>
+                    <h2 className="text-sm font-semibold text-[#302447]">
+                        Choose your seats
+                    </h2>
+
+                    <p className="text-[10px] text-[#999999] mt-1">
+                        {seatCategory} seats only. No additional seat charges.
+                    </p>
+                </div>
 
                 <div className="flex items-center gap-2">
 
@@ -282,7 +303,7 @@ function SeatSelection() {
                     >
                         <option value="">Go to</option>
 
-                        {rows.map(row => (
+                        {visibleRows.map(row => (
                             <option key={row} value={row}>
                                 {row}
                             </option>
@@ -336,15 +357,12 @@ function SeatSelection() {
 
                 <div className="flex items-center gap-1.5">
                     <span className="w-3 h-3 border border-[#B18D58]" />
-                    Premium +৳400
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 border border-[#587795]" />
-                    Regular +৳300
+                    {seatCategory} Seat
                 </div>
 
             </div>
+
+            {/* LOADING */}
             {seatsLoading && (
                 <p className="text-center text-sm text-[#777777] py-8">
                     <i className="fa-solid fa-spinner fa-spin mr-2" />
@@ -352,6 +370,7 @@ function SeatSelection() {
                 </p>
             )}
 
+            {/* ERROR */}
             {seatsError && (
                 <div className="text-center py-8">
                     <p className="text-sm text-red-500 mb-3">
@@ -366,9 +385,13 @@ function SeatSelection() {
                     </button>
                 </div>
             )}
+
             {/* SEAT MAP */}
-            <div className={`overflow-x-auto py-8 ${seatsLoading || seatsError ? "hidden" : ""
-                }`}>
+            <div
+                className={`overflow-x-auto py-8 ${
+                    seatsLoading || seatsError ? "hidden" : ""
+                }`}
+            >
 
                 <div
                     className="min-w-[370px] flex flex-col items-center gap-8 origin-top transition-transform duration-300"
@@ -377,21 +400,27 @@ function SeatSelection() {
                     }}
                 >
 
-                    {/* PREMIUM */}
                     <div className="w-full">
 
-                        <div className="border-l-[3px] border-[#B18D58] pl-2 mb-4">
+                        <div
+                            className={`border-l-[3px] pl-2 mb-4 ${
+                                isPremiumTicket
+                                    ? "border-[#B18D58]"
+                                    : "border-[#587795]"
+                            }`}
+                        >
                             <p className="text-xs font-medium text-[#302447]">
-                                Premium Seat
-                                <span className="text-[#B18D58] ml-1">
-                                    +৳400
+                                {seatCategory} Seats
+                                <span className="text-[#777777] ml-2 text-[10px]">
+                                    (No extra charge)
                                 </span>
                             </p>
                         </div>
 
                         <div className="flex flex-col gap-3">
 
-                            {rows.slice(0, 4).map(row => (
+                            {visibleRows.map(row => (
+
                                 <div
                                     id={`row-${row}`}
                                     key={row}
@@ -417,15 +446,26 @@ function SeatSelection() {
                                                 <button
                                                     key={id}
                                                     type="button"
-                                                    disabled={sold || seatsLoading || !!seatsError}
+                                                    disabled={
+                                                        sold ||
+                                                        seatsLoading ||
+                                                        !!seatsError
+                                                    }
                                                     onClick={() => toggleSeat(id)}
-                                                    title={sold ? "Already sold" : `${id} - Premium`}
-                                                    className={`w-[43px] h-[34px] shrink-0 rounded-[5px] border text-[11px] transition-all ${sold
-                                                        ? "bg-[#D6D6D2] border-[#D6D6D2] text-[#999999] cursor-not-allowed"
-                                                        : selected
-                                                            ? "bg-[#587795] border-[#587795] text-white"
-                                                            : "bg-[#F5F5F2] border-[#B18D58] hover:bg-[#F1EBDD]"
-                                                        }`}
+                                                    title={
+                                                        sold
+                                                            ? "Already sold"
+                                                            : `${id} - ${seatCategory}`
+                                                    }
+                                                    className={`w-[43px] h-[34px] shrink-0 rounded-[5px] border text-[11px] transition-all ${
+                                                        sold
+                                                            ? "bg-[#D6D6D2] border-[#D6D6D2] text-[#999999] cursor-not-allowed"
+                                                            : selected
+                                                                ? "bg-[#587795] border-[#587795] text-white"
+                                                                : isPremiumTicket
+                                                                    ? "bg-[#F5F5F2] border-[#B18D58] hover:bg-[#F1EBDD]"
+                                                                    : "bg-[#F5F5F2] border-[#D8D8D3] hover:bg-[#EAF0F5]"
+                                                    }`}
                                                 >
                                                     {i + 1}
                                                 </button>
@@ -434,68 +474,7 @@ function SeatSelection() {
                                     )}
 
                                 </div>
-                            ))}
 
-                        </div>
-                    </div>
-
-                    {/* REGULAR */}
-                    <div className="w-full">
-
-                        <div className="border-l-[3px] border-[#587795] pl-2 mb-4">
-                            <p className="text-xs font-medium text-[#302447]">
-                                Regular Seat
-                                <span className="text-[#587795] ml-1">
-                                    +৳300
-                                </span>
-                            </p>
-                        </div>
-
-                        <div className="flex flex-col gap-3">
-
-                            {rows.slice(4).map(row => (
-                                <div
-                                    id={`row-${row}`}
-                                    key={row}
-                                    className="flex items-center justify-center gap-2"
-                                >
-
-                                    <span className="w-[22px] text-center text-[11px]">
-                                        {row}
-                                    </span>
-
-                                    {Array.from(
-                                        { length: seatCount },
-                                        (_, i) => {
-                                            const id = `${row}${i + 1}`;
-
-                                            const sold = soldSeats.includes(id);
-
-                                            const selected = selectedSeats.some(
-                                                seat => seat.id === id
-                                            );
-
-                                            return (
-                                                <button
-                                                    key={id}
-                                                    type="button"
-                                                    disabled={sold || seatsLoading || !!seatsError}
-                                                    onClick={() => toggleSeat(id)}
-                                                    title={sold ? "Already sold" : `${id} - Regular`}
-                                                    className={`w-[43px] h-[34px] shrink-0 rounded-[5px] border text-[11px] transition-all ${sold
-                                                        ? "bg-[#D6D6D2] border-[#D6D6D2] text-[#999999] cursor-not-allowed"
-                                                        : selected
-                                                            ? "bg-[#587795] border-[#587795] text-white"
-                                                            : "bg-[#F5F5F2] border-[#D8D8D3] hover:bg-[#EAF0F5]"
-                                                        }`}
-                                                >
-                                                    {i + 1}
-                                                </button>
-                                            );
-                                        }
-                                    )}
-
-                                </div>
                             ))}
 
                         </div>
@@ -507,6 +486,7 @@ function SeatSelection() {
             {/* REQUIRED SEATS */}
             <p className="text-center text-[10px] text-[#999999] mt-5">
                 Select exactly {quantity} seat(s) to continue.
+
                 <span className="ml-1 text-[#587795]">
                     ({selectedSeats.length}/{quantity} selected)
                 </span>

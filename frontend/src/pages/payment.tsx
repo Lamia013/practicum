@@ -96,11 +96,7 @@ function Payment() {
 
     const ticketTotal = ticket.price * quantity;
 
-    const seatSurcharge = seats.reduce((total, seat) => {
-        const row = seat.id.charAt(0).toUpperCase();
-        return total + ("ABCD".includes(row) ? 400 : 300);
-    }, 0);
-
+    const seatSurcharge = 0;
     const serviceFee = 0;
     const total = ticketTotal + seatSurcharge + serviceFee;
 
@@ -334,16 +330,6 @@ function Payment() {
 
                                     <p className="text-sm text-[#424B56]">
                                         {formatPrice(ticketTotal)}
-                                    </p>
-                                </div>
-
-                                <div className="flex justify-between items-center">
-                                    <p className="text-xs text-[#777777]">
-                                        Seat surcharge
-                                    </p>
-
-                                    <p className="text-sm text-[#424B56]">
-                                        {formatPrice(seatSurcharge)}
                                     </p>
                                 </div>
 

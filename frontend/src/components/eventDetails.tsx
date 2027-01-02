@@ -135,15 +135,25 @@ function EventDetails() {
             navigate("/authentication");
             return;
         }
+
         if (!ticket || ticket.quantity <= 0) return;
 
+        const bookingState = {
+            event,
+            ticket,
+            quantity,
+            ticketTotal: total
+        };
+
+        if (ticket.name.toLowerCase() === "regular") {
+            navigate("/payment", {
+                state: bookingState
+            });
+            return;
+        }
+
         navigate("/seat-selection", {
-            state: {
-                event,
-                ticket,
-                quantity,
-                ticketTotal: total
-            }
+            state: bookingState
         });
     };
 
